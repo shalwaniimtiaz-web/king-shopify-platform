@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - Seller Dashboard - King Shopify</title>
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ================= FIXED HEADER LAYERING SYSTEM ================= */
+
+/* Top Bar */
+.top-bar {
+    background: #131921;
+    color: white;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+/* Category Nav */
+.category-nav-container {
+    background: #232f3e;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    padding: 10px 20px;
+    overflow: visible;
+    white-space: nowrap;
+}
+
+.category-nav {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+/* ================= DROPDOWN FIX ================= */
+
+.dropdown {
+    position: relative;
+}
+
+.dropbtn {
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.dropbtn:hover {
+    background: #ff9900;
+    color: #232f3e;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: white;
+    min-width: 280px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    border-radius: 8px;
+    max-height: 500px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    z-index: 2000;
+}
+
+.dropdown:hover > .dropdown-content {
+    display: block;
+}
+
+/* Remove stacking context from body sections */
+.breadcrumb,
+.dashboard-container,
+.products-section,
+footer {
+    position: static;
+}
+
+/* ================= NORMAL STYLING CONTINUES ================= */
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff9900;
+    cursor: pointer;
+}
+
+.logo span {
+    color: white;
+    font-size: 14px;
+}
+
+.search-bar {
+    flex: 1;
+    max-width: 600px;
+    margin: 0 20px;
+    display: flex;
+}
+
+.search-bar input {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 4px 0 0 4px;
+}
+
+.search-bar button {
+    padding: 10px 20px;
+    background: #ff9900;
+    border: none;
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+/* RIGHT ALIGN FIX */
+.dropdown:last-child .dropdown-content,
+.dropdown:nth-last-child(2) .dropdown-content {
+    right: 0;
+    left: auto;
+}
+
+/* Remove any overflow restrictions */
+body {
+    overflow-x: hidden;
+}
+
+/* RESPONSIVE FIX */
+@media(max-width:768px) {
+    .top-bar {
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+    }
+
+    .category-nav-container {
+        position: relative;
+        top: auto;
+    }
+
+    .breadcrumb {
+        margin-top: 0;
+    }
+}
+
+.category-section:last-child {
+    border-bottom: none;
+}
+
+.category-section h4 {
+    color: #ff9900;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 8px 16px;
+    text-decoration: none;
+    color: #333;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.dropdown-content a:hover {
+    background: #f5f5f5;
+    color: #ff9900;
+    padding-left: 20px;
+}
+
+/* ================= SELL BUTTON ================= */
+.sell-btn {
+    color: #ff9900 !important;
+    font-weight: bold;
+}
+
+.sell-btn:hover {
+    background: #ff9900 !important;
+    color: #232f3e !important;
+}
+
+/* ================= BREADCRUMB ================= */
+.breadcrumb {
+    margin-top: 120px;
+    padding: 20px;
+    background: white;
+    border-bottom: 1px solid #eee;
+}
+
+.breadcrumb a {
+    color: #666;
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: #ff9900;
+}
+
+/* ================= DASHBOARD LAYOUT ================= */
+.dashboard-container {
+    max-width: 1400px;
+    margin: 30px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 30px;
+}
+
+/* ================= SIDEBAR ================= */
+.dashboard-sidebar {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 20px;
+    height: fit-content;
+}
+
+.seller-info {
+    text-align: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 20px;
+}
+
+.seller-avatar {
+    width: 80px;
+    height: 80px;
+    background: #f5f5f5;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    color: #999;
+}
+
+.seller-name {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.seller-email {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.seller-rating {
+    color: #ff9900;
+    font-size: 14px;
+}
+
+.sidebar-menu {
+    list-style: none;
+}
+
+.sidebar-menu li {
+    margin-bottom: 5px;
+}
+
+.sidebar-menu a {
+    display: block;
+    padding: 12px 15px;
+    color: #333;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.sidebar-menu a:hover {
+    background: #f5f5f5;
+    color: #ff9900;
+}
+
+.sidebar-menu a.active {
+    background: #ff9900;
+    color: white;
+}
+
+.sidebar-menu i {
+    margin-right: 10px;
+    width: 20px;
+    display: inline-block;
+}
+
+/* ================= MAIN CONTENT ================= */
+.dashboard-main {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 30px;
+}
+
+/* Header with Actions */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.page-header h1 {
+    color: #333;
+    font-size: 28px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.add-product-btn {
+    background: #ff9900;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.add-product-btn:hover {
+    background: #f7ca00;
+}
+
+/* Search and Filter Bar */
+.search-filter-bar {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 250px;
+    display: flex;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-box button {
+    padding: 12px 20px;
+    background: #f5f5f5;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.search-box button:hover {
+    background: #ff9900;
+    color: white;
+}
+
+.filter-select {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    min-width: 150px;
+    background: white;
+}
+
+/* Products Table */
+.products-table-wrapper {
+    overflow-x: auto;
+}
+
+.products-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.products-table th {
+    text-align: left;
+    padding: 15px 12px;
+    background: #f8f9fa;
+    color: #333;
+    font-weight: bold;
+    font-size: 14px;
+    border-bottom: 2px solid #ddd;
+}
+
+.products-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #eee;
+    color: #666;
+    vertical-align: middle;
+}
+
+.products-table tr:hover td {
+    background: #f5f5f5;
+}
+
+.product-image {
+    width: 50px;
+    height: 50px;
+    background: #f5f5f5;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    color: #999;
+}
+
+.product-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.product-name {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.product-sku {
+    font-size: 12px;
+    color: #999;
+}
+
+.stock-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.stock-high {
+    background: #d4edda;
+    color: #155724;
+}
+
+.stock-medium {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.stock-low {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-active {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-draft {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+}
+
+.action-btn {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+}
+
+.action-btn:hover {
+    border-color: #ff9900;
+    color: #ff9900;
+}
+
+.action-btn.edit:hover {
+    background: #ff9900;
+    color: white;
+    border-color: #ff9900;
+}
+
+.action-btn.delete:hover {
+    background: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.action-btn.view:hover {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.page-btn {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    min-width: 40px;
+}
+
+.page-btn:hover {
+    border-color: #ff9900;
+    color: #ff9900;
+}
+
+.page-btn.active {
+    background: #ff9900;
+    color: white;
+    border-color: #ff9900;
+}
+
+/* ================= MODAL ================= */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    overflow-y: auto;
+}
+
+.modal-content {
+    background: white;
+    margin: 50px auto;
+    max-width: 700px;
+    width: 90%;
+    padding: 30px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.modal-header h2 {
+    color: #333;
+    font-size: 24px;
+}
+
+.close {
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #666;
+}
+
+.close:hover {
+    color: #ff9900;
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #ff9900;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.image-upload-area {
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 15px;
+}
+
+.image-upload-area:hover {
+    border-color: #ff9900;
+    background: #fff9f0;
+}
+
+.image-upload-area input {
+    display: none;
+}
+
+.upload-icon {
+    font-size: 40px;
+    color: #999;
+    margin-bottom: 10px;
+}
+
+.upload-text {
+    color: #666;
+    font-size: 14px;
+}
+
+.upload-hint {
+    color: #999;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.image-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.preview-item {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    background: #f5f5f5;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    color: #999;
+    border: 1px solid #ddd;
+}
+
+.preview-remove {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 20px;
+    height: 20px;
+    background: #ff4444;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.save-btn {
+    padding: 12px 30px;
+    background: #ff9900;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.save-btn:hover {
+    background: #f7ca00;
+}
+
+.cancel-btn {
+    padding: 12px 30px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #666;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.cancel-btn:hover {
+    border-color: #ff9900;
+    color: #ff9900;
+}
+
+/* Delete Confirmation Modal */
+.delete-modal {
+    max-width: 400px;
+    text-align: center;
+}
+
+.delete-icon {
+    font-size: 60px;
+    color: #dc3545;
+    margin-bottom: 20px;
+}
+
+.delete-modal h3 {
+    color: #333;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.delete-modal p {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.delete-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.delete-confirm-btn {
+    padding: 10px 25px;
+    background: #dc3545;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.delete-confirm-btn:hover {
+    background: #c82333;
+}
+
+.delete-cancel-btn {
+    padding: 10px 25px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #666;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.delete-cancel-btn:hover {
+    border-color: #666;
+}
+
+/* Quick Stats (removed – replaced by dynamic stats later) */
+/* Bulk Actions */
+.bulk-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
+.bulk-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.bulk-select-all {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #666;
+    font-size: 14px;
+}
+
+.bulk-action-btn {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.bulk-action-btn:hover {
+    border-color: #ff9900;
+    color: #ff9900;
+}
+
+/* ================= FOOTER ================= */
+footer {
+    background: #232f3e;
+    color: white;
+    padding: 40px 0 20px;
+    margin-top: 40px;
+}
+
+.footer-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 30px;
+    padding: 0 20px;
+}
+
+.footer-col h4 {
+    margin-bottom: 15px;
+    color: #ff9900;
+}
+
+.footer-col a {
+    color: #ddd;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.footer-col a:hover {
+    color: #ff9900;
+}
+
+.copyright {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #3a4553;
+    color: #ddd;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+    .dashboard-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-filter-bar {
+        flex-direction: column;
+    }
+    
+    .search-box {
+        width: 100%;
+    }
+    
+    .filter-select {
+        width: 100%;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify<span>.com</span></div>
+        
+        <div class="search-bar">
+            <input type="text" placeholder="Search products..." id="searchInput">
+            <button onclick="searchProducts()">🔍 Search</button>
+        </div>
+        
+        <div class="nav-links">
+            <div class="dropdown">
+                <button class="dropbtn">👤 Account ▼</button>
+                <div class="dropdown-content">
+                    <a href="#" onclick="showModal('login')">Login</a>
+                    <a href="#" onclick="showModal('register')">Register</a>
+                    <a href="/seller-payment.html">Payment Settings</a>
+                    <a href="/seller-withdraw.html">Withdraw Funds</a>
+                    <a href="/seller-dashboard.html">📊 Dashboard</a>
+                </div>
+            </div>
+            <a href="/cart.html" class="dropbtn">🛒 Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+<!-- Category Navigation - ALL CATEGORIES RESTORED -->
+    <div class="category-nav-container">
+        <div class="category-nav">
+            <!-- Electronics Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📱 Electronics ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Computers</h4>
+                        <a href="/category.html?cat=21">Laptops</a>
+                        <a href="/category.html?cat=22">Desktops</a>
+                        <a href="/category.html?cat=23">Tablets</a>
+                        <a href="/category.html?cat=24">Monitors</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Mobile Phones</h4>
+                        <a href="/category.html?cat=25">Smartphones</a>
+                        <a href="/category.html?cat=26">Accessories</a>
+                        <a href="/category.html?cat=27">Power Banks</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Audio</h4>
+                        <a href="/category.html?cat=28">Headphones</a>
+                        <a href="/category.html?cat=29">Speakers</a>
+                        <a href="/category.html?cat=30">Earbuds</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Online Courses Dropdown -->
+<div class="dropdown">
+    <button class="dropbtn">📚 Online Courses ▼</button>
+    <div class="dropdown-content">
+        <div class="category-section">
+            <h4>Software Development</h4>
+            <a href="/category.html?cat=61">Web Development</a>
+            <a href="/category.html?cat=62">Mobile Development</a>
+            <a href="/category.html?cat=63">Programming Languages</a>
+            <a href="/category.html?cat=64">Database Design</a>
+            <a href="/category.html?cat=65">New Software Selling</a>
+        </div>
+        <div class="category-section">
+            <h4>Computer Science</h4>
+            <a href="/category.html?cat=66">Data Science</a>
+            <a href="/category.html?cat=67">Cyber Security</a>
+            <a href="/category.html?cat=68">Cloud Computing</a>
+            <a href="/category.html?cat=69">DevOps</a>
+        </div>
+        <div class="category-section">
+            <h4>Engineering</h4>
+            <a href="/category.html?cat=71">Mechanical Engineering</a>
+            <a href="/category.html?cat=72">Electrical Engineering</a>
+            <a href="/category.html?cat=73">Civil Engineering</a>
+            <a href="/category.html?cat=74">Chemical Engineering</a>
+        </div>
+    </div>
+</div>
+
+            <!-- Fashion Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">👕 Fashion ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Men</h4>
+                        <a href="/category.html?cat=31">Clothing</a>
+                        <a href="/category.html?cat=32">Shoes</a>
+                        <a href="/category.html?cat=33">Watches</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Women</h4>
+                        <a href="/category.html?cat=34">Jewelry</a>
+                        <a href="/category.html?cat=35">Clothing</a>
+                        <a href="/category.html?cat=36">Shoes</a>
+                        <a href="/category.html?cat=37">Bags</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Kids</h4>
+                        <a href="/category.html?cat=38">Clothing</a>
+                        <a href="/category.html?cat=39">Shoes</a>
+                        <a href="/category.html?cat=2">Toys</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Home & Garden Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🏠 Home & Garden ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>🍔 FAST FOOD & GROCERY</h4>
+                        <a href="/category.html?cat=19">🍔 Fast Food Delivery</a>
+                        <a href="/category.html?cat=13">🛒 Grocery Items</a>
+                        <a href="/category.html?cat=14">🍿 Snacks & Beverages</a>
+                        <a href="/category.html?cat=15">❄️ Frozen Foods</a>
+                        <a href="/category.html?cat=16">🥖 Bakery Items</a>
+                        <a href="/category.html?cat=17">🥛 Dairy Products</a>
+                        <a href="/category.html?cat=18">🥩 Meat & Poultry</a>
+                        <a href="/category.html?cat=20">🌱 Organic Foods</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🪑 Furniture</h4>
+                        <a href="/category.html?cat=40">Sofas</a>
+                        <a href="/category.html?cat=41">Beds</a>
+                        <a href="/category.html?cat=42">Tables</a>
+                        <a href="/category.html?cat=43">Chairs</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🔪 Kitchen</h4>
+                        <a href="/category.html?cat=44">Appliances</a>
+                        <a href="/category.html?cat=45">Cookware</a>
+                        <a href="/category.html?cat=46">Utensils</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🌱 Garden</h4>
+                        <a href="/category.html?cat=47">Plants</a>
+                        <a href="/category.html?cat=48">Tools</a>
+                        <a href="/category.html?cat=49">Outdoor Decor</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sports Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">⚽ Sports ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=50">Gym & Fitness</a>
+                    <a href="/category.html?cat=51">Cricket</a>
+                    <a href="/category.html?cat=52">Football</a>
+                    <a href="/category.html?cat=53">Cycling</a>
+                </div>
+            </div>
+
+            <!-- Books Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📚 Books ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=8">Fiction</a>
+                    <a href="/category.html?cat=8">Non-Fiction</a>
+                    <a href="/category.html?cat=8">Children's Books</a>
+                    <a href="/category.html?cat=8">Textbooks</a>
+                </div>
+            </div>
+
+            <!-- Beauty Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">💄 Beauty ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=54">Makeup</a>
+                    <a href="/category.html?cat=55">Skincare</a>
+                    <a href="/category.html?cat=56">Haircare</a>
+                    <a href="/category.html?cat=57">Fragrance</a>
+                </div>
+            </div>
+
+            <!-- Auto Access Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🚗 Auto Access ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=10">Car Accessories</a>
+                    <a href="/category.html?cat=11">Spare Parts</a>
+                    <a href="/category.html?cat=12">Tools</a>
+                    <a href="/category.html?cat=11">Tyres</a>
+                    <a href="/category.html?cat=18">Oil & Fluids</a>
+                </div>
+            </div>
+
+            <!-- Complete Auto Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🚙 Complete Auto ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>🚙 CARS FOR SALE</h4>
+                        <a href="/category.html?cat=3">🚗 New Cars</a>
+                        <a href="/category.html?cat=4">🔄 Used Cars</a>
+                        <a href="/category.html?cat=5">⚡ Electric Cars</a>
+                        <a href="/category.html?cat=6">💎 Luxury Cars</a>
+                        <a href="/category.html?cat=7">SUV</a>
+                        <a href="/category.html?cat=8">🏎️ Sports Cars</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🏍️ Motorcycles</h4>
+                        <a href="/category.html?cat=9">New Bikes</a>
+                        <a href="/category.html?cat=9">Used Bikes</a>
+                        <a href="/category.html?cat=9">Scooters</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🔧 Parts & Accessories</h4>
+                        <a href="/category.html?cat=11">Engines</a>
+                        <a href="/category.html?cat=11">Tyres</a>
+                        <a href="/category.html?cat=10">Car Accessories</a>
+                        <a href="/category.html?cat=11">Spare Parts</a>
+                        <a href="/category.html?cat=12">Tools & Equipment</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🛠️ Maintenance</h4>
+                        <a href="/category.html?cat=18">Oil & Fluids</a>
+                        <a href="/category.html?cat=58">Car Care</a>
+                        <a href="/category.html?cat=12">Workshop Equipment</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+
+
+   <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="/">Home</a> › 
+        <a href="/seller-dashboard.html">Seller Dashboard</a> ›
+        <span>Manage Products</span>
+    </div>
+
+       <!-- Main Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="dashboard-sidebar">
+            <div class="seller-info">
+                <div class="seller-avatar">👤</div>
+                <div class="seller-name" id="seller-name">Loading...</div>
+                <div class="seller-email" id="seller-email">Loading...</div>
+                <div class="seller-rating">★★★★★</div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li><a href="/seller-dashboard.html"><i>📊</i> Dashboard</a></li>
+                <li><a href="#" class="active"><i>📦</i> Products</a></li>
+                <li><a href="/seller-orders.html"><i>🛒</i> Orders</a></li>
+                <li><a href="#"><i>💰</i> Earnings</a></li>
+                <li><a href="/seller-payment.html"><i>💳</i> Payment Settings</a></li>
+                <li><a href="/seller-withdraw.html"><i>💸</i> Withdraw Funds</a></li>
+                <li><a href="#"><i>📈</i> Analytics</a></li>
+                <li><a href="#"><i>⚙️</i> Store Settings</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="dashboard-main">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>Manage Products</h1>
+                <div class="header-actions">
+                    <button class="add-product-btn" onclick="openAddProductModal()">
+                        <span>➕</span> Add New Product
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="search-filter-bar">
+                <div class="search-box">
+                    <input type="text" id="searchProducts" placeholder="Search products by name, SKU...">
+                    <button onclick="searchProducts()">🔍 Search</button>
+                </div>
+                <select class="filter-select" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="electronics">Electronics</option>
+                    <option value="fashion">Fashion</option>
+                    <option value="home">Home & Garden</option>
+                    <option value="sports">Sports</option>
+                    <option value="courses">Online Courses</option>
+                    <option value="engineering">Engineering</option>
+                    <option value="realestate">Real Estate</option>
+                </select>
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="draft">Draft</option>
+                </select>
+                <select class="filter-select" id="stockFilter">
+                    <option value="">All Stock</option>
+                    <option value="in">In Stock</option>
+                    <option value="low">Low Stock</option>
+                    <option value="out">Out of Stock</option>
+                </select>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="bulk-actions">
+                <div class="bulk-select-all">
+                    <input type="checkbox" class="bulk-checkbox" id="selectAll" onclick="toggleSelectAll()">
+                    <label for="selectAll">Select All</label>
+                </div>
+                <button class="bulk-action-btn" onclick="bulkDelete()">🗑️ Delete Selected</button>
+                <button class="bulk-action-btn" onclick="bulkStatus('active')">✅ Mark as Active</button>
+                <button class="bulk-action-btn" onclick="bulkStatus('draft')">📝 Mark as Draft</button>
+                <span id="selectedCount" style="color: #666; margin-left: auto;">0 selected</span>
+            </div>
+
+            <!-- Products Table -->
+            <div class="products-table-wrapper">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th width="30px"></th>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <!-- Products will be loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination (dynamic – container only) -->
+            <div class="pagination" id="pagination-container"></div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Product</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            
+            <form id="productForm" enctype="multipart/form-data">
+                <input type="hidden" id="productId" value="">
+                <input type="hidden" id="store_id" value="1">
+                
+                <div class="form-group">
+                    <label>Product Name *</label>
+                    <input type="text" id="productName" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>SKU</label>
+                        <input type="text" id="productSku" placeholder="SKU-123">
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="productCategory" required>
+                            <option value="">Select Category</option>
+                            
+                            <!-- Electronics Section -->
+                            <optgroup label="Electronics">
+                                <option value="1">Electronics</option>
+                                <option value="21">-- Laptops</option>
+                                <option value="22">-- Desktops</option>
+                                <option value="23">-- Tablets</option>
+                                <option value="24">-- Monitors</option>
+                                <option value="25">-- Smartphones</option>
+                                <option value="26">-- Accessories</option>
+                                <option value="27">-- Power Banks</option>
+                                <option value="28">-- Headphones</option>
+                                <option value="29">-- Speakers</option>
+                                <option value="30">-- Earbuds</option>
+                            </optgroup>
+                            
+                            <!-- NEW: Online Courses Section -->
+                            <optgroup label="📚 Online Courses">
+                                <option value="60">Online Courses</option>
+                                <option value="200">-- Web Development</option>
+                                <option value="201">-- Mobile Development</option>
+                                <option value="202">-- Programming Languages</option>
+                                <option value="203">-- Database Design</option>
+                                <option value="204">-- New Software Selling</option>
+                                <option value="205">-- Data Science</option>
+                                <option value="206">-- Cyber Security</option>
+                                <option value="207">-- Cloud Computing</option>
+                                <option value="208">-- DevOps</option>
+                            </optgroup>
+                            
+                            <!-- NEW: Engineering Section -->
+                            <optgroup label="🔧 Engineering">
+                                <option value="70">Engineering</option>
+                                <option value="209">-- Mechanical Engineering</option>
+                                <option value="210">-- Electrical Engineering</option>
+                                <option value="211">-- Civil Engineering</option>
+                                <option value="212">-- Chemical Engineering</option>
+                            </optgroup>
+                            
+                            <!-- Fashion Section -->
+                            <optgroup label="👕 Fashion">
+                                <option value="2">Fashion</option>
+                                <option value="31">-- Men Clothing</option>
+                                <option value="32">-- Men Shoes</option>
+                                <option value="33">-- Men Watches</option>
+                                <option value="34">-- Women Jewelry</option>
+                                <option value="35">-- Women Clothing</option>
+                                <option value="36">-- Women Shoes</option>
+                                <option value="37">-- Women Bags</option>
+                                <option value="38">-- Kids Clothing</option>
+                                <option value="39">-- Kids Shoes</option>
+                            </optgroup>
+                            
+                            <!-- Food & Grocery Section -->
+                            <optgroup label="🍔 Food & Grocery">
+                                <option value="13">Grocery Items</option>
+                                <option value="14">Snacks & Beverages</option>
+                                <option value="15">Frozen Foods</option>
+                                <option value="16">Bakery Items</option>
+                                <option value="17">Dairy Products</option>
+                                <option value="18">Meat & Poultry</option>
+                                <option value="19">Fast Food Delivery</option>
+                                <option value="20">Organic Foods</option>
+                            </optgroup>
+                            
+                            <!-- Home & Garden Section -->
+                            <optgroup label="🏠 Home & Garden">
+                                <option value="40">Sofas</option>
+                                <option value="41">Beds</option>
+                                <option value="42">Tables</option>
+                                <option value="43">Chairs</option>
+                                <option value="44">Appliances</option>
+                                <option value="45">Cookware</option>
+                                <option value="46">Utensils</option>
+                                <option value="47">Plants</option>
+                                <option value="48">Garden Tools</option>
+                                <option value="49">Outdoor Decor</option>
+                            </optgroup>
+                            
+                            <!-- Real Estate Section (only one – IDs 80‑90) -->
+                            <optgroup label="🏠 Real Estate">
+                                <option value="80">Real Estate</option>
+                                <option value="81">-- Houses for Sale</option>
+                                <option value="82">-- Apartments for Sale</option>
+                                <option value="83">-- Land for Sale</option>
+                                <option value="84">-- Commercial for Sale</option>
+                                <option value="85">-- Houses for Rent</option>
+                                <option value="86">-- Apartments for Rent</option>
+                                <option value="87">-- Commercial for Rent</option>
+                                <option value="88">-- Luxury Properties</option>
+                                <option value="89">-- New Developments</option>
+                                <option value="90">-- Investment Properties</option>
+                            </optgroup>
+                            
+                            <!-- Sports Section -->
+                            <optgroup label="⚽ Sports">
+                                <option value="50">Gym & Fitness</option>
+                                <option value="51">Cricket</option>
+                                <option value="52">Football</option>
+                                <option value="53">Cycling</option>
+                            </optgroup>
+                            
+                            <!-- Books Section -->
+                            <optgroup label="📚 Books">
+                                <option value="8">Books</option>
+                            </optgroup>
+                            
+                            <!-- Beauty Section -->
+                            <optgroup label="💄 Beauty">
+                                <option value="54">Makeup</option>
+                                <option value="55">Skincare</option>
+                                <option value="56">Haircare</option>
+                                <option value="57">Fragrance</option>
+                            </optgroup>
+                            
+                            <!-- Automotive Section -->
+                            <optgroup label="🚗 Automotive">
+                                <option value="3">New Cars</option>
+                                <option value="4">Used Cars</option>
+                                <option value="5">Electric Cars</option>
+                                <option value="6">Luxury Cars</option>
+                                <option value="7">SUV</option>
+                                <option value="8">Sports Cars</option>
+                                <option value="9">Motorcycles</option>
+                                <option value="10">Car Accessories</option>
+                                <option value="11">Spare Parts</option>
+                                <option value="12">Tools</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="productDescription" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price ($) *</label>
+                        <input type="number" id="productPrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Quantity</label>
+                        <input type="number" id="productStock" value="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Brand</label>
+                        <input type="text" id="productBrand">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                <label>Product Image</label>
+                    <div class="image-upload-area" onclick="document.getElementById('productImage').click()">
+                        <input type="file" id="productImage" name="image" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                        <div class="upload-icon">📸</div>
+                        <div class="upload-text">Click to upload image</div>
+                        <div class="upload-hint">PNG, JPG up to 2MB</div>
+                    </div>
+                    <div id="imagePreview" style="display: none; margin-top: 10px;">
+                        <img id="previewImg" src="" style="max-width: 100px; max-height: 100px; border-radius: 4px;">
+                        <p id="imageFileName" style="font-size: 12px; color: #666; margin-top: 5px;"></p>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="save-btn">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content delete-modal">
+            <div class="delete-icon">⚠️</div>
+            <h3>Delete Product</h3>
+            <p>Are you sure you want to delete this product? This action cannot be undone.</p>
+            <div class="delete-actions">
+                <button class="delete-cancel-btn" onclick="closeDeleteModal()">Cancel</button>
+                <button class="delete-confirm-btn" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>Get to Know Us</h4>
+            <a href="/about.html">About Us</a>
+            <a href="/careers.html">Careers</a>
+        </div>
+        <div class="footer-col">
+            <h4>Make Money with Us</h4>
+            <a href="/seller-register.html">Sell on King Shopify</a>
+            <a href="/partner.html">Become a Partner</a>
+        </div>
+        <div class="footer-col">
+            <h4>Payment Methods</h4>
+            <a href="/bank-transfer.html">Bank Transfer</a>
+            <a href="/jazzcash.html">JazzCash</a>
+            <a href="/easypaisa.html">EasyPaisa</a>
+        </div>
+        <div class="footer-col">
+            <h4>Seller Support</h4>
+            <a href="/seller-help.html">Help Center</a>
+            <a href="/contact.html">Contact Us</a>
+        </div>
+        <div class="footer-col">
+            <h4>Let Us Help You</h4>
+            <a href="/account.html">Your Account</a>
+            <a href="/order-history.html">Your Orders</a>
+            <a href="/address-book.html">Address Book</a>
+        </div>
+    </div>
+    <div class="copyright">
+        © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+    </div>
+</footer>
+
+    <script>
+        // ================= PRODUCT MANAGEMENT FUNCTIONS =================
+        let currentProductId = null;
+        let selectedProducts = [];
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('searchProducts').value;
+            alert(`Searching for: ${query}`);
+        }
+
+        function openAddProductModal() {
+            currentProductId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Product';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('productModal').style.display = 'block';
+        }
+
+        function openEditProductModal(productId) {
+            currentProductId = productId;
+            document.getElementById('modalTitle').textContent = 'Edit Product';
+            fetch(`/api/products/${productId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const product = data.product;
+                        document.getElementById('productId').value = product.id;
+                        document.getElementById('productName').value = product.name;
+                        document.getElementById('productSku').value = product.sku || '';
+                        document.getElementById('productCategory').value = product.category_id || '';
+                        document.getElementById('productDescription').value = product.description || '';
+                        document.getElementById('productPrice').value = product.price;
+                        document.getElementById('productStock').value = product.stock || 0;
+                        document.getElementById('productBrand').value = product.brand || '';
+                        
+                        if (product.image && product.image !== 'default-product.jpg') {
+                            document.getElementById('previewImg').src = `/uploads/products/${product.image}`;
+                            document.getElementById('imageFileName').textContent = 'Current: ' + product.image;
+                            document.getElementById('imagePreview').style.display = 'block';
+                        }
+                        
+                        document.getElementById('productModal').style.display = 'block';
+                    }
+                })
+                .catch(error => console.error('Error loading product:', error));
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imageFileName').textContent = 'Selected: ' + file.name;
+                    document.getElementById('imagePreview').style.display = 'block';
+                }
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        document.getElementById('productForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('store_id', document.getElementById('store_id').value);
+            formData.append('name', document.getElementById('productName').value);
+            formData.append('description', document.getElementById('productDescription').value);
+            formData.append('price', document.getElementById('productPrice').value);
+            formData.append('brand', document.getElementById('productBrand').value);
+            formData.append('stock', document.getElementById('productStock').value);
+            
+            const category_id = document.getElementById('productCategory').value;
+            if (!category_id) {
+                alert('Please select a category');
+                return;
+            }
+            formData.append('category_id', category_id);
+            
+            const imageFile = document.getElementById('productImage').files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+            
+            const productId = document.getElementById('productId').value;
+            const url = productId ? `/api/products/${productId}` : '/api/products';
+            const method = productId ? 'PUT' : 'POST';
+            
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(productId ? 'Product updated successfully!' : 'Product added successfully!');
+                    closeModal();
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error saving product:', error);
+                alert('Failed to save product: ' + error.message);
+            }
+        });
+
+        function openDeleteModal(productId) {
+            currentProductId = productId;
+            document.getElementById('deleteModal').style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        async function confirmDelete() {
+            if (!currentProductId) return;
+            
+            try {
+                const response = await fetch(`/api/products/${currentProductId}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Product deleted successfully!');
+                    closeDeleteModal();
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                alert('Failed to delete product');
+            }
+        }
+
+        function viewProduct(productId) {
+            window.open(`/product.html?id=${productId}`, '_blank');
+        }
+
+        function toggleSelectAll() {
+            const checkboxes = document.querySelectorAll('.bulk-checkbox');
+            const selectAll = document.getElementById('selectAll');
+            
+            checkboxes.forEach(cb => {
+                cb.checked = selectAll.checked;
+            });
+            
+            updateSelectedCount();
+        }
+
+        function updateSelectedCount() {
+            const checkboxes = document.querySelectorAll('.bulk-checkbox');
+            const count = Array.from(checkboxes).filter(cb => cb.checked).length;
+            document.getElementById('selectedCount').textContent = `${count} selected`;
+        }
+
+        function getSelectedIds() {
+            const checkboxes = document.querySelectorAll('.bulk-checkbox');
+            const selected = [];
+            checkboxes.forEach((cb, index) => {
+                if (cb.checked) {
+                    selected.push(index + 1);
+                }
+            });
+            return selected;
+        }
+
+        function bulkDelete() {
+            const selected = getSelectedIds();
+            if (selected.length === 0) {
+                alert('No products selected');
+                return;
+            }
+            
+            if (confirm(`Delete ${selected.length} selected products?`)) {
+                alert(`Deleted ${selected.length} products`);
+                document.getElementById('selectAll').checked = false;
+                updateSelectedCount();
+            }
+        }
+
+        function bulkStatus(status) {
+            const selected = getSelectedIds();
+            if (selected.length === 0) {
+                alert('No products selected');
+                return;
+            }
+            
+            alert(`Marked ${selected.length} products as ${status}`);
+        }
+
+        function showModal(type) {
+            alert(`${type} functionality will be connected to backend`);
+        }
+
+        window.onclick = function(event) {
+            const productModal = document.getElementById('productModal');
+            const deleteModal = document.getElementById('deleteModal');
+            
+            if (event.target == productModal) {
+                productModal.style.display = 'none';
+            }
+            if (event.target == deleteModal) {
+                deleteModal.style.display = 'none';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            updateSelectedCount();
+            
+            fetch('/api/products')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const tbody = document.getElementById('productsTableBody');
+                        tbody.innerHTML = data.products.map(product => `
+                            <tr>
+                                <td><input type="checkbox" class="bulk-checkbox" value="${product.id}"></td>
+                                <td>
+                                    <div class="product-info">
+                                        <img src="${product.image && product.image !== 'default-product.jpg' ? '/uploads/products/' + product.image : 'https://via.placeholder.com/50'}" style="width:50px;height:50px;object-fit:cover;">
+                                        <div>
+                                            <div class="product-name">${product.name}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>${product.sku || 'N/A'}</td>
+                                <td>$${product.price}</td>
+                                <td>${product.stock}</td>
+                                <td>${getCategoryName(product.category_id)}</td>
+                                <td>${product.is_published ? 'Active' : 'Draft'}</td>
+                                <td>
+                                    <button class="action-btn edit" onclick="openEditProductModal(${product.id})">Edit</button>
+                                    <button class="action-btn view" onclick="viewProduct(${product.id})">View</button>
+                                    <button class="action-btn delete" onclick="openDeleteModal(${product.id})">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                });
+        });
+
+        function getCategoryName(id) {
+    const categories = {
+        // Existing categories
+        1:'Electronics', 2:'Fashion', 3:'New Cars', 4:'Used Cars', 5:'Electric Cars',
+        6:'Luxury Cars', 7:'SUV', 8:'Sports Cars', 9:'Motorcycles', 10:'Car Accessories',
+        11:'Spare Parts', 12:'Tools', 13:'Grocery Items', 14:'Snacks', 15:'Frozen Foods',
+        16:'Bakery', 17:'Dairy', 18:'Meat', 19:'Fast Food', 20:'Organic',
+        21:'Laptops', 22:'Desktops', 23:'Tablets', 24:'Monitors', 25:'Smartphones',
+        26:'Accessories', 27:'Power Banks', 28:'Headphones', 29:'Speakers', 30:'Earbuds',
+        31:'Men Clothing', 32:'Men Shoes', 33:'Men Watches', 34:'Women Jewelry',
+        35:'Women Clothing', 36:'Women Shoes', 37:'Women Bags', 38:'Kids Clothing',
+        39:'Kids Shoes', 40:'Sofas', 41:'Beds', 42:'Tables', 43:'Chairs',
+        44:'Appliances', 45:'Cookware', 46:'Utensils', 47:'Plants', 48:'Garden Tools',
+        49:'Outdoor Decor', 50:'Gym', 51:'Cricket', 52:'Football', 53:'Cycling',
+        54:'Makeup', 55:'Skincare', 56:'Haircare', 57:'Fragrance', 58:'Car Care',
+        
+        // Online Courses & Engineering (IDs 60, 70, 200-212)
+        60:'Online Courses',
+        70:'Engineering',
+        200:'Web Development',
+        201:'Mobile Development',
+        202:'Programming Languages',
+        203:'Database Design',
+        204:'New Software Selling',
+        205:'Data Science',
+        206:'Cyber Security',
+        207:'Cloud Computing',
+        208:'DevOps',
+        209:'Mechanical Engineering',
+        210:'Electrical Engineering',
+        211:'Civil Engineering',
+        212:'Chemical Engineering',
+        
+        };
+    return categories[id] || 'Other';
+        }
+    </script>
+</body>
+</html>

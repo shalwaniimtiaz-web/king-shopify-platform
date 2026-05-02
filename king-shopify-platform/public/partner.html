@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Become a Partner - King Shopify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #333;
+            margin: 25px 0 15px;
+        }
+
+        p, li {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff9900;
+        }
+
+        .btn-primary {
+            background: #ff9900;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            background: #f7ca00;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin: 20px 0;
+            color: #ff9900;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        /* Footer styles */
+        footer {
+            background: #232f3e;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 40px;
+        }
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+        .footer-col h4 {
+            margin-bottom: 15px;
+            color: #ff9900;
+        }
+        .footer-col a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .footer-col a:hover {
+            color: #ff9900;
+        }
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #3a4553;
+            color: #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/seller-dashboard.html" class="back-btn">← Back to Seller Dashboard</a>
+        
+        <h1>🤝 Become a Partner</h1>
+        <p>Join the King Shopify Partner Program and grow your business with us.</p>
+
+        <h2>Why Partner with King Shopify?</h2>
+        <ul>
+            <li>✅ Earn commissions on referred sellers</li>
+            <li>✅ Access to exclusive tools and training</li>
+            <li>✅ Dedicated support team</li>
+            <li>✅ Co-marketing opportunities</li>
+        </ul>
+
+        <h2>How to Apply</h2>
+        <ol>
+            <li>Fill out the application form below.</li>
+            <li>Our team will review your application within 3‑5 business days.</li>
+            <li>Once approved, you'll receive a welcome kit and login credentials.</li>
+        </ol>
+
+        <h2>Partner Application</h2>
+        <form id="partnerForm">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="partner_name" required>
+            </div>
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="partner_email" required>
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="partner_phone">
+            </div>
+            <div class="form-group">
+                <label>Company/Business Name (optional)</label>
+                <input type="text" id="partner_company">
+            </div>
+            <div class="form-group">
+                <label>How did you hear about us?</label>
+                <select id="partner_source">
+                    <option>Social Media</option>
+                    <option>Search Engine</option>
+                    <option>Friend/Colleague</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Message / Why do you want to partner with us?</label>
+                <textarea id="partner_message" rows="4"></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Submit Application</button>
+        </form>
+
+        <div id="partnerResult"></div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="/about.html">About Us</a>
+                <a href="/careers.html">Careers</a>
+            </div>
+            <div class="footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="/seller-register.html">Sell on King Shopify</a>
+                <a href="/partner.html">Become a Partner</a>
+            </div>
+            <div class="footer-col">
+                <h4>Payment Methods</h4>
+                <a href="/bank-transfer.html">Bank Transfer</a>
+                <a href="/jazzcash.html">JazzCash</a>
+                <a href="/easypaisa.html">EasyPaisa</a>
+            </div>
+            <div class="footer-col">
+                <h4>Seller Support</h4>
+                <a href="/seller-help.html">Help Center</a>
+                <a href="/contact.html">Contact Us</a>
+            </div>
+            <div class="footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="/account.html">Your Account</a>
+                <a href="/order-history.html">Your Orders</a>
+                <a href="/address-book.html">Address Book</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('partnerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('partner_name').value;
+            const email = document.getElementById('partner_email').value;
+            const phone = document.getElementById('partner_phone').value;
+            const company = document.getElementById('partner_company').value;
+            const source = document.getElementById('partner_source').value;
+            const message = document.getElementById('partner_message').value;
+
+            if (!name || !email) {
+                document.getElementById('partnerResult').innerHTML = '<div class="error">❌ Please fill in your name and email.</div>';
+                return;
+            }
+
+            const appData = {
+                name, email, phone, company, source, message,
+                submittedAt: new Date().toISOString()
+            };
+            console.log('Partner application:', appData);
+            // For demo, store in localStorage
+            localStorage.setItem('partnerApplication', JSON.stringify(appData));
+
+            document.getElementById('partnerResult').innerHTML = '<div class="success">✅ Thank you for your interest! We will contact you soon.</div>';
+            document.getElementById('partnerForm').reset();
+        });
+    </script>
+</body>
+</html>

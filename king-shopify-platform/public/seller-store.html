@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Store - King Shopify</title>
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ================= FIXED HEADER LAYERING SYSTEM ================= */
+
+/* Top Bar */
+.top-bar {
+    background: #131921;
+    color: white;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+/* Category Nav */
+.category-nav-container {
+    background: #232f3e;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    padding: 10px 20px;
+    overflow: visible;
+    white-space: nowrap;
+}
+
+.category-nav {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+/* ================= DROPDOWN FIX ================= */
+
+.dropdown {
+    position: relative;
+}
+
+.dropbtn {
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.dropbtn:hover {
+    background: #ff9900;
+    color: #232f3e;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: white;
+    min-width: 280px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    border-radius: 8px;
+    max-height: 500px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    z-index: 2000;
+}
+
+.dropdown:hover > .dropdown-content {
+    display: block;
+}
+
+/* Remove stacking context from body sections */
+.breadcrumb,
+.store-container,
+.store-header,
+.products-section,
+.reviews-section,
+footer {
+    position: static;
+}
+
+/* ================= NORMAL STYLING CONTINUES ================= */
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff9900;
+    cursor: pointer;
+}
+
+.logo span {
+    color: white;
+    font-size: 14px;
+}
+
+.search-bar {
+    flex: 1;
+    max-width: 600px;
+    margin: 0 20px;
+    display: flex;
+}
+
+.search-bar input {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 4px 0 0 4px;
+}
+
+.search-bar button {
+    padding: 10px 20px;
+    background: #ff9900;
+    border: none;
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+/* RIGHT ALIGN FIX */
+.dropdown:last-child .dropdown-content,
+.dropdown:nth-last-child(2) .dropdown-content {
+    right: 0;
+    left: auto;
+}
+
+/* Remove any overflow restrictions */
+body {
+    overflow-x: hidden;
+}
+
+/* RESPONSIVE FIX */
+@media(max-width:768px) {
+    .top-bar {
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+    }
+
+    .category-nav-container {
+        position: relative;
+        top: auto;
+    }
+
+    .breadcrumb {
+        margin-top: 0;
+    }
+}
+
+.category-section:last-child {
+    border-bottom: none;
+}
+
+.category-section h4 {
+    color: #ff9900;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 8px 16px;
+    text-decoration: none;
+    color: #333;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.dropdown-content a:hover {
+    background: #f5f5f5;
+    color: #ff9900;
+    padding-left: 20px;
+}
+
+/* ================= SELL BUTTON ================= */
+.sell-btn {
+    color: #ff9900 !important;
+    font-weight: bold;
+}
+
+.sell-btn:hover {
+    background: #ff9900 !important;
+    color: #232f3e !important;
+}
+
+/* ================= BREADCRUMB ================= */
+.breadcrumb {
+    margin-top: 120px;
+    padding: 20px;
+    background: white;
+    border-bottom: 1px solid #eee;
+}
+
+.breadcrumb a {
+    color: #666;
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: #ff9900;
+}
+
+/* ================= STORE CONTAINER ================= */
+.store-container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+/* ================= STORE HEADER ================= */
+.store-header {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 30px;
+    margin-bottom: 30px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 30px;
+    align-items: center;
+}
+
+.store-logo {
+    width: 120px;
+    height: 120px;
+    background: #f5f5f5;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    color: #999;
+    border: 2px solid #ff9900;
+}
+
+.store-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.store-name {
+    font-size: 32px;
+    font-weight: bold;
+    color: #333;
+}
+
+.store-meta {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.store-rating {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #ff9900;
+    font-size: 18px;
+}
+
+.rating-value {
+    color: #333;
+    font-weight: bold;
+    margin-left: 5px;
+}
+
+.review-count {
+    color: #666;
+    font-size: 14px;
+}
+
+.store-stat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #666;
+    font-size: 14px;
+}
+
+.stat-icon {
+    font-size: 16px;
+}
+
+.store-badge {
+    background: #f0f0f0;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #666;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.store-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.contact-btn {
+    padding: 12px 25px;
+    background: #ff9900;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.contact-btn:hover {
+    background: #f7ca00;
+}
+
+.follow-btn {
+    padding: 12px 25px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #333;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.follow-btn:hover {
+    border-color: #ff9900;
+    color: #ff9900;
+}
+
+.follow-btn.following {
+    background: #ff9900;
+    color: white;
+    border-color: #ff9900;
+}
+
+/* ================= STORE TABS ================= */
+.store-tabs {
+    display: flex;
+    border-bottom: 2px solid #ddd;
+    margin-bottom: 30px;
+    background: white;
+    border-radius: 8px 8px 0 0;
+}
+
+.tab-btn {
+    padding: 15px 30px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    color: #666;
+    font-size: 16px;
+    position: relative;
+}
+
+.tab-btn:hover {
+    color: #ff9900;
+}
+
+.tab-btn.active {
+    color: #ff9900;
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #ff9900;
+}
+
+/* ================= PRODUCTS SECTION ================= */
+.products-section {
+    background: white;
+    border-radius: 0 0 8px 8px;
+    border: 1px solid #ddd;
+    border-top: none;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.section-header h2 {
+    color: #333;
+    font-size: 24px;
+}
+
+.product-filters {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filter-select {
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    font-size: 14px;
+    min-width: 150px;
+}
+
+/* Products Grid */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.product-card {
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 15px;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    border-color: #ff9900;
+}
+
+.product-image {
+    width: 100%;
+    height: 180px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    color: #999;
+}
+
+.product-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+    height: 40px;
+    overflow: hidden;
+    line-height: 1.3;
+}
+
+.product-price {
+    font-size: 20px;
+    color: #B12704;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.product-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.product-rating {
+    color: #ff9900;
+}
+
+.product-orders {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.add-to-cart-btn {
+    width: 100%;
+    padding: 10px;
+    background: #ffd814;
+    border: none;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.add-to-cart-btn:hover {
+    background: #f7ca00;
+}
+
+.product-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #ff9900;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* ================= ABOUT SECTION ================= */
+.about-section {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.about-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.about-text h3 {
+    color: #333;
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.about-text p {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.store-details {
+    list-style: none;
+}
+
+.store-details li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+    color: #666;
+}
+
+.store-details li:last-child {
+    border-bottom: none;
+}
+
+.detail-icon {
+    font-size: 20px;
+    width: 30px;
+}
+
+.detail-label {
+    font-weight: bold;
+    min-width: 100px;
+}
+
+.detail-value {
+    color: #333;
+}
+
+.store-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.store-stat-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ff9900;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    color: #666;
+    font-size: 14px;
+}
+
+/* ================= REVIEWS SECTION ================= */
+.reviews-section {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 30px;
+}
+
+.reviews-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.rating-overview {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.average-rating {
+    text-align: center;
+}
+
+.big-rating {
+    font-size: 48px;
+    font-weight: bold;
+    color: #333;
+    line-height: 1;
+}
+
+.total-reviews {
+    color: #666;
+    font-size: 14px;
+}
+
+.rating-bars {
+    flex: 1;
+    max-width: 300px;
+}
+
+.rating-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.rating-star {
+    min-width: 60px;
+    color: #666;
+    font-size: 14px;
+}
+
+.rating-bar {
+    flex: 1;
+    height: 8px;
+    background: #f0f0f0;
+    border-radius: 4px;
+}
+
+.rating-fill {
+    height: 100%;
+    background: #ff9900;
+    border-radius: 4px;
+}
+
+.rating-count {
+    min-width: 30px;
+    color: #666;
+    font-size: 14px;
+}
+
+.write-review-btn {
+    padding: 12px 25px;
+    background: #ff9900;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.write-review-btn:hover {
+    background: #f7ca00;
+}
+
+/* Reviews List */
+.reviews-list {
+    margin-top: 30px;
+}
+
+.review-card {
+    padding: 25px;
+    border-bottom: 1px solid #eee;
+}
+
+.review-card:last-child {
+    border-bottom: none;
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.reviewer-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.reviewer-avatar {
+    width: 40px;
+    height: 40px;
+    background: #f5f5f5;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #999;
+}
+
+.reviewer-name {
+    font-weight: bold;
+    color: #333;
+}
+
+.review-date {
+    color: #999;
+    font-size: 13px;
+}
+
+.review-rating {
+    color: #ff9900;
+    font-size: 16px;
+}
+
+.review-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    margin: 10px 0 5px;
+}
+
+.review-content {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.review-helpful {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.helpful-btn {
+    padding: 5px 15px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.helpful-btn:hover {
+    border-color: #ff9900;
+    color: #ff9900;
+}
+
+.reply-btn {
+    color: #666;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+.reply-btn:hover {
+    color: #ff9900;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.page-btn {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    min-width: 40px;
+}
+
+.page-btn:hover {
+    border-color: #ff9900;
+    color: #ff9900;
+}
+
+.page-btn.active {
+    background: #ff9900;
+    color: white;
+    border-color: #ff9900;
+}
+
+/* ================= REVIEW MODAL ================= */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    overflow-y: auto;
+}
+
+.modal-content {
+    background: white;
+    margin: 50px auto;
+    max-width: 600px;
+    width: 95%;
+    padding: 30px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.modal-header h2 {
+    color: #333;
+    font-size: 24px;
+}
+
+.close {
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #666;
+}
+
+.close:hover {
+    color: #ff9900;
+}
+
+/* Rating Stars */
+.rating-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.rating-label {
+    color: #333;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.stars-container {
+    display: flex;
+    gap: 10px;
+    font-size: 30px;
+    color: #ddd;
+    cursor: pointer;
+}
+
+.star {
+    transition: all 0.2s;
+}
+
+.star:hover,
+.star.active {
+    color: #ff9900;
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #ff9900;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.submit-btn {
+    padding: 12px 30px;
+    background: #ff9900;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.submit-btn:hover {
+    background: #f7ca00;
+}
+
+.cancel-btn {
+    padding: 12px 30px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #666;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.cancel-btn:hover {
+    border-color: #ff9900;
+    color: #ff9900;
+}
+
+/* ================= FOOTER ================= */
+footer {
+    background: #232f3e;
+    color: white;
+    padding: 40px 0 20px;
+    margin-top: 40px;
+}
+
+.footer-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 30px;
+    padding: 0 20px;
+}
+
+.footer-col h4 {
+    margin-bottom: 15px;
+    color: #ff9900;
+}
+
+.footer-col a {
+    color: #ddd;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.footer-col a:hover {
+    color: #ff9900;
+}
+
+.copyright {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #3a4553;
+    color: #ddd;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+    .store-header {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .store-logo {
+        margin: 0 auto;
+    }
+    
+    .store-meta {
+        justify-content: center;
+    }
+    
+    .store-actions {
+        flex-direction: row;
+        justify-content: center;
+    }
+    
+    .about-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .rating-overview {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .rating-bars {
+        max-width: 100%;
+    }
+    
+    .reviews-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .review-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify<span>.com</span></div>
+        
+        <div class="search-bar">
+            <input type="text" placeholder="Search products..." id="searchInput">
+            <button onclick="searchProducts()">🔍 Search</button>
+        </div>
+        
+        <div class="nav-links">
+            <div class="dropdown">
+                <button class="dropbtn">👤 Account ▼</button>
+                <div class="dropdown-content">
+                    <a href="#" onclick="showModal('login')">Login</a>
+                    <a href="#" onclick="showModal('register')">Register</a>
+                    <a href="/seller-payment.html">Payment Settings</a>
+                    <a href="/seller-withdraw.html">Withdraw Funds</a>
+                    <a href="/seller-dashboard.html">📊 Seller Dashboard</a>
+                </div>
+            </div>
+            <a href="/cart.html" class="dropbtn">🛒 Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+
+    <!-- Category Navigation - ALL CATEGORIES RESTORED (Removed Test Product & Sell link) -->
+    <div class="category-nav-container">
+        <div class="category-nav">
+            <!-- Electronics Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📱 Electronics ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Computers</h4>
+                        <a href="/category.html?cat=21">Laptops</a>
+                        <a href="/category.html?cat=22">Desktops</a>
+                        <a href="/category.html?cat=23">Tablets</a>
+                        <a href="/category.html?cat=24">Monitors</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Mobile Phones</h4>
+                        <a href="/category.html?cat=25">Smartphones</a>
+                        <a href="/category.html?cat=26">Accessories</a>
+                        <a href="/category.html?cat=27">Power Banks</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Audio</h4>
+                        <a href="/category.html?cat=28">Headphones</a>
+                        <a href="/category.html?cat=29">Speakers</a>
+                        <a href="/category.html?cat=30">Earbuds</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Online Courses Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📚 Online Courses ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Software Development</h4>
+                        <a href="/category.html?cat=61">Web Development</a>
+                        <a href="/category.html?cat=62">Mobile Development</a>
+                        <a href="/category.html?cat=63">Programming Languages</a>
+                        <a href="/category.html?cat=64">Database Design</a>
+                        <a href="/category.html?cat=65">New Software Selling</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Computer Science</h4>
+                        <a href="/category.html?cat=66">Data Science</a>
+                        <a href="/category.html?cat=67">Cyber Security</a>
+                        <a href="/category.html?cat=68">Cloud Computing</a>
+                        <a href="/category.html?cat=69">DevOps</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Engineering</h4>
+                        <a href="/category.html?cat=71">Mechanical Engineering</a>
+                        <a href="/category.html?cat=72">Electrical Engineering</a>
+                        <a href="/category.html?cat=73">Civil Engineering</a>
+                        <a href="/category.html?cat=74">Chemical Engineering</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fashion Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">👕 Fashion ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Men</h4>
+                        <a href="/category.html?cat=31">Clothing</a>
+                        <a href="/category.html?cat=32">Shoes</a>
+                        <a href="/category.html?cat=33">Watches</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Women</h4>
+                        <a href="/category.html?cat=34">Jewelry</a>
+                        <a href="/category.html?cat=35">Clothing</a>
+                        <a href="/category.html?cat=36">Shoes</a>
+                        <a href="/category.html?cat=37">Bags</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Kids</h4>
+                        <a href="/category.html?cat=38">Clothing</a>
+                        <a href="/category.html?cat=39">Shoes</a>
+                        <a href="/category.html?cat=2">Toys</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Home & Garden Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🏠 Home & Garden ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>🍔 FAST FOOD & GROCERY</h4>
+                        <a href="/category.html?cat=19">🍔 Fast Food Delivery</a>
+                        <a href="/category.html?cat=13">🛒 Grocery Items</a>
+                        <a href="/category.html?cat=14">🍿 Snacks & Beverages</a>
+                        <a href="/category.html?cat=15">❄️ Frozen Foods</a>
+                        <a href="/category.html?cat=16">🥖 Bakery Items</a>
+                        <a href="/category.html?cat=17">🥛 Dairy Products</a>
+                        <a href="/category.html?cat=18">🥩 Meat & Poultry</a>
+                        <a href="/category.html?cat=20">🌱 Organic Foods</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🪑 Furniture</h4>
+                        <a href="/category.html?cat=40">Sofas</a>
+                        <a href="/category.html?cat=41">Beds</a>
+                        <a href="/category.html?cat=42">Tables</a>
+                        <a href="/category.html?cat=43">Chairs</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🔪 Kitchen</h4>
+                        <a href="/category.html?cat=44">Appliances</a>
+                        <a href="/category.html?cat=45">Cookware</a>
+                        <a href="/category.html?cat=46">Utensils</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🌱 Garden</h4>
+                        <a href="/category.html?cat=47">Plants</a>
+                        <a href="/category.html?cat=48">Tools</a>
+                        <a href="/category.html?cat=49">Outdoor Decor</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sports Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">⚽ Sports ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=50">Gym & Fitness</a>
+                    <a href="/category.html?cat=51">Cricket</a>
+                    <a href="/category.html?cat=52">Football</a>
+                    <a href="/category.html?cat=53">Cycling</a>
+                </div>
+            </div>
+
+            <!-- Books Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📚 Books ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=8">Fiction</a>
+                    <a href="/category.html?cat=8">Non-Fiction</a>
+                    <a href="/category.html?cat=8">Children's Books</a>
+                    <a href="/category.html?cat=8">Textbooks</a>
+                </div>
+            </div>
+
+            <!-- Beauty Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">💄 Beauty ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=54">Makeup</a>
+                    <a href="/category.html?cat=55">Skincare</a>
+                    <a href="/category.html?cat=56">Haircare</a>
+                    <a href="/category.html?cat=57">Fragrance</a>
+                </div>
+            </div>
+
+            <!-- Auto Access Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🚗 Auto Access ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=10">Car Accessories</a>
+                    <a href="/category.html?cat=11">Spare Parts</a>
+                    <a href="/category.html?cat=12">Tools</a>
+                    <a href="/category.html?cat=11">Tyres</a>
+                    <a href="/category.html?cat=18">Oil & Fluids</a>
+                </div>
+            </div>
+
+            <!-- Complete Auto Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🚙 Complete Auto ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>🚙 CARS FOR SALE</h4>
+                        <a href="/category.html?cat=3">🚗 New Cars</a>
+                        <a href="/category.html?cat=4">🔄 Used Cars</a>
+                        <a href="/category.html?cat=5">⚡ Electric Cars</a>
+                        <a href="/category.html?cat=6">💎 Luxury Cars</a>
+                        <a href="/category.html?cat=7">SUV</a>
+                        <a href="/category.html?cat=8">🏎️ Sports Cars</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🏍️ Motorcycles</h4>
+                        <a href="/category.html?cat=9">New Bikes</a>
+                        <a href="/category.html?cat=9">Used Bikes</a>
+                        <a href="/category.html?cat=9">Scooters</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🔧 Parts & Accessories</h4>
+                        <a href="/category.html?cat=11">Engines</a>
+                        <a href="/category.html?cat=11">Tyres</a>
+                        <a href="/category.html?cat=10">Car Accessories</a>
+                        <a href="/category.html?cat=11">Spare Parts</a>
+                        <a href="/category.html?cat=12">Tools & Equipment</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🛠️ Maintenance</h4>
+                        <a href="/category.html?cat=18">Oil & Fluids</a>
+                        <a href="/category.html?cat=58">Car Care</a>
+                        <a href="/category.html?cat=12">Workshop Equipment</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="/">Home</a> › 
+        <span id="breadcrumb-store-name">Seller Store</span>
+    </div>
+
+    <!-- Main Store Container -->
+    <div class="store-container">
+        <!-- Store Header (Cleaned - Loading Placeholders) -->
+        <div class="store-header">
+            <div class="store-logo">🛒</div>
+            
+            <div class="store-info">
+                <h1 class="store-name" id="store-name">Loading...</h1>
+                
+                <div class="store-meta">
+                    <div class="store-rating">
+                        <span id="store-stars">☆☆☆☆☆</span>
+                        <span class="rating-value" id="store-rating">0.0</span>
+                        <span class="review-count" id="review-count">(0 reviews)</span>
+                    </div>
+                    
+                    <div class="store-stat">
+                        <span class="stat-icon">📦</span>
+                        <span id="store-orders">0</span> orders
+                    </div>
+                    
+                    <div class="store-stat">
+                        <span class="stat-icon">👍</span>
+                        <span id="store-positive">0%</span> positive
+                    </div>
+                    
+                    <span class="store-badge" id="seller-badge">⭐ New Seller</span>
+                </div>
+                
+                <div class="store-description">
+                    <p id="store-description">Loading store description...</p>
+                </div>
+                
+                <div class="store-meta">
+                    <span class="store-stat">
+                        <span class="stat-icon">📍</span>
+                        <span id="store-location">Loading...</span>
+                    </span>
+                    <span class="store-stat">
+                        <span class="stat-icon">📅</span>
+                        <span id="store-joined">Loading...</span>
+                    </span>
+                    <span class="store-stat">
+                        <span class="stat-icon">⏱️</span>
+                        <span id="store-reply-time">Loading...</span>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="store-actions">
+                <button class="contact-btn" onclick="contactSeller()">
+                    <span>💬</span> Contact Seller
+                </button>
+                <button class="follow-btn" id="followBtn" onclick="toggleFollow()">
+                    <span>➕</span> Follow Store
+                </button>
+            </div>
+        </div>
+
+        <!-- Store Tabs -->
+        <div class="store-tabs">
+            <button class="tab-btn active" onclick="showTab('products')">Products</button>
+            <button class="tab-btn" onclick="showTab('about')">About</button>
+            <button class="tab-btn" onclick="showTab('reviews')">Reviews</button>
+        </div>
+
+        <!-- Products Tab (Cleaned) -->
+        <div id="productsTab" class="tab-content" style="display: block;">
+            <div class="products-section">
+                <div class="section-header">
+                    <h2>All Products (<span id="product-count">0</span>)</h2>
+                    <div class="product-filters">
+                        <select class="filter-select" onchange="filterProducts()">
+                            <option value="all">All Categories</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="audio">Audio</option>
+                            <option value="wearables">Wearables</option>
+                        </select>
+                        <select class="filter-select" onchange="sortProducts()">
+                            <option value="popular">Most Popular</option>
+                            <option value="newest">Newest First</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Products Grid (Loading Placeholder) -->
+                <div class="products-grid" id="products-grid">
+                    <div style="text-align:center; grid-column:1/-1; padding: 40px;">Loading products...</div>
+                </div>
+
+                <!-- Pagination (empty container) -->
+                <div id="pagination-container" class="pagination"></div>
+            </div>
+        </div>
+
+        <!-- About Tab (Cleaned) -->
+        <div id="aboutTab" class="tab-content" style="display: none;">
+            <div class="about-section">
+                <div class="about-content">
+                    <div class="about-text">
+                        <h3>About <span id="about-store-name">this store</span></h3>
+                        <p id="about-description">Loading store information...</p>
+                        
+                        <h3 style="margin-top: 25px;">Store Details</h3>
+                        <ul class="store-details">
+                            <li>
+                                <span class="detail-icon">📧</span>
+                                <span class="detail-label">Email:</span>
+                                <span class="detail-value" id="store-email">Loading...</span>
+                            </li>
+                            <li>
+                                <span class="detail-icon">📞</span>
+                                <span class="detail-label">Phone:</span>
+                                <span class="detail-value" id="store-phone">Loading...</span>
+                            </li>
+                            <li>
+                                <span class="detail-icon">📍</span>
+                                <span class="detail-label">Address:</span>
+                                <span class="detail-value" id="store-address">Loading...</span>
+                            </li>
+                            <li>
+                                <span class="detail-icon">⏰</span>
+                                <span class="detail-label">Business Hours:</span>
+                                <span class="detail-value" id="store-hours">Loading...</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="store-stats-grid">
+                        <div class="store-stat-card">
+                            <div class="stat-number" id="about-product-count">0</div>
+                            <div class="stat-label">Products</div>
+                        </div>
+                        <div class="store-stat-card">
+                            <div class="stat-number" id="about-order-count">0</div>
+                            <div class="stat-label">Orders</div>
+                        </div>
+                        <div class="store-stat-card">
+                            <div class="stat-number" id="about-positive">0%</div>
+                            <div class="stat-label">Positive Feedback</div>
+                        </div>
+                        <div class="store-stat-card">
+                            <div class="stat-number" id="about-years">0</div>
+                            <div class="stat-label">Years in Business</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews Tab (Cleaned) -->
+        <div id="reviewsTab" class="tab-content" style="display: none;">
+            <div class="reviews-section">
+                <div class="reviews-header">
+                    <div class="rating-overview">
+                        <div class="average-rating">
+                            <div class="big-rating" id="avg-rating">0.0</div>
+                            <div class="total-reviews" id="total-reviews">0 reviews</div>
+                        </div>
+                        
+                        <div class="rating-bars" id="rating-bars">
+                            <!-- Rating bars will be dynamically populated -->
+                            <div style="text-align:center;">Loading rating breakdown...</div>
+                        </div>
+                    </div>
+                    
+                    <button class="write-review-btn" onclick="openReviewModal()">
+                        <span>✏️</span> Write a Review
+                    </button>
+                </div>
+
+                <!-- Reviews List (Loading Placeholder) -->
+                <div class="reviews-list" id="reviews-list">
+                    <div style="text-align:center; padding: 40px;">Loading reviews...</div>
+                </div>
+
+                <!-- Pagination (empty container) -->
+                <div id="reviews-pagination" class="pagination"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Write Review Modal -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Write a Review</h2>
+                <span class="close" onclick="closeReviewModal()">&times;</span>
+            </div>
+            
+            <form id="reviewForm" onsubmit="event.preventDefault(); submitReview()">
+                <div class="rating-selector">
+                    <span class="rating-label">Your Rating *</span>
+                    <div class="stars-container" id="starRating">
+                        <span class="star" onclick="setRating(1)">★</span>
+                        <span class="star" onclick="setRating(2)">★</span>
+                        <span class="star" onclick="setRating(3)">★</span>
+                        <span class="star" onclick="setRating(4)">★</span>
+                        <span class="star" onclick="setRating(5)">★</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Review Title *</label>
+                    <input type="text" id="reviewTitle" placeholder="Summarize your experience" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Your Review *</label>
+                    <textarea id="reviewContent" placeholder="Tell others about your experience with this seller..." required></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeReviewModal()">Cancel</button>
+                    <button type="submit" class="submit-btn">Submit Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="/about.html">About Us</a>
+                <a href="/careers.html">Careers</a>
+            </div>
+            <div class="footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="/seller-register.html">Sell on King Shopify</a>
+                <a href="/partner.html">Become a Partner</a>
+            </div>
+            <div class="footer-col">
+                <h4>Payment Methods</h4>
+                <a href="/bank-transfer.html">Bank Transfer</a>
+                <a href="/jazzcash.html">JazzCash</a>
+                <a href="/easypaisa.html">EasyPaisa</a>
+            </div>
+            <div class="footer-col">
+                <h4>Seller Support</h4>
+                <a href="/seller-help.html">Help Center</a>
+                <a href="/contact.html">Contact Us</a>
+            </div>
+            <div class="footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="/account.html">Your Account</a>
+                <a href="/order-history.html">Your Orders</a>
+                <a href="/address-book.html">Address Book</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+        </div>
+    </footer>
+
+    <script>
+        // ================= CONFIGURATION =================
+        const API_BASE = 'https://yourdomain.com';
+
+        // Get seller ID from URL (e.g., ?id=40)
+        function getSellerIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        let sellerId = getSellerIdFromUrl();
+        let storeData = null;
+        let productsList = [];
+        let reviewsList = [];
+
+        // ================= LOAD STORE DATA =================
+        async function loadStoreData() {
+            if (!sellerId) {
+                document.getElementById('store-name').textContent = 'Store not specified';
+                document.getElementById('store-description').textContent = 'Please provide a seller ID in the URL (?id=...)';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/seller/settings/${sellerId}`);
+                const data = await response.json();
+                if (data.success && data.settings) {
+                    storeData = data.settings;
+                    updateStoreUI();
+                } else {
+                    throw new Error('Store not found');
+                }
+            } catch (error) {
+                console.error('Error loading store:', error);
+                document.getElementById('store-name').textContent = 'Store not found';
+                document.getElementById('store-description').textContent = 'The seller may not exist or has been removed.';
+            }
+        }
+
+        function updateStoreUI() {
+            if (!storeData) return;
+
+            // Store name
+            document.getElementById('store-name').textContent = storeData.store_name || 'Unnamed Store';
+            document.getElementById('about-store-name').textContent = storeData.store_name || 'this store';
+            document.getElementById('breadcrumb-store-name').textContent = storeData.store_name || 'Seller Store';
+
+            // Description
+            const desc = storeData.store_description || 'No description provided.';
+            document.getElementById('store-description').textContent = desc;
+            document.getElementById('about-description').textContent = desc;
+
+            // Contact details (if available from API, otherwise show placeholder)
+            document.getElementById('store-email').textContent = storeData.store_email || 'Not provided';
+            document.getElementById('store-phone').textContent = storeData.store_phone || 'Not provided';
+            document.getElementById('store-address').textContent = storeData.store_address || 'Not provided';
+            document.getElementById('store-hours').textContent = storeData.business_hours || 'Not specified';
+
+            // Location, joined date, reply time – if not in API, use fallback
+            document.getElementById('store-location').textContent = storeData.store_city || 'Unknown';
+            document.getElementById('store-joined').textContent = storeData.created_at ? new Date(storeData.created_at).getFullYear() : 'Recently';
+            document.getElementById('store-reply-time').textContent = storeData.reply_time || 'Usually within 24 hours';
+
+            // Badge – simple logic
+            const badgeEl = document.getElementById('seller-badge');
+            if (storeData.total_orders > 1000) badgeEl.innerHTML = '⭐ Top Rated Seller';
+            else if (storeData.total_orders > 100) badgeEl.innerHTML = '⭐ Rising Star';
+            else badgeEl.innerHTML = '⭐ New Seller';
+
+            // Store stats (from product loading later)
+        }
+
+        // ================= LOAD PRODUCTS =================
+        async function loadProducts() {
+            if (!sellerId) return;
+            const productsGrid = document.getElementById('products-grid');
+            productsGrid.innerHTML = '<div style="text-align:center; grid-column:1/-1;">Loading products...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/seller/products/${sellerId}`);
+                const data = await response.json();
+                if (data.success && data.products) {
+                    productsList = data.products;
+                    displayProducts(productsList);
+                    document.getElementById('product-count').textContent = productsList.length;
+                    document.getElementById('about-product-count').textContent = productsList.length;
+                } else {
+                    throw new Error('No products found');
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                productsGrid.innerHTML = '<div style="text-align:center; grid-column:1/-1;">No products available.</div>';
+            }
+        }
+
+        function displayProducts(products) {
+            const productsGrid = document.getElementById('products-grid');
+            if (!products.length) {
+                productsGrid.innerHTML = '<div style="text-align:center; grid-column:1/-1;">No products yet.</div>';
+                return;
+            }
+
+            productsGrid.innerHTML = products.map(product => {
+                const imageHtml = product.image && product.image !== 'default-product.jpg' 
+                    ? `<img src="${API_BASE}/uploads/products/${product.image}" style="width:100%; height:100%; object-fit:cover;">` 
+                    : '📦';
+                return `
+                    <div class="product-card" onclick="window.location.href='/product.html?id=${product.id}'">
+                        ${product.sold_count > 100 ? '<div class="product-badge">Bestseller</div>' : ''}
+                        <div class="product-image">${imageHtml}</div>
+                        <h3 class="product-title">${escapeHtml(product.name)}</h3>
+                        <div class="product-price">$${parseFloat(product.price).toFixed(2)}</div>
+                        <div class="product-meta">
+                            <span class="product-rating">${getRatingStars(product.avg_rating || 0)}</span>
+                            <span class="product-orders">📦 ${product.sold_count || 0} sold</span>
+                        </div>
+                        <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(${product.id}, '${escapeHtml(product.name)}', ${product.price})">Add to Cart</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getRatingStars(rating) {
+            const full = Math.floor(rating);
+            const half = rating % 1 >= 0.5;
+            let stars = '';
+            for (let i = 0; i < full; i++) stars += '★';
+            if (half) stars += '½';
+            for (let i = stars.length; i < 5; i++) stars += '☆';
+            return stars;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ================= LOAD REVIEWS =================
+        async function loadReviews() {
+            if (!sellerId) return;
+            const reviewsContainer = document.getElementById('reviews-list');
+            reviewsContainer.innerHTML = '<div style="text-align:center;">Loading reviews...</div>';
+
+            // Since there's no direct seller reviews endpoint, we can aggregate from products.
+            // For simplicity, we'll fetch all products and collect reviews from each product.
+            try {
+                const productResponse = await fetch(`${API_BASE}/api/seller/products/${sellerId}`);
+                const productData = await productResponse.json();
+                if (!productData.success || !productData.products) throw new Error('No products');
+
+                let allReviews = [];
+                for (const product of productData.products) {
+                    const reviewRes = await fetch(`${API_BASE}/api/reviews/product/${product.id}`);
+                    const reviewData = await reviewRes.json();
+                    if (reviewData.success && reviewData.reviews) {
+                        allReviews.push(...reviewData.reviews.map(r => ({ ...r, product_name: product.name })));
+                    }
+                }
+                reviewsList = allReviews;
+                displayReviews(reviewsList);
+                updateRatingSummary(reviewsList);
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+                reviewsContainer.innerHTML = '<div style="text-align:center;">No reviews yet.</div>';
+            }
+        }
+
+        function displayReviews(reviews) {
+            const container = document.getElementById('reviews-list');
+            if (!reviews.length) {
+                container.innerHTML = '<div style="text-align:center;">No reviews yet. Be the first to write one!</div>';
+                return;
+            }
+            container.innerHTML = reviews.map(review => `
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <div class="reviewer-avatar">👤</div>
+                            <div>
+                                <div class="reviewer-name">${escapeHtml(review.customer_name || 'Anonymous')}</div>
+                                <div class="review-date">${new Date(review.created_at).toLocaleDateString()}</div>
+                            </div>
+                        </div>
+                        <div class="review-rating">${getRatingStars(review.rating)}</div>
+                    </div>
+                    <div class="review-title">${escapeHtml(review.title || 'Customer Review')}</div>
+                    <div class="review-content">${escapeHtml(review.review)}</div>
+                    <div class="review-helpful">
+                        <button class="helpful-btn" onclick="markHelpful(${review.id})">👍 Helpful (${review.helpful_count || 0})</button>
+                        <button class="reply-btn" onclick="replyToReview(${review.id})">Reply</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateRatingSummary(reviews) {
+            if (!reviews.length) {
+                document.getElementById('avg-rating').textContent = '0.0';
+                document.getElementById('total-reviews').textContent = '0 reviews';
+                document.getElementById('store-rating').textContent = '0.0';
+                document.getElementById('review-count').innerHTML = '(0 reviews)';
+                return;
+            }
+            const total = reviews.length;
+            const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+            const avg = (sum / total).toFixed(1);
+            document.getElementById('avg-rating').textContent = avg;
+            document.getElementById('total-reviews').textContent = `${total} reviews`;
+            document.getElementById('store-rating').textContent = avg;
+            document.getElementById('review-count').innerHTML = `(${total} reviews)`;
+
+            // Rating bars
+            const counts = [0, 0, 0, 0, 0];
+            reviews.forEach(r => { if (r.rating >= 1 && r.rating <= 5) counts[5 - r.rating]++; });
+            const barsHtml = [5,4,3,2,1].map(star => {
+                const percent = total ? (counts[5-star] / total * 100) : 0;
+                return `
+                    <div class="rating-row">
+                        <span class="rating-star">${star} ★</span>
+                        <div class="rating-bar"><div class="rating-fill" style="width: ${percent}%"></div></div>
+                        <span class="rating-count">${counts[5-star]}</span>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('rating-bars').innerHTML = barsHtml;
+        }
+
+        // ================= ADD TO CART (UPDATED) =================
+        function addToCart(productId, productName, price) {
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const existing = cart.find(item => item.id == productId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    id: productId,
+                    name: productName,
+                    price: price,
+                    quantity: 1,
+                    image: '📦',
+                    seller: storeData ? storeData.store_name : 'Seller'
+                });
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            alert(`${productName} added to cart!`);
+        }
+
+        // ================= UPDATE CART COUNT =================
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const cartSpan = document.getElementById('cart-count');
+            if (cartSpan) cartSpan.textContent = count;
+        }
+
+        // ================= EXISTING HELPER FUNCTIONS (keep as is) =================
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value;
+            if (query) window.location.href = `/search.html?q=${encodeURIComponent(query)}`;
+        }
+
+        function showTab(tabName) {
+            document.getElementById('productsTab').style.display = 'none';
+            document.getElementById('aboutTab').style.display = 'none';
+            document.getElementById('reviewsTab').style.display = 'none';
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        function toggleFollow() {
+            const btn = document.getElementById('followBtn');
+            const isFollowing = btn.classList.contains('following');
+            if (isFollowing) {
+                btn.innerHTML = '<span>➕</span> Follow Store';
+                btn.classList.remove('following');
+            } else {
+                btn.innerHTML = '<span>✓</span> Following';
+                btn.classList.add('following');
+            }
+        }
+
+        function contactSeller() {
+            alert('Contact seller feature coming soon.');
+        }
+
+        function filterProducts() { alert('Filtering coming soon'); }
+        function sortProducts() { alert('Sorting coming soon'); }
+
+        // Review modal functions (unchanged)
+        let currentRating = 0;
+        function openReviewModal() { document.getElementById('reviewModal').style.display = 'block'; }
+        function closeReviewModal() { document.getElementById('reviewModal').style.display = 'none'; resetRating(); }
+        function setRating(rating) {
+            currentRating = rating;
+            document.querySelectorAll('#starRating .star').forEach((star, i) => {
+                if (i < rating) star.classList.add('active');
+                else star.classList.remove('active');
+            });
+        }
+        function resetRating() {
+            currentRating = 0;
+            document.querySelectorAll('#starRating .star').forEach(star => star.classList.remove('active'));
+        }
+        function submitReview() {
+            const title = document.getElementById('reviewTitle').value;
+            const content = document.getElementById('reviewContent').value;
+            if (currentRating === 0) { alert('Please select a rating'); return; }
+            if (!title || !content) { alert('Please fill all fields'); return; }
+            alert('Thank you for your review! It will be published after approval.');
+            closeReviewModal();
+            document.getElementById('reviewTitle').value = '';
+            document.getElementById('reviewContent').value = '';
+            resetRating();
+        }
+        function markHelpful(reviewId) { alert('Thank you for your feedback!'); }
+        function replyToReview(reviewId) { alert('Reply feature coming soon.'); }
+        function showModal(type) { alert(`${type} functionality will be connected to backend`); }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('reviewModal');
+            if (event.target == modal) closeReviewModal();
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateCartCount();
+            if (!sellerId) {
+                document.getElementById('store-name').textContent = 'No seller specified';
+                document.getElementById('products-grid').innerHTML = '<div style="text-align:center;">Please provide a seller ID in the URL (?id=...)</div>';
+                return;
+            }
+            await loadStoreData();
+            await loadProducts();
+            await loadReviews();
+        });
+    </script>
+</body>
+</html>

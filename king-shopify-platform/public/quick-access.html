@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>King Shopify - Quick Access</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 18px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card.customer { border-top: 5px solid #3498db; }
+        .card.seller { border-top: 5px solid #e67e22; }
+        .card.admin { border-top: 5px solid #e74c3c; }
+        
+        .card h2 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card.customer h2 { color: #3498db; }
+        .card.seller h2 { color: #e67e22; }
+        .card.admin h2 { color: #e74c3c; }
+        
+        .account-list {
+            margin-bottom: 20px;
+        }
+        
+        .account-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .account-item p {
+            margin: 5px 0;
+            color: #333;
+        }
+        
+        .label {
+            font-weight: bold;
+            color: #666;
+            display: inline-block;
+            width: 80px;
+        }
+        
+        .password-badge {
+            background: #ff9900;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            display: inline-block;
+            margin-left: 5px;
+        }
+        
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            background: #ff9900;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #f7ca00;
+        }
+        
+        .btn.customer { background: #3498db; }
+        .btn.customer:hover { background: #2980b9; }
+        
+        .btn.seller { background: #e67e22; }
+        .btn.seller:hover { background: #d35400; }
+        
+        .btn.admin { background: #e74c3c; }
+        .btn.admin:hover { background: #c0392b; }
+        
+        .info-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .info-box p {
+            margin: 10px 0;
+        }
+        
+        .info-box code {
+            background: rgba(0,0,0,0.3);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .note {
+            font-size: 14px;
+            color: #f1c40f;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👑 King Shopify</h1>
+        <p class="subtitle">Quick Access Portal - All Login Credentials</p>
+        
+        <div class="grid">
+            <!-- Customer Card -->
+            <div class="card customer">
+                <h2>👤 Customer Login</h2>
+                <div class="account-list" id="customerList">
+                    <div class="account-item">
+                        <p><span class="label">Email:</span> shalwaniimtiaz@gmail.com</p>
+                        <p><span class="label">Name:</span> Imtiaz Shalwani</p>
+                        <p><span class="label">Password:</span> admin123 <span class="password-badge">default</span></p>
+                    </div>
+                </div>
+                <a href="http://localhost:3000/login.html" class="btn customer" target="_blank">🔑 Go to Customer Login</a>
+            </div>
+            
+            <!-- Seller Card -->
+            <div class="card seller">
+                <h2>🏪 Seller Login</h2>
+                <div class="account-list" id="sellerList">
+                    
+                        <div class="account-item">
+                            <p><span class="label">Store:</span> Default Store</p>
+                            <p><span class="label">Email:</span> default@kingshopify.com</p>
+                            <p><span class="label">Owner:</span> System</p>
+                            <p><span class="label">Password:</span> admin123 <span class="password-badge">default</span></p>
+                        </div>
+                    
+                        <div class="account-item">
+                            <p><span class="label">Store:</span> Ahad Shalwani 14 March</p>
+                            <p><span class="label">Email:</span> old_ahad@test.com</p>
+                            <p><span class="label">Owner:</span> Ahad Imtiaz DAli</p>
+                            <p><span class="label">Password:</span> admin123 <span class="password-badge">default</span></p>
+                        </div>
+                    
+                        <div class="account-item">
+                            <p><span class="label">Store:</span> MUHAMMAD HANIF</p>
+                            <p><span class="label">Email:</span> shalwaniimtiaz@gmail.com</p>
+                            <p><span class="label">Owner:</span> MUHAMMAD HANIF  DIDARALI</p>
+                            <p><span class="label">Password:</span> admin123 <span class="password-badge">default</span></p>
+                        </div>
+                    
+                        <div class="account-item">
+                            <p><span class="label">Store:</span> AhadTechZone Store</p>
+                            <p><span class="label">Email:</span> imtiazdali@gmail.com</p>
+                            <p><span class="label">Owner:</span> IMTIAZ ALI DIDARALI</p>
+                            <p><span class="label">Password:</span> admin123 <span class="password-badge">default</span></p>
+                        </div>
+                    
+                        <div class="account-item">
+                            <p><span class="label">Store:</span> AsgharAliTechStore</p>
+                            <p><span class="label">Email:</span> asgharali@gmail.com</p>
+                            <p><span class="label">Owner:</span> Asghar Ali DidarAli</p>
+                            <p><span class="label">Password:</span> admin123 <span class="password-badge">default</span></p>
+                        </div>
+                    
+                </div>
+                <a href="http://localhost:3000/seller-dashboard.html" class="btn seller" target="_blank">🔑 Go to Seller Login</a>
+            </div>
+            
+            <!-- Admin Card -->
+            <div class="card admin">
+                <h2>👑 Admin Login</h2>
+                <div class="account-list" id="adminList">
+                    
+                        <div class="account-item">
+                            <p><span class="label">Username:</span> admin</p>
+                            <p><span class="label">Email:</span> admin@kingshopify.com</p>
+                            <p><span class="label">Name:</span> Super Admin</p>
+                            <p><span class="label">Role:</span> super_admin</p>
+                            <p><span class="label">Password:</span> admin123 <span class="password-badge">default</span></p>
+                        </div>
+                    
+                        <div class="account-item">
+                            <p><span class="label">Username:</span> support</p>
+                            <p><span class="label">Email:</span> support@kingshopify.com</p>
+                            <p><span class="label">Name:</span> Support Staff</p>
+                            <p><span class="label">Role:</span> </p>
+                            <p><span class="label">Password:</span> admin123 <span class="password-badge">default</span></p>
+                        </div>
+                    
+                </div>
+                <a href="http://localhost:3000/admin/login.html" class="btn admin" target="_blank">🔑 Go to Admin Login</a>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <p>📌 <strong>Server Status:</strong> <span id="serverStatus">Checking...</span></p>
+            <p>📋 <strong>Quick Links:</strong></p>
+            <p>
+                <code>http://localhost:3000</code> - Homepage<br>
+                <code>http://localhost:3000/admin/dashboard.html</code> - Admin Dashboard<br>
+                <code>http://localhost:3000/seller-dashboard.html</code> - Seller Dashboard<br>
+                <code>http://localhost:3000/account.html</code> - Customer Account
+            </p>
+            <p class="note">⚠️ Default password for all accounts: <strong>admin123</strong> (change after first login)</p>
+        </div>
+    </div>
+    
+    <script>
+        // Check server status
+        fetch('http://localhost:3000/api/test')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('serverStatus').innerHTML = '✅ Running (Port 3000)';
+                document.getElementById('serverStatus').style.color = '#2ecc71';
+            })
+            .catch(() => {
+                document.getElementById('serverStatus').innerHTML = '❌ Not Running - Start with: node server.js';
+                document.getElementById('serverStatus').style.color = '#e74c3c';
+            });
+    </script>
+</body>
+</html>

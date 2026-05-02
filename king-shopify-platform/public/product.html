@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - King Shopify</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        .top-bar { background: #131921; color: white; padding: 10px 20px; display: flex; justify-content: space-between; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; }
+        .logo { font-size: 24px; font-weight: bold; color: #ff9900; cursor: pointer; }
+        .search-bar { flex: 1; max-width: 600px; margin: 0 20px; display: flex; }
+        .search-bar input { width: 100%; padding: 10px; border: none; border-radius: 4px 0 0 4px; }
+        .search-bar button { padding: 10px 20px; background: #ff9900; border: none; border-radius: 0 4px 4px 0; cursor: pointer; }
+        .nav-links { display: flex; gap: 20px; }
+        .dropbtn { color: white; background: none; border: none; cursor: pointer; padding: 8px 12px; text-decoration: none; }
+        .category-nav-container { background: #232f3e; position: fixed; top: 60px; left: 0; right: 0; z-index: 999; padding: 10px 20px; }
+        .category-nav { display: flex; gap: 20px; }
+        .dropdown { position: relative; }
+        .dropdown-content { display: none; position: absolute; background: white; min-width: 200px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 2000; }
+        .dropdown:hover .dropdown-content { display: block; }
+        .breadcrumb { margin-top: 120px; padding: 15px 20px; background: white; }
+        .product-container { max-width: 1200px; margin: 30px auto; display: flex; gap: 40px; padding: 0 20px; }
+        .product-images { flex: 1; }
+        .product-info { flex: 1; }
+        .main-image { width: 100%; height: 400px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; }
+        .current-price { font-size: 28px; color: #B12704; font-weight: bold; }
+        .action-buttons { display: flex; gap: 10px; margin: 20px 0; }
+        .add-to-cart-btn, .buy-now-btn { padding: 12px 20px; border: none; border-radius: 30px; font-weight: bold; cursor: pointer; }
+        .add-to-cart-btn { background: #ffd814; flex: 2; }
+        .buy-now-btn { background: #ffa41c; flex: 1; }
+        .wishlist-btn { width: 50px; height: 50px; border: 1px solid #ddd; border-radius: 50%; background: white; font-size: 24px; cursor: pointer; }
+        .wishlist-btn.active { color: #ff4444; border-color: #ff4444; }
+        .video-container { margin: 20px 0; background: #f8f9fa; border-radius: 8px; overflow: hidden; }
+        .video-container h4 { padding: 10px 15px; background: #e9ecef; margin: 0; font-size: 16px; }
+        .video-container iframe { width: 100%; height: 315px; border: none; display: block; }
+        .coupon-badge { background: #d4edda; color: #155724; padding: 10px; border-radius: 8px; margin: 15px 0; }
+        .shipping-options { background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0; border: 1px solid #eee; }
+        footer { background: #232f3e; color: white; text-align: center; padding: 20px; margin-top: 40px; }
+        .full-details-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .full-details-btn:hover { background: #5a6268; }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify</div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search...">
+            <button onclick="searchProducts()">🔍</button>
+        </div>
+        <div class="nav-links" id="navLinks">
+            <a href="/cart.html" class="dropbtn">🛒 Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+    <div class="category-nav-container">
+        <div class="category-nav">
+            <div class="dropdown"><button class="dropbtn">Electronics</button><div class="dropdown-content">...</div></div>
+        </div>
+    </div>
+    <div class="breadcrumb">
+        <a href="/">Home</a> › <span id="product-name">Loading...</span>
+    </div>
+    <div id="loading" style="text-align:center; padding:50px;">Loading product...</div>
+    <div id="product-content" style="display:none;">
+        <div class="product-container">
+            <div class="product-images">
+                <div class="main-image" id="mainImage">📦</div>
+            </div>
+            <div class="product-info">
+                <h1 id="productTitle">Loading...</h1>
+                <p id="productBrand">Brand: <span>...</span></p>
+                <div class="product-price">
+                    <span class="current-price" id="currentPrice">$0.00</span>
+                    <span id="originalPrice" style="text-decoration:line-through; margin-left:10px;"></span>
+                </div>
+                <p id="availability">Checking...</p>
+                <p id="productDescription"></p>
+                
+                <div id="coupon-info-container"></div>
+                <div id="shipping-info-container"></div>
+                <div id="tax-info-container"></div>
+                
+                <!-- Video section -->
+<div id="productVideoContainer" class="video-container" style="display: none;">
+    <h4>📹 Product Video</h4>
+    <div id="videoFilePlayer" style="display: none;">
+        <video width="100%" controls style="max-height: 400px;">
+            <source id="videoFileSource" src="" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+</div>
+                
+                <div class="quantity-selector">
+                    <button onclick="changeQty(-1)">-</button>
+                    <input type="text" id="qty" value="1" style="width:50px; text-align:center;">
+                    <button onclick="changeQty(1)">+</button>
+                </div>
+                <div class="action-buttons">
+                    <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+                    <button class="buy-now-btn" onclick="buyNow()">Buy Now</button>
+                    <button class="full-details-btn" onclick="viewFullDetails()">📄 Full Details</button>
+                    <button class="wishlist-btn" id="wishlistBtn" onclick="addToWishlist()">❤️ + Wishlist</button>
+                </div>
+                <div class="seller-info">
+                    <p>Sold by: <span id="sellerName"></span> <a href="#" id="viewStoreLink">View Store</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>© 2026 King Shopify</footer>
+
+    <script>
+        const API_BASE = 'https://yourdomain.com';
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        let productData = null;
+        let currentQty = 1;
+
+        function displayCouponInfo(product) {
+            const container = document.getElementById('coupon-info-container');
+            if (!container) return;
+            if (product.allow_coupon == 1 && product.coupon_value && product.coupon_value > 0) {
+                let discountText = '';
+                if (product.coupon_type === 'percentage') {
+                    discountText = `${product.coupon_value}% OFF`;
+                } else {
+                    discountText = `$${product.coupon_value} OFF`;
+                }
+                container.innerHTML = `<div class="coupon-badge">🏷️ <strong>Coupon Available:</strong> ${discountText}</div>`;
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function displayShippingInfo(product) {
+            const container = document.getElementById('shipping-info-container');
+            if (!container) return;
+            const hasStandard = product.shipping_standard && product.shipping_standard > 0;
+            const hasExpress = product.shipping_express && product.shipping_express > 0;
+            const hasOvernight = product.shipping_overnight && product.shipping_overnight > 0;
+            const currency = product.shipping_currency || 'USD';
+            const symbol = getCurrencySymbol(currency);
+            if (hasStandard || hasExpress || hasOvernight) {
+                let html = `<div class="shipping-options"><strong>🚚 Shipping Options (${currency})</strong><br>`;
+                if (hasStandard) html += `📦 Standard: ${symbol}${product.shipping_standard}<br>`;
+                if (hasExpress) html += `⚡ Express: ${symbol}${product.shipping_express}<br>`;
+                if (hasOvernight) html += `🚀 Overnight: ${symbol}${product.shipping_overnight}<br>`;
+                html += `</div>`;
+                container.innerHTML = html;
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function displayTaxInfo(product) {
+            const container = document.getElementById('tax-info-container');
+            if (!container) return;
+            if (product.tax_rate && product.tax_rate > 0) {
+                container.innerHTML = `<div style="margin: 10px 0; font-size: 14px; color: #666;">💰 Tax: ${product.tax_rate}%</div>`;
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function getCurrencySymbol(code) {
+            const symbols = { 'USD':'$','EUR':'€','GBP':'£','JPY':'¥','CNY':'¥','INR':'₹','PKR':'₨','AED':'د.إ','SAR':'﷼','KWD':'د.ك','QAR':'﷼','TRY':'₺','EGP':'£','MAD':'د.م.','AUD':'A$','NZD':'NZ$','CAD':'C$','ZAR':'R','NGN':'₦','KES':'KSh','SEK':'kr','NOK':'kr','DKK':'kr','PLN':'zł','CHF':'Fr','CZK':'Kč','HUF':'Ft','RON':'lei','BRL':'R$','ARS':'$','CLP':'$','COP':'$','PEN':'S/','UYU':'$U','CRC':'₡','PAB':'B/.','MXN':'$','THB':'฿','VND':'₫','PHP':'₱','IDR':'Rp','MYR':'RM','SGD':'S$','KRW':'₩','ILS':'₪' };
+            return symbols[code] || '$';
+        }
+
+        // ---------- Main load product (syntax fixed) ----------
+        async function loadProduct() {
+            if (!productId) {
+                document.getElementById('loading').innerHTML = 'No product ID';
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/api/products/${productId}`);
+                const data = await res.json();
+                if (!data.success || !data.product) throw new Error('Product not found');
+                productData = data.product;
+
+                // Basic product info
+                document.getElementById('productTitle').innerText = productData.name;
+                document.getElementById('product-name').innerText = productData.name;
+                document.getElementById('productBrand').innerHTML = `Brand: ${productData.brand || 'Generic'}`;
+                document.getElementById('currentPrice').innerText = `$${parseFloat(productData.price).toFixed(2)}`;
+                if (productData.compare_price) {
+                    document.getElementById('originalPrice').innerText = `$${parseFloat(productData.compare_price).toFixed(2)}`;
+                }
+                document.getElementById('availability').innerHTML = productData.stock > 0 ? `✅ In Stock (${productData.stock})` : '❌ Out of Stock';
+                document.getElementById('productDescription').innerText = productData.description || '';
+                document.getElementById('sellerName').innerText = productData.store_name || 'King Shopify';
+                document.getElementById('viewStoreLink').href = `/seller-store.html?id=${productData.store_id}`;
+
+                // Product image
+                if (productData.image) {
+                    document.getElementById('mainImage').innerHTML = `<img src="/uploads/products/${productData.image}" style="max-width:100%; max-height:400px;">`;
+                } else {
+                    document.getElementById('mainImage').innerHTML = '📦';
+                }
+
+               // ----- VIDEO DISPLAY (only uploaded video file) -----
+const videoContainer = document.getElementById('productVideoContainer');
+const videoFileDiv = document.getElementById('videoFilePlayer');
+
+if (videoContainer) videoContainer.style.display = 'none';
+if (videoFileDiv) videoFileDiv.style.display = 'none';
+
+if (productData.video_file && productData.video_file.trim() !== '') {
+    console.log('Playing uploaded video:', productData.video_file);
+    const videoSource = document.getElementById('videoFileSource');
+    if (videoSource) {
+        videoSource.src = `/uploads/products/${productData.video_file}`;
+        const videoEl = document.querySelector('#videoFilePlayer video');
+        if (videoEl) videoEl.load();
+        videoFileDiv.style.display = 'block';
+        videoContainer.style.display = 'block';
+    }
+} else {
+    console.log('No video file for this product');
+}
+                // Display coupon, shipping, tax
+                displayCouponInfo(productData);
+                displayShippingInfo(productData);
+                displayTaxInfo(productData);
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('product-content').style.display = 'block';
+
+                // Show back link if coming from seller dashboard
+                if (urlParams.get('from') === 'dashboard') {
+                    const backLink = document.createElement('div');
+                    backLink.style.margin = '20px 0';
+                    backLink.style.textAlign = 'center';
+                    backLink.innerHTML = '<a href="/seller-dashboard.html" style="color: #ff9900; text-decoration: none; font-weight: bold;">← Back to Seller Dashboard</a>';
+                    document.querySelector('.product-container').after(backLink);
+                }
+                await updateWishlistButton();
+
+            } catch (err) {
+                console.error('Error loading product:', err);
+                document.getElementById('loading').innerHTML = `Error: ${err.message}`;
+            }
+        }
+
+        // ---------- Wishlist functions ----------
+        async function updateWishlistButton() {
+            if (!productData) return;
+            const customerId = localStorage.getItem('customer_id');
+            if (!customerId) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/wishlist/${customerId}`);
+                const data = await res.json();
+                if (data.success && data.wishlist) {
+                    const exists = data.wishlist.some(item => item.product_id == productId && item.store_id == productData.store_id);
+                    const btn = document.getElementById('wishlistBtn');
+                    if (exists) {
+                        btn.classList.add('active');
+                        btn.style.color = '#ff4444';
+                        btn.style.borderColor = '#ff4444';
+                    } else {
+                        btn.classList.remove('active');
+                        btn.style.color = '';
+                        btn.style.borderColor = '';
+                    }
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function addToWishlist() {
+            if (!productData) {
+                alert('Product data not loaded');
+                return;
+            }
+            const payload = {
+                product_id: parseInt(productId),
+                store_id: parseInt(productData.store_id)
+            };
+            try {
+                const res = await fetch(`${API_BASE}/api/wishlist`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const btn = document.getElementById('wishlistBtn');
+                    btn.classList.add('active');
+                    btn.style.color = '#ff4444';
+                    btn.style.borderColor = '#ff4444';
+                    alert('Added to wishlist');
+                } else {
+                    alert(data.message || 'Error');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Server error');
+            }
+        }
+
+        function addToCart() {
+            if (!productData) return;
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const existing = cart.find(i => i.id == productId);
+            if (existing) existing.quantity += currentQty;
+            else cart.push({
+                id: productId,
+                name: productData.name,
+                price: parseFloat(productData.price),
+                quantity: currentQty,
+                image: productData.image,
+                seller: productData.store_name,
+                store_id: productData.store_id
+            });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            alert(`Added ${currentQty} to cart`);
+        }
+
+        function buyNow() {
+            addToCart();
+            window.location.href = '/checkout.html';
+        }
+
+        function changeQty(delta) {
+            let newVal = currentQty + delta;
+            if (newVal < 1) newVal = 1;
+            if (productData && productData.stock && newVal > productData.stock) newVal = productData.stock;
+            currentQty = newVal;
+            document.getElementById('qty').value = currentQty;
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, i) => sum + (i.quantity || 1), 0);
+            document.getElementById('cart-count').innerText = count;
+        }
+
+        function searchProducts() {
+            const q = document.getElementById('searchInput').value.trim();
+            if (q) window.location.href = `/search.html?q=${encodeURIComponent(q)}`;
+        }
+
+        function setupAccountMenu() {
+            const nav = document.getElementById('navLinks');
+            const token = localStorage.getItem('userToken');
+            if (token) {
+                const html = `<div class="dropdown"><button class="dropbtn">Account ▼</button><div class="dropdown-content"><a href="/account.html">Profile</a><a href="/order-history.html">Orders</a><a href="/wishlist.html">Wishlist</a><a href="#" onclick="logout()">Logout</a></div></div>`;
+                nav.insertAdjacentHTML('afterbegin', html);
+            } else {
+                nav.insertAdjacentHTML('afterbegin', '<a href="/login.html" class="dropbtn">Login</a>');
+            }
+        }
+        function logout() { localStorage.clear(); window.location.href = '/login.html'; }
+
+        function viewFullDetails() {
+            if (productId) {
+                window.open(`/description.html?id=${productId}`, '_blank');
+            } else {
+                alert('Product ID not found');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupAccountMenu();
+            updateCartCount();
+            loadProduct();
+        });
+    </script>
+</body>
+</html>

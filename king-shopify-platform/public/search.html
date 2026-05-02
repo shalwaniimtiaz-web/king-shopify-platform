@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - King Shopify</title>
+    <style>
+        /* ALL YOUR EXISTING STYLES - KEPT EXACTLY THE SAME */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .top-bar {
+            background: #131921;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 60px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff9900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 20px;
+            display: flex;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            background: #ff9900;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .dropbtn {
+            color: white;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .dropbtn:hover {
+            background: #ff9900;
+            color: #232f3e;
+        }
+
+        .category-nav-container {
+            background: #232f3e;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            padding: 10px 20px;
+            overflow: visible;
+            white-space: nowrap;
+            height: 50px;
+        }
+
+        .category-nav {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            height: 100%;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 280px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            border-radius: 8px;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            z-index: 2000;
+        }
+
+        .dropdown:hover > .dropdown-content {
+            display: block;
+        }
+
+        .category-section {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-section:last-child {
+            border-bottom: none;
+        }
+
+        .category-section h4 {
+            color: #ff9900;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .dropdown-content a {
+            display: block;
+            padding: 8px 16px;
+            text-decoration: none;
+            color: #333;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+            padding-left: 20px;
+        }
+
+        .sell-btn {
+            color: #ff9900 !important;
+            font-weight: bold;
+        }
+
+        .sell-btn:hover {
+            background: #ff9900 !important;
+            color: #232f3e !important;
+        }
+
+        .breadcrumb {
+            margin-top: 110px;
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: #ff9900;
+        }
+
+        .search-layout {
+            max-width: 1400px;
+            margin: 20px auto 40px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+        }
+
+        .filter-sidebar {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+
+        .filter-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .filter-sidebar::-webkit-scrollbar-thumb {
+            background: #ff9900;
+            border-radius: 3px;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .filter-header h3 {
+            color: #333;
+            font-size: 18px;
+        }
+
+        .clear-filters {
+            color: #ff9900;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+
+        .clear-filters:hover {
+            color: #f7ca00;
+        }
+
+        .filter-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filter-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .filter-section h4 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .price-range {
+            padding: 0 5px;
+        }
+
+        .price-slider {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .price-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #ff9900;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .price-inputs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .price-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: #ff9900;
+        }
+
+        .price-inputs span {
+            color: #666;
+            font-weight: bold;
+        }
+
+        .category-list {
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .category-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .category-list::-webkit-scrollbar-thumb {
+            background: #ff9900;
+            border-radius: 2px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .category-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #ff9900;
+        }
+
+        .category-item label {
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .category-count {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .brand-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .brand-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .brand-list::-webkit-scrollbar-thumb {
+            background: #ff9900;
+            border-radius: 2px;
+        }
+
+        .brand-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .brand-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #ff9900;
+        }
+
+        .brand-item label {
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .brand-count {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .rating-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            cursor: pointer;
+        }
+
+        .rating-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #ff9900;
+        }
+
+        .rating-stars {
+            color: #ff9900;
+            font-size: 14px;
+        }
+
+        .rating-label {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .availability-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .availability-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #ff9900;
+        }
+
+        .availability-item label {
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .filter-tag {
+            background: #f0f0f0;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-tag span {
+            color: #333;
+        }
+
+        .remove-tag {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .remove-tag:hover {
+            color: #ff4444;
+        }
+
+        .products-area {
+            min-width: 0;
+            width: 100%;
+        }
+
+        .search-info-bar {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .search-query {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .search-query strong {
+            color: #ff9900;
+        }
+
+        .search-stats {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .sort-bar {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .results-count {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .results-count strong {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .sort-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .sort-select {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            min-width: 180px;
+        }
+
+        .sort-select:focus {
+            outline: none;
+            border-color: #ff9900;
+        }
+
+        .view-options {
+            display: flex;
+            gap: 5px;
+        }
+
+        .view-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .view-btn.active {
+            background: #ff9900;
+            color: white;
+            border-color: #ff9900;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #ff9900;
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ff9900;
+            color: #232f3e;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #999;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            height: 40px;
+            overflow: hidden;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .stars {
+            color: #ff9900;
+            font-size: 14px;
+        }
+
+        .reviews {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .product-price {
+            font-size: 20px;
+            color: #B12704;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .product-store {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 10px;
+            background: #ffd814;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .add-to-cart:hover {
+            background: #f7ca00;
+            transform: scale(1.02);
+        }
+
+        .products-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .product-list-item {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 150px 1fr auto;
+            gap: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .product-list-item:hover {
+            border-color: #ff9900;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .list-image {
+            width: 150px;
+            height: 150px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+        }
+
+        .list-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .list-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .list-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .list-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .list-price {
+            font-size: 24px;
+            color: #B12704;
+            font-weight: bold;
+        }
+
+        .list-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            justify-content: center;
+            min-width: 200px;
+        }
+
+        .list-add-btn {
+            width: 100%;
+            padding: 12px 25px;
+            background: #ffd814;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .list-add-btn:hover {
+            background: #f7ca00;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            min-width: 40px;
+            height: 40px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-btn:hover {
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+
+        .page-btn.active {
+            background: #ff9900;
+            color: white;
+            border-color: #ff9900;
+        }
+
+        .page-btn.next-prev {
+            padding: 0 15px;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .page-numbers {
+            display: flex;
+            gap: 5px;
+        }
+
+        .skeleton-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .skeleton-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .skeleton-line {
+            height: 16px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .skeleton-line.short {
+            width: 60%;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            grid-column: 1/-1;
+        }
+
+        .no-results-icon {
+            font-size: 80px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .no-results h3 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .no-results p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .suggestions {
+            color: #ff9900;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .suggestion-chip {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .suggestion-chip:hover {
+            background: #ff9900;
+            color: white;
+        }
+
+        .reset-filters-btn {
+            padding: 12px 30px;
+            background: #ff9900;
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        footer {
+            background: #232f3e;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 40px;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 15px;
+            color: #ff9900;
+        }
+
+        .footer-col a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .footer-col a:hover {
+            color: #ff9900;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #3a4553;
+            color: #ddd;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close:hover {
+            color: #ff9900;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 1024px) {
+            .search-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-sidebar {
+                position: relative;
+                top: 0;
+                max-height: none;
+                overflow-y: visible;
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                height: auto;
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px;
+            }
+            
+            .category-nav-container {
+                top: auto;
+                position: relative;
+                height: auto;
+                overflow-x: auto;
+            }
+            
+            .breadcrumb {
+                margin-top: 0;
+            }
+            
+            .sort-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .sort-options {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .sort-select {
+                width: 100%;
+            }
+            
+            .product-list-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .list-image {
+                margin: 0 auto;
+            }
+            
+            .list-actions {
+                min-width: 100%;
+            }
+            
+            .pagination {
+                gap: 3px;
+            }
+            
+            .page-btn {
+                min-width: 35px;
+                height: 35px;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .view-store-link {
+    display: inline-block;
+    background: #e8f0fe;      /* Light blue background */
+    padding: 8px 14px;        /* Creates a button-like area */
+    border-radius: 24px;      /* Rounded pill */
+    font-size: 16px;          /* Large, readable text */
+    font-weight: 600;         /* Semi-bold for emphasis */
+    color: #0066c0;           /* Strong blue */
+    text-decoration: none;
+    margin-top: 8px;
+    transition: all 0.2s ease;
+}
+.view-store-link:hover {
+    background: #0066c0;      /* Dark blue on hover */
+    color: white;
+    text-decoration: none;
+}
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/king-shopify-platform/public/'">👑King Shopify<span>.com</span></div>
+        
+        <div class="search-bar">
+            <input type="text" placeholder="Search products..." id="searchInput" value="">
+            <button onclick="performSearch()">🔍 Search</button>
+        </div>
+        
+        <div class="nav-links">
+            <div class="dropdown">
+                <button class="dropbtn">👤 Account ▼</button>
+                <div class="dropdown-content">
+                    <a href="/king-shopify-platform/public/account.html">My Account</a>
+                    <a href="/king-shopify-platform/public/order-history.html">My Orders</a>
+                    <a href="/king-shopify-platform/public/wishlist.html">Wishlist</a>
+                    <a href="#" onclick="showModal('login')">Login</a>
+                    <a href="#" onclick="showModal('register')">Register</a>
+                    <a href="/king-shopify-platform/public/seller-dashboard.html">📊 Seller Dashboard</a>
+                </div>
+            </div>
+            <a href="/king-shopify-platform/public/cart.html" class="dropbtn">🛒 Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+
+    <!-- Category Navigation -->
+    <div class="category-nav-container">
+        <div class="category-nav">
+            <!-- Electronics Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📱 Electronics ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Computers</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=21">Laptops</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=22">Desktops</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=23">Tablets</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=24">Monitors</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Mobile Phones</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=25">Smartphones</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=26">Accessories</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=27">Power Banks</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Audio</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=28">Headphones</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=29">Speakers</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=30">Earbuds</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Online Courses Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📚 Online Courses ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Software Development</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=61">Web Development</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=62">Mobile Development</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=63">Programming Languages</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=64">Database Design</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=65">Software Testing</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Computer Science</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=66">Data Science</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=67">Cyber Security</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=68">Cloud Computing</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=69">DevOps</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Engineering</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=71">Mechanical Engineering</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=72">Electrical Engineering</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=73">Civil Engineering</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=74">Chemical Engineering</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real Estate Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🏠 Real Estate ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>For Sale</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=81">Houses for Sale</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=82">Apartments for Sale</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=83">Land for Sale</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=84">Commercial for Sale</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>For Rent</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=85">Houses for Rent</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=86">Apartments for Rent</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=87">Commercial for Rent</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Specialty</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=88">Luxury Properties</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=89">New Developments</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=90">Investment Properties</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fashion Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">👕 Fashion ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Men</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=31">Clothing</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=32">Shoes</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=33">Watches</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Women</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=34">Jewelry</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=35">Clothing</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=36">Shoes</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=37">Bags</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Kids</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=38">Clothing</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=39">Shoes</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=2">Toys</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Home & Garden Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🏠 Home & Garden ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>🍔 FAST FOOD & GROCERY</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=19">🍔 Fast Food Delivery</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=13">🛒 Grocery Items</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=14">🍿 Snacks & Beverages</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=15">❄️ Frozen Foods</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=16">🥖 Bakery Items</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=17">🥛 Dairy Products</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=18">🥩 Meat & Poultry</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=20">🌱 Organic Foods</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🪑 Furniture</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=40">Sofas</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=41">Beds</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=42">Tables</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=43">Chairs</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🔪 Kitchen</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=44">Appliances</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=45">Cookware</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=46">Utensils</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🌱 Garden</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=47">Plants</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=48">Tools</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=49">Outdoor Decor</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sports Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">⚽ Sports ▼</button>
+                <div class="dropdown-content">
+                    <a href="/king-shopify-platform/public/category.html?cat=50">Gym & Fitness</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=51">Cricket</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=52">Football</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=53">Cycling</a>
+                </div>
+            </div>
+
+            <!-- Books Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📚 Books ▼</button>
+                <div class="dropdown-content">
+                    <a href="/king-shopify-platform/public/category.html?cat=8">Fiction</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=8">Non-Fiction</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=8">Children's Books</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=8">Textbooks</a>
+                </div>
+            </div>
+
+            <!-- Beauty Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">💄 Beauty ▼</button>
+                <div class="dropdown-content">
+                    <a href="/king-shopify-platform/public/category.html?cat=54">Makeup</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=55">Skincare</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=56">Haircare</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=57">Fragrance</a>
+                </div>
+            </div>
+
+            <!-- Auto Access Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🚗 Auto Access ▼</button>
+                <div class="dropdown-content">
+                    <a href="/king-shopify-platform/public/category.html?cat=10">Car Accessories</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=11">Spare Parts</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=12">Tools</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=11">Tyres</a>
+                    <a href="/king-shopify-platform/public/category.html?cat=18">Oil & Fluids</a>
+                </div>
+            </div>
+
+            <!-- Complete Auto Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🚙 Complete Auto ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>🚙 CARS FOR SALE</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=3">🚗 New Cars</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=4">🔄 Used Cars</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=5">⚡ Electric Cars</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=6">💎 Luxury Cars</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=7">SUV</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=8">🏎️ Sports Cars</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🏍️ Motorcycles</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=9">New Bikes</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=9">Used Bikes</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=9">Scooters</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🔧 Parts & Accessories</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=11">Engines</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=11">Tyres</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=10">Car Accessories</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=11">Spare Parts</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=12">Tools & Equipment</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🛠️ Maintenance</h4>
+                        <a href="/king-shopify-platform/public/category.html?cat=18">Oil & Fluids</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=58">Car Care</a>
+                        <a href="/king-shopify-platform/public/category.html?cat=12">Workshop Equipment</a>
+                    </div>
+                </div>
+            </div>
+
+            <a href="/king-shopify-platform/public/seller-register.html" class="dropbtn sell-btn">🔥 Sell on King Shopify</a>
+            <a href="/king-shopify-platform/public/product.html?id=1" class="dropbtn" style="color: #ff9900;">🔍 Test Product</a>
+        </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="/king-shopify-platform/public/">Home</a> › 
+        <a href="/king-shopify-platform/public/category.html?cat=all">Categories</a> › 
+        <span>Search Results</span>
+    </div>
+
+    <!-- Search Layout with Filters -->
+    <div class="search-layout">
+        <!-- Filter Sidebar -->
+        <div class="filter-sidebar">
+            <div class="filter-header">
+                <h3>Filters</h3>
+                <button class="clear-filters" onclick="clearAllFilters()">Clear all</button>
+            </div>
+
+            <!-- Active Filters -->
+            <div class="active-filters" id="activeFilters"></div>
+
+            <!-- Price Range Filter -->
+            <div class="filter-section">
+                <h4>💰 Price Range</h4>
+                <div class="price-range">
+                    <input type="range" class="price-slider" id="priceSlider" min="0" max="5000" value="5000" step="10" oninput="updatePriceInputs(this.value)">
+                    <div class="price-inputs">
+                        <input type="number" class="price-input" id="minPrice" placeholder="Min" value="0" min="0" onchange="updatePriceSlider()">
+                        <span>to</span>
+                        <input type="number" class="price-input" id="maxPrice" placeholder="Max" value="5000" min="0" onchange="updatePriceSlider()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="filter-section">
+                <h4>📁 Categories</h4>
+                <div class="category-list" id="categoryList"></div>
+            </div>
+
+            <!-- Brand Filter -->
+            <div class="filter-section">
+                <h4>🏷️ Brands</h4>
+                <div class="brand-list" id="brandList"></div>
+            </div>
+
+            <!-- Rating Filter -->
+            <div class="filter-section">
+                <h4>⭐ Customer Rating</h4>
+                <div class="rating-item" onclick="selectRating(4.5)">
+                    <input type="radio" name="rating" value="4.5">
+                    <span class="rating-stars">⭐⭐⭐⭐☆</span>
+                    <span class="rating-label">4.5 & above</span>
+                </div>
+                <div class="rating-item" onclick="selectRating(4)">
+                    <input type="radio" name="rating" value="4">
+                    <span class="rating-stars">⭐⭐⭐⭐</span>
+                    <span class="rating-label">4.0 & above</span>
+                </div>
+                <div class="rating-item" onclick="selectRating(3)">
+                    <input type="radio" name="rating" value="3">
+                    <span class="rating-stars">⭐⭐⭐☆☆</span>
+                    <span class="rating-label">3.0 & above</span>
+                </div>
+                <div class="rating-item" onclick="selectRating(0)">
+                    <input type="radio" name="rating" value="0" checked>
+                    <span class="rating-label">All ratings</span>
+                </div>
+            </div>
+
+            <!-- Availability Filter -->
+            <div class="filter-section">
+                <h4>📦 Availability</h4>
+                <div class="availability-item">
+                    <input type="checkbox" id="inStock" checked onchange="filterProducts()">
+                    <label for="inStock">In Stock Only</label>
+                </div>
+                <div class="availability-item">
+                    <input type="checkbox" id="freeShipping" onchange="filterProducts()">
+                    <label for="freeShipping">Free Shipping</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Area -->
+        <div class="products-area">
+            <!-- Search Info Bar -->
+            <div class="search-info-bar">
+                <div class="search-query" id="searchQuery"></div>
+                <div class="search-stats" id="searchStats"></div>
+            </div>
+
+            <!-- Sort Bar -->
+            <div class="sort-bar">
+                <div class="results-count">
+                    <strong id="product-count">0</strong> products found
+                </div>
+                <div class="sort-options">
+                    <select class="sort-select" id="sortSelect" onchange="sortProducts()">
+                        <option value="relevance">Sort by: Relevance</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="newest">Newest Arrivals</option>
+                        <option value="rating">Top Rated</option>
+                        <option value="name-asc">Name: A to Z</option>
+                        <option value="name-desc">Name: Z to A</option>
+                    </select>
+                    <div class="view-options">
+                        <button class="view-btn active" onclick="setViewMode('grid')" id="gridViewBtn" title="Grid View">🔲</button>
+                        <button class="view-btn" onclick="setViewMode('list')" id="listViewBtn" title="List View">📋</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Container -->
+            <div id="products-container" class="products-grid">
+                <!-- Loading skeleton will be shown here -->
+                <div class="skeleton-card">
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="/king-shopify-platform/public/about.html">About Us</a>
+                <a href="/king-shopify-platform/public/careers.html">Careers</a>
+            </div>
+            <div class="footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="/king-shopify-platform/public/seller-register.html">Sell on King Shopify</a>
+            </div>
+            <div class="footer-col">
+                <h4>Payment Methods</h4>
+                <a href="/king-shopify-platform/public/bank-transfer.html">Bank Transfer</a>
+                <a href="/king-shopify-platform/public/jazzcash.html">JazzCash</a>
+                <a href="/king-shopify-platform/public/easypaisa.html">EasyPaisa</a>
+            </div>
+            <div class="footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="/king-shopify-platform/public/account.html">Your Account</a>
+                <a href="/king-shopify-platform/public/order-history.html">Your Orders</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+        </div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://yourdomain.com';
+        let currentView = 'grid';
+        let allProducts = [];
+        let filteredProducts = [];
+        let currentPage = 1;
+        const productsPerPage = 12;
+        let currentQuery = '';
+        let activeFilters = {
+            minPrice: 0,
+            maxPrice: 5000,
+            categories: [],
+            brands: [],
+            rating: 0,
+            inStock: true,
+            freeShipping: false
+        };
+
+        // ==================== INITIALIZATION ====================
+        async function loadSearchResults() {
+            showLoading();
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            currentQuery = urlParams.get('q') || '';
+            
+            // Update search query display
+            const searchQueryEl = document.getElementById('searchQuery');
+            if (currentQuery) {
+                searchQueryEl.innerHTML = `Search results for <strong>"${escapeHtml(currentQuery)}"</strong>`;
+            } else {
+                searchQueryEl.innerHTML = 'All Products';
+            }
+            
+            // Update search input
+            document.getElementById('searchInput').value = currentQuery;
+            
+            try {
+                // Fetch all products
+                const response = await fetch(`${API_BASE}/api/products`);
+                const data = await response.json();
+                
+                if (data.success && data.products) {
+                    allProducts = data.products.map(product => ({
+                        ...product,
+                        rating: product.rating || (Math.random() * 2 + 3).toFixed(1),
+                        reviews: product.reviews || Math.floor(Math.random() * 500),
+                        inStock: product.stock > 0,
+                        category_id: product.category_id || 1
+                    }));
+                    
+                    // Apply search filter
+                    // Apply search filter
+// Apply search filter
+if (currentQuery) {
+    const searchTerm = currentQuery.toLowerCase();
+    
+    // Category keywords mapping
+    const categoryKeywords = {
+        'smartphone': 25, 'smartphones': 25, 'phone': 25, 'phones': 25, 'mobile': 25,
+        'laptop': 21, 'laptops': 21, 'notebook': 21,
+        'headphone': 28, 'headphones': 28, 'earphone': 28, 'earphones': 28, 'earbud': 28, 'earbuds': 28,
+        'speaker': 29, 'speakers': 29, 'bluetooth speaker': 29,
+        'tablet': 23, 'tablets': 23, 'ipad': 23,
+        'watch': 25, 'watches': 25, 'smartwatch': 25, 'smart watches': 25,
+        'tv': 24, 'television': 24, 'monitor': 24, 'monitors': 24,
+        'electronics': 1, 'electronic': 1, 'gadget': 1,
+        'desktop': 22, 'desktops': 22, 'pc': 22, 'computer': 22,
+        'accessory': 26, 'accessories': 26, 'charger': 26, 'cable': 26,
+        'power bank': 27, 'powerbank': 27, 'battery': 27,
+        'course': 60, 'courses': 60, 'online course': 60,
+        'web development': 61, 'web dev': 61, 'html': 61, 'css': 61, 'javascript': 61,
+        'mobile development': 62, 'app development': 62, 'android': 62, 'ios': 62,
+        'programming': 63, 'python': 63, 'java': 63, 'c++': 63,
+        'database': 64, 'sql': 64, 'mysql': 64,
+        'testing': 65, 'software testing': 65, 'qa': 65,
+        'data science': 66, 'machine learning': 66, 'ai': 66,
+        'cyber security': 67, 'security': 67, 'hacking': 67,
+        'cloud': 68, 'aws': 68, 'azure': 68,
+        'devops': 69, 'docker': 69, 'kubernetes': 69,
+        'engineering': 70, 'mechanical': 71, 'electrical': 72, 'civil': 73, 'chemical': 74,
+        'real estate': 80, 'property': 80,
+        'house': 81, 'apartment': 82, 'land': 83, 'commercial': 84,
+        'fashion': 2, 'clothing': 2,
+        'men': 31, 'women': 35, 'kids': 38,
+        'shoes': 32, 'watch': 33, 'jewelry': 34, 'bag': 37,
+        'home': 13, 'garden': 13,
+        'furniture': 13, 'sofa': 40, 'bed': 41, 'table': 42, 'chair': 43,
+        'kitchen': 13, 'appliance': 44, 'cookware': 45,
+        'sports': 50, 'gym': 50, 'cricket': 51, 'football': 52, 'cycling': 53,
+        'beauty': 54, 'makeup': 54, 'skincare': 55, 'haircare': 56, 'perfume': 57,
+        'automotive': 3, 'car': 3, 'motorcycle': 9
+    };
+    
+    // Check if search term matches any category
+    let categoryId = null;
+    for (const [keyword, id] of Object.entries(categoryKeywords)) {
+        if (searchTerm.includes(keyword)) {
+            categoryId = id;
+            break;
+        }
+    }
+    
+    allProducts = allProducts.filter(product => {
+        // Match by name, description, or brand
+        const matchesText = (
+            (product.name && product.name.toLowerCase().includes(searchTerm)) ||
+            (product.description && product.description.toLowerCase().includes(searchTerm)) ||
+            (product.brand && product.brand.toLowerCase().includes(searchTerm))
+        );
+        
+        // Match by category if the search term is a category name
+        const matchesCategory = categoryId && product.category_id === categoryId;
+        
+        return matchesText || matchesCategory;
+    });
+}
+                    
+                    filteredProducts = [...allProducts];
+                    updateProductCount();
+                    loadCategories();
+                    loadBrands();
+                    updateSearchStats();
+                    filterProducts();
+                } else {
+                    loadMockProducts();
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                loadMockProducts();
+            }
+        }
+
+        function loadMockProducts() {
+            allProducts = [
+                { 
+                    id: 1, 
+                    name: 'Wireless Headphones', 
+                    price: 99.99, 
+                    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&h=200&fit=crop', 
+                    brand: 'Sony', 
+                    rating: 4.5, 
+                    reviews: 124, 
+                    inStock: true, 
+                    freeShipping: true, 
+                    description: 'Premium wireless headphones with noise cancellation', 
+                    category_id: 28 
+                },
+                { 
+                    id: 2, 
+                    name: 'Smart Watch Series 5', 
+                    price: 199.99, 
+                    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&h=200&fit=crop', 
+                    brand: 'Apple', 
+                    rating: 4.8, 
+                    reviews: 89, 
+                    inStock: true, 
+                    freeShipping: false, 
+                    description: 'Latest smart watch with health tracking', 
+                    category_id: 25 
+                },
+                { 
+                    id: 3, 
+                    name: 'Gaming Headset', 
+                    price: 89.99, 
+                    image: 'https://images.unsplash.com/photo-1599669454699-248893623440?w=200&h=200&fit=crop', 
+                    brand: 'Razer', 
+                    rating: 4.3, 
+                    reviews: 56, 
+                    inStock: true, 
+                    freeShipping: true, 
+                    description: 'RGB gaming headset with surround sound', 
+                    category_id: 28 
+                },
+                { 
+                    id: 4, 
+                    name: 'Bluetooth Speaker', 
+                    price: 59.99, 
+                    image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=200&h=200&fit=crop', 
+                    brand: 'JBL', 
+                    rating: 4.6, 
+                    reviews: 201, 
+                    inStock: false, 
+                    freeShipping: true, 
+                    description: 'Portable waterproof speaker', 
+                    category_id: 29 
+                },
+                { 
+                    id: 5, 
+                    name: 'iPhone 15 Pro', 
+                    price: 999.99, 
+                    image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=200&h=200&fit=crop', 
+                    brand: 'Apple', 
+                    rating: 4.9, 
+                    reviews: 450, 
+                    inStock: true, 
+                    freeShipping: false, 
+                    description: 'Latest iPhone with A17 Pro chip', 
+                    category_id: 25 
+                },
+                { 
+                    id: 6, 
+                    name: 'MacBook Pro 16"', 
+                    price: 2499.99, 
+                    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=200&h=200&fit=crop', 
+                    brand: 'Apple', 
+                    rating: 4.9, 
+                    reviews: 120, 
+                    inStock: true, 
+                    freeShipping: true, 
+                    description: '16-inch MacBook Pro with M3 chip', 
+                    category_id: 21 
+                },
+                { 
+                    id: 7, 
+                    name: 'Samsung Galaxy S24', 
+                    price: 899.99, 
+                    image: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=200&h=200&fit=crop', 
+                    brand: 'Samsung', 
+                    rating: 4.7, 
+                    reviews: 78, 
+                    inStock: true, 
+                    freeShipping: false, 
+                    description: 'Latest Samsung flagship', 
+                    category_id: 25 
+                },
+                { 
+                    id: 8, 
+                    name: 'Dell XPS 15', 
+                    price: 1499.99, 
+                    image: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=200&h=200&fit=crop', 
+                    brand: 'Dell', 
+                    rating: 4.5, 
+                    reviews: 45, 
+                    inStock: true, 
+                    freeShipping: true, 
+                    description: 'Premium Windows laptop', 
+                    category_id: 21 
+                },
+                { 
+                    id: 9, 
+                    name: 'Sony WH-1000XM5', 
+                    price: 299.99, 
+                    image: 'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=200&h=200&fit=crop', 
+                    brand: 'Sony', 
+                    rating: 4.8, 
+                    reviews: 234, 
+                    inStock: true, 
+                    freeShipping: false, 
+                    description: 'Premium noise cancelling headphones', 
+                    category_id: 28 
+                },
+                { 
+                    id: 10, 
+                    name: 'iPad Pro 12.9"', 
+                    price: 799.99, 
+                    image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=200&h=200&fit=crop', 
+                    brand: 'Apple', 
+                    rating: 4.8, 
+                    reviews: 167, 
+                    inStock: true, 
+                    freeShipping: true, 
+                    description: 'M2 chip, 12.9-inch display', 
+                    category_id: 23 
+                }
+            ];
+            
+            // Apply search filter if needed
+            if (currentQuery) {
+                const searchTerm = currentQuery.toLowerCase();
+                allProducts = allProducts.filter(product => {
+                    return (
+                        product.name.toLowerCase().includes(searchTerm) ||
+                        product.description.toLowerCase().includes(searchTerm) ||
+                        (product.brand && product.brand.toLowerCase().includes(searchTerm))
+                    );
+                });
+            }
+            
+            filteredProducts = [...allProducts];
+            updateProductCount();
+            loadCategories();
+            loadBrands();
+            updateSearchStats();
+            filterProducts();
+        }
+
+        function showLoading() {
+            // Loading skeleton is already in HTML
+        }
+
+        function updateSearchStats() {
+            const statsEl = document.getElementById('searchStats');
+            const totalProducts = allProducts.length;
+            
+            if (currentQuery) {
+                statsEl.innerHTML = `Found <strong>${totalProducts}</strong> products matching "${escapeHtml(currentQuery)}"`;
+            } else {
+                statsEl.innerHTML = `Showing all <strong>${totalProducts}</strong> products`;
+            }
+        }
+
+        // ==================== LOAD FILTER OPTIONS ====================
+        function loadCategories() {
+            const categories = [...new Set(allProducts.map(p => p.category_id))];
+            const categoryNames = {
+                21: 'Laptops', 22: 'Desktops', 23: 'Tablets', 24: 'Monitors',
+                25: 'Smartphones', 26: 'Accessories', 27: 'Power Banks',
+                28: 'Headphones', 29: 'Speakers', 30: 'Earbuds',
+                61: 'Web Development', 62: 'Mobile Development',
+                3: 'New Cars', 4: 'Used Cars', 5: 'Electric Cars',
+                6: 'Luxury Cars', 7: 'SUV', 8: 'Sports Cars',
+                9: 'Motorcycles', 10: 'Car Accessories', 11: 'Spare Parts',
+                12: 'Tools', 13: 'Grocery Items', 14: 'Snacks',
+                15: 'Frozen Foods', 16: 'Bakery', 17: 'Dairy',
+                18: 'Meat', 19: 'Fast Food', 20: 'Organic Foods'
+            };
+            
+            const categoryList = document.getElementById('categoryList');
+            
+            if (categories.length === 0) {
+                categoryList.innerHTML = '<div class="category-item">No categories available</div>';
+                return;
+            }
+            
+            categoryList.innerHTML = categories.map(catId => {
+                const catName = categoryNames[catId] || `Category ${catId}`;
+                const count = allProducts.filter(p => p.category_id === catId).length;
+                return `
+                    <div class="category-item">
+                        <input type="checkbox" value="${catId}" onchange="toggleCategory(${catId})">
+                        <label>${catName}</label>
+                        <span class="category-count">(${count})</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadBrands() {
+            const brands = [...new Set(allProducts.map(p => p.brand).filter(b => b))];
+            const brandList = document.getElementById('brandList');
+            
+            if (brands.length === 0) {
+                brandList.innerHTML = '<div class="brand-item">No brands available</div>';
+                return;
+            }
+            
+            brandList.innerHTML = brands.map(brand => {
+                const count = allProducts.filter(p => p.brand === brand).length;
+                return `
+                    <div class="brand-item">
+                        <input type="checkbox" value="${brand}" onchange="toggleBrand('${brand}')">
+                        <label>${brand}</label>
+                        <span class="brand-count">(${count})</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== FILTER FUNCTIONS ====================
+        function toggleCategory(catId) {
+            const checkbox = event.target;
+            if (checkbox.checked) {
+                activeFilters.categories.push(catId);
+            } else {
+                activeFilters.categories = activeFilters.categories.filter(id => id !== catId);
+            }
+            filterProducts();
+        }
+
+        function toggleBrand(brand) {
+            const checkbox = event.target;
+            if (checkbox.checked) {
+                activeFilters.brands.push(brand);
+            } else {
+                activeFilters.brands = activeFilters.brands.filter(b => b !== brand);
+            }
+            filterProducts();
+        }
+
+        function updatePriceSlider() {
+            const min = parseInt(document.getElementById('minPrice').value) || 0;
+            const max = parseInt(document.getElementById('maxPrice').value) || 5000;
+            document.getElementById('priceSlider').value = max;
+            activeFilters.minPrice = min;
+            activeFilters.maxPrice = max;
+            filterProducts();
+        }
+
+        function updatePriceInputs(value) {
+            document.getElementById('maxPrice').value = value;
+            activeFilters.maxPrice = parseInt(value);
+            filterProducts();
+        }
+
+        function selectRating(rating) {
+            activeFilters.rating = rating;
+            filterProducts();
+        }
+
+        function filterProducts() {
+            // Get current filter values
+            activeFilters.minPrice = parseInt(document.getElementById('minPrice').value) || 0;
+            activeFilters.maxPrice = parseInt(document.getElementById('maxPrice').value) || 5000;
+            activeFilters.inStock = document.getElementById('inStock').checked;
+            activeFilters.freeShipping = document.getElementById('freeShipping').checked;
+            
+            // Apply filters
+            filteredProducts = allProducts.filter(product => {
+                // Price filter
+                if (product.price < activeFilters.minPrice || product.price > activeFilters.maxPrice) return false;
+                
+                // Category filter
+                if (activeFilters.categories.length > 0 && !activeFilters.categories.includes(product.category_id)) return false;
+                
+                // Brand filter
+                if (activeFilters.brands.length > 0 && !activeFilters.brands.includes(product.brand)) return false;
+                
+                // Rating filter
+                if (activeFilters.rating > 0 && (parseFloat(product.rating) || 0) < activeFilters.rating) return false;
+                
+                // Stock filter
+                if (activeFilters.inStock && !product.inStock) return false;
+                
+                // Free shipping filter
+                if (activeFilters.freeShipping && !product.freeShipping) return false;
+                
+                return true;
+            });
+            
+            // Update active filters display
+            updateActiveFilters();
+            
+            currentPage = 1;
+            updateProductCount();
+            displayProducts();
+        }
+
+        function updateActiveFilters() {
+            const container = document.getElementById('activeFilters');
+            let html = '';
+            
+            if (activeFilters.minPrice > 0 || activeFilters.maxPrice < 5000) {
+                html += `<div class="filter-tag">
+                    <span>$${activeFilters.minPrice} - $${activeFilters.maxPrice}</span>
+                    <button class="remove-tag" onclick="removePriceFilter()">✕</button>
+                </div>`;
+            }
+            
+            activeFilters.categories.forEach(catId => {
+                const catName = {
+                    21: 'Laptops', 22: 'Desktops', 23: 'Tablets', 24: 'Monitors',
+                    25: 'Smartphones', 26: 'Accessories', 27: 'Power Banks',
+                    28: 'Headphones', 29: 'Speakers', 30: 'Earbuds'
+                }[catId] || `Category ${catId}`;
+                
+                html += `<div class="filter-tag">
+                    <span>${catName}</span>
+                    <button class="remove-tag" onclick="removeCategoryFilter(${catId})">✕</button>
+                </div>`;
+            });
+            
+            activeFilters.brands.forEach(brand => {
+                html += `<div class="filter-tag">
+                    <span>${brand}</span>
+                    <button class="remove-tag" onclick="removeBrandFilter('${brand}')">✕</button>
+                </div>`;
+            });
+            
+            if (activeFilters.rating > 0) {
+                html += `<div class="filter-tag">
+                    <span>${activeFilters.rating}★ & above</span>
+                    <button class="remove-tag" onclick="removeRatingFilter()">✕</button>
+                </div>`;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function removePriceFilter() {
+            document.getElementById('minPrice').value = 0;
+            document.getElementById('maxPrice').value = 5000;
+            document.getElementById('priceSlider').value = 5000;
+            activeFilters.minPrice = 0;
+            activeFilters.maxPrice = 5000;
+            filterProducts();
+        }
+
+        function removeCategoryFilter(catId) {
+            activeFilters.categories = activeFilters.categories.filter(id => id !== catId);
+            document.querySelectorAll('#categoryList input').forEach(cb => {
+                if (cb.value == catId) cb.checked = false;
+            });
+            filterProducts();
+        }
+
+        function removeBrandFilter(brand) {
+            activeFilters.brands = activeFilters.brands.filter(b => b !== brand);
+            document.querySelectorAll('#brandList input').forEach(cb => {
+                if (cb.value === brand) cb.checked = false;
+            });
+            filterProducts();
+        }
+
+        function removeRatingFilter() {
+            activeFilters.rating = 0;
+            document.querySelector('input[name="rating"][value="0"]').checked = true;
+            filterProducts();
+        }
+
+        function clearAllFilters() {
+            document.getElementById('minPrice').value = 0;
+            document.getElementById('maxPrice').value = 5000;
+            document.getElementById('priceSlider').value = 5000;
+            
+            document.querySelectorAll('#categoryList input:checked').forEach(cb => cb.checked = false);
+            document.querySelectorAll('#brandList input:checked').forEach(cb => cb.checked = false);
+            document.querySelector('input[name="rating"][value="0"]').checked = true;
+            document.getElementById('inStock').checked = true;
+            document.getElementById('freeShipping').checked = false;
+            
+            activeFilters = {
+                minPrice: 0,
+                maxPrice: 5000,
+                categories: [],
+                brands: [],
+                rating: 0,
+                inStock: true,
+                freeShipping: false
+            };
+            
+            filterProducts();
+        }
+
+        // ==================== SORT FUNCTIONS ====================
+        function sortProducts() {
+            const sortBy = document.getElementById('sortSelect').value;
+            
+            switch(sortBy) {
+                case 'price-asc':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-desc':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'newest':
+                    filteredProducts.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+                    break;
+                case 'rating':
+                    filteredProducts.sort((a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0));
+                    break;
+                case 'name-asc':
+                    filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'name-desc':
+                    filteredProducts.sort((a, b) => b.name.localeCompare(a.name));
+                    break;
+                default:
+                    // Relevance - keep original order
+                    break;
+            }
+            
+            displayProducts();
+        }
+
+        // ==================== VIEW MODE ====================
+        function setViewMode(mode) {
+            currentView = mode;
+            document.getElementById('gridViewBtn').classList.toggle('active', mode === 'grid');
+            document.getElementById('listViewBtn').classList.toggle('active', mode === 'list');
+            displayProducts();
+        }
+
+        // ==================== DISPLAY PRODUCTS ====================
+        function displayProducts() {
+            const container = document.getElementById('products-container');
+            
+            if (filteredProducts.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <h3>No Products Found</h3>
+                        <p>Try adjusting your filters or search terms.</p>
+                        <div class="suggestions">Popular searches:</div>
+                        <div class="suggestion-chips">
+                            <span class="suggestion-chip" onclick="searchSuggestion('headphones')">Headphones</span>
+                            <span class="suggestion-chip" onclick="searchSuggestion('laptop')">Laptop</span>
+                            <span class="suggestion-chip" onclick="searchSuggestion('phone')">Phone</span>
+                            <span class="suggestion-chip" onclick="searchSuggestion('watch')">Watch</span>
+                            <span class="suggestion-chip" onclick="searchSuggestion('speaker')">Speaker</span>
+                        </div>
+                        <button class="reset-filters-btn" onclick="clearAllFilters()" style="margin-top: 20px;">Clear All Filters</button>
+                    </div>
+                `;
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+            
+            const start = (currentPage - 1) * productsPerPage;
+            const end = start + productsPerPage;
+            const pageProducts = filteredProducts.slice(start, end);
+            
+            if (currentView === 'grid') {
+                container.className = 'products-grid';
+                container.innerHTML = pageProducts.map(product => `
+                    <div class="product-card" onclick="window.location.href='/king-shopify-platform/public/product.html?id=${product.id}'">
+                        ${parseFloat(product.rating) >= 4.5 ? '<div class="product-badge">Top Rated</div>' : ''}
+                        <div class="product-image">
+                            ${product.image && product.image !== 'default-product.jpg' 
+                                ? `<img src="/king-shopify-platform/public/uploads/products/${product.image}" alt="${product.name}" onerror="this.onerror=null; this.src=''; this.parentElement.innerHTML='📦';">`
+                                : product.image || '📦'}
+                        </div>
+                        <div class="product-title">${escapeHtml(product.name)}</div>
+                        <div class="product-rating">
+                            <span class="stars">${getStars(product.rating)}</span>
+                            <span class="reviews">(${product.reviews || 0})</span>
+                        </div>
+                        <div class="product-price">$${parseFloat(product.price).toFixed(2)}</div>
+                        <div class="product-store">${escapeHtml(product.brand) || 'Store'}</div>
+                        <button class="add-to-cart" onclick="event.stopPropagation(); addToCart(${product.id}, '${escapeHtml(product.name).replace(/'/g, "\\'")}', ${product.price})">
+                            🛒 Add to Cart
+                        </button>
+                        <div style="display: flex; justify-content: center; align-items: center;">
+    <a href="/seller-store.html?id=${product.store_id}" target="_blank" class="view-store-link">🏪 Visit Store</a>
+</div>
+                        <button class="full-details-btn" onclick="window.open('/description.html?id=${product.id}', '_blank')">📄 Full Details</button>
+                    </div>
+                `).join('');
+            } else {
+                container.className = 'products-list';
+                container.innerHTML = pageProducts.map(product => `
+                    <div class="product-list-item" onclick="window.location.href='/king-shopify-platform/public/product.html?id=${product.id}'">
+                        <div class="list-image">
+                            ${product.image && product.image !== 'default-product.jpg' 
+                                ? `<img src="/king-shopify-platform/public/uploads/products/${product.image}" alt="${product.name}" onerror="this.onerror=null; this.src=''; this.parentElement.innerHTML='📦';">`
+                                : product.image || '📦'}
+                        </div>
+                        <div class="list-details">
+                            <div class="list-title">${escapeHtml(product.name)}</div>
+                            <div class="product-rating">
+                                <span class="stars">${getStars(product.rating)}</span>
+                                <span class="reviews">(${product.reviews || 0} reviews)</span>
+                            </div>
+                            <div class="list-description">${product.description || product.name} - Shop with confidence on King Shopify</div>
+                            <div class="product-store">Brand: ${escapeHtml(product.brand) || 'Store'} | ${product.inStock ? '✅ In Stock' : '❌ Out of Stock'}</div>
+                        </div>
+                        <div class="list-actions">
+                            <div class="list-price">$${parseFloat(product.price).toFixed(2)}</div>
+                            ${product.freeShipping ? '<div style="color: #28a745; font-size: 12px;">✨ Free Shipping</div>' : ''}
+                            <button class="list-add-btn" onclick="event.stopPropagation(); addToCart(${product.id}, '${escapeHtml(product.name).replace(/'/g, "\\'")}', ${product.price})">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            updatePagination();
+        }
+
+        function getStars(rating) {
+            const numRating = parseFloat(rating) || 0;
+            const full = Math.floor(numRating);
+            const half = numRating % 1 >= 0.5 ? 1 : 0;
+            const empty = 5 - full - half;
+            return '⭐'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+            const pagination = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+            
+            let html = '';
+            
+            // Previous button
+            html += `<button class="page-btn next-prev" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>← Prev</button>`;
+            
+            // Page numbers
+            html += '<div class="page-numbers">';
+            
+            if (currentPage > 3) {
+                html += `<button class="page-btn" onclick="changePage(1)">1</button>`;
+                if (currentPage > 4) {
+                    html += `<span class="page-btn" style="border: none; background: none;">...</span>`;
+                }
+            }
+            
+            for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) {
+                html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+            }
+            
+            if (currentPage < totalPages - 2) {
+                if (currentPage < totalPages - 3) {
+                    html += `<span class="page-btn" style="border: none; background: none;">...</span>`;
+                }
+                html += `<button class="page-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+            }
+            
+            html += '</div>';
+            
+            // Next button
+            html += `<button class="page-btn next-prev" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>`;
+            
+            pagination.innerHTML = html;
+        }
+
+        function changePage(page) {
+            if (page < 1 || page > Math.ceil(filteredProducts.length / productsPerPage)) return;
+            currentPage = page;
+            displayProducts();
+            window.scrollTo({ top: 300, behavior: 'smooth' });
+        }
+
+        function updateProductCount() {
+            document.getElementById('product-count').textContent = filteredProducts.length;
+        }
+
+        // ==================== CART FUNCTIONS ====================
+        function addToCart(id, name, price) {
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const existing = cart.find(item => item.id === id);
+            
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ id, name, price, quantity: 1 });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            
+            // Show notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #28a745;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                z-index: 10001;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            notification.textContent = `✅ ${name} added to cart!`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (query) {
+                window.location.href = '/king-shopify-platform/public/search.html?q=' + encodeURIComponent(query);
+            } else {
+                window.location.href = '/king-shopify-platform/public/search.html';
+            }
+        }
+
+        function searchSuggestion(term) {
+            window.location.href = '/king-shopify-platform/public/search.html?q=' + encodeURIComponent(term);
+        }
+
+        function showModal(type) {
+            const modal = document.getElementById('authModal');
+            const content = document.getElementById('modalContent');
+            
+            if (type === 'login') {
+                content.innerHTML = `
+                    <h2 style="margin-bottom: 20px;">Login</h2>
+                    <form onsubmit="event.preventDefault(); alert('Login functionality coming soon!'); closeModal();">
+                        <input type="email" placeholder="Email" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                        <input type="password" placeholder="Password" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                        <button type="submit" style="width: 100%; padding: 14px; background: #ff9900; border: none; border-radius: 4px; color: white; font-weight: bold; cursor: pointer;">Login</button>
+                    </form>
+                    <p style="margin-top: 15px; text-align: center;">Don't have an account? <a href="#" onclick="showModal('register')">Register</a></p>
+                `;
+            } else {
+                content.innerHTML = `
+                    <h2 style="margin-bottom: 20px;">Register</h2>
+                    <form onsubmit="event.preventDefault(); alert('Registration coming soon!'); closeModal();">
+                        <input type="text" placeholder="Full Name" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                        <input type="email" placeholder="Email" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                        <input type="password" placeholder="Password" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                        <select style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option>Select Country</option>
+                            <option>United States</option>
+                            <option>United Kingdom</option>
+                            <option>Canada</option>
+                            <option>Australia</option>
+                            <option>Pakistan</option>
+                        </select>
+                        <button type="submit" style="width: 100%; padding: 14px; background: #ff9900; border: none; border-radius: 4px; color: white; font-weight: bold; cursor: pointer;">Register</button>
+                    </form>
+                    <p style="margin-top: 15px; text-align: center;">Already have an account? <a href="#" onclick="showModal('login')">Login</a></p>
+                `;
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('authModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('authModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // ==================== INITIALIZE ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            loadSearchResults();
+        });
+    </script>
+</body>
+</html>

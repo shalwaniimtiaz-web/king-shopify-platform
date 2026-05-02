@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - King Shopify</title>
+    <style>
+        /* ========== YOUR EXISTING CSS (EXACTLY AS YOU HAD) ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .top-bar {
+            background: #131921;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 60px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff9900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 20px;
+            display: flex;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            background: #ff9900;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .dropbtn {
+            color: white;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        .dropbtn:hover {
+            background: #ff9900;
+            color: #232f3e;
+        }
+
+        .category-nav-container {
+            background: #232f3e;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            padding: 10px 20px;
+            overflow: visible;
+            white-space: nowrap;
+            height: 50px;
+        }
+
+        .category-nav {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            height: 100%;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 280px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            border-radius: 8px;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            z-index: 2000;
+        }
+
+        .dropdown:hover > .dropdown-content {
+            display: block;
+        }
+
+        .category-section {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-section:last-child {
+            border-bottom: none;
+        }
+
+        .category-section h4 {
+            color: #ff9900;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .dropdown-content a {
+            display: block;
+            padding: 8px 16px;
+            text-decoration: none;
+            color: #333;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+            padding-left: 20px;
+        }
+
+        .sell-btn {
+            color: #ff9900 !important;
+            font-weight: bold;
+        }
+
+        .sell-btn:hover {
+            background: #ff9900 !important;
+            color: #232f3e !important;
+        }
+
+        .breadcrumb {
+            margin-top: 110px;
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: #ff9900;
+        }
+
+        .account-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+        }
+
+        .account-sidebar {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+        }
+
+        .user-info {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: #ff9900;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .user-email {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu a:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+        }
+
+        .sidebar-menu a.active {
+            background: #ff9900;
+            color: white;
+        }
+
+        .account-main {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            padding: 30px;
+        }
+
+        .account-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .account-header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff9900;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .profile-section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 0px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff9900;
+        }
+
+        .form-group input[readonly] {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .save-btn {
+            padding: 12px 30px;
+            background: #ff9900;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .save-btn:hover {
+            background: #f7ca00;
+        }
+
+        .recent-orders {
+            margin-top: 30px;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .orders-table th {
+            text-align: left;
+            padding: 15px 12px;
+            background: #f8f9fa;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .orders-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+
+        .orders-table tr:hover td {
+            background: #f5f5f5;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-processing { background: #cce5ff; color: #004085; }
+        .status-shipped { background: #d4edda; color: #155724; }
+        .status-delivered { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+
+        .view-link {
+            color: #ff9900;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .view-link:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            background: #232f3e;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 40px;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 15px;
+            color: #ff9900;
+        }
+
+        .footer-col a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .footer-col a:hover {
+            color: #ff9900;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #3a4553;
+            color: #ddd;
+        }
+
+        @media (max-width: 1024px) {
+            .account-container {
+                grid-template-columns: 1fr;
+            }
+            .account-sidebar {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                height: auto;
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px;
+            }
+            .category-nav-container {
+                top: auto;
+                position: relative;
+                height: auto;
+                overflow-x: auto;
+            }
+            .breadcrumb {
+                margin-top: 0;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Modal Styles for Change Password */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 25px;
+            border-radius: 12px;
+            position: relative;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .close-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        .close-btn:hover {
+            color: #ff9900;
+        }
+        .action-btn {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .save-btn {
+            background: #ff9900;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify<span>.com</span></div>
+
+        <div class="search-bar">
+            <input type="text" placeholder="Search products..." id="searchInput">
+            <button onclick="searchProducts()">🔍 Search</button>
+        </div>
+
+        <div class="nav-links">
+            <a href="/account.html" class="dropbtn">👤 My Account</a>
+            <a href="/cart.html" class="dropbtn">🛒 Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+
+    <!-- Category Navigation (same as original) -->
+    <div class="category-nav-container">
+        <div class="category-nav">
+            <!-- Electronics Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📱 Electronics ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Computers</h4>
+                        <a href="/category.html?cat=21">Laptops</a>
+                        <a href="/category.html?cat=22">Desktops</a>
+                        <a href="/category.html?cat=23">Tablets</a>
+                        <a href="/category.html?cat=24">Monitors</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Mobile Phones</h4>
+                        <a href="/category.html?cat=25">Smartphones</a>
+                        <a href="/category.html?cat=26">Accessories</a>
+                        <a href="/category.html?cat=27">Power Banks</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Audio</h4>
+                        <a href="/category.html?cat=28">Headphones</a>
+                        <a href="/category.html?cat=29">Speakers</a>
+                        <a href="/category.html?cat=30">Earbuds</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Online Courses Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📚 Online Courses ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Software Development</h4>
+                        <a href="/category.html?cat=61">Web Development</a>
+                        <a href="/category.html?cat=62">Mobile Development</a>
+                        <a href="/category.html?cat=63">Programming Languages</a>
+                        <a href="/category.html?cat=64">Database Design</a>
+                        <a href="/category.html?cat=65">New Software Selling</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Computer Science</h4>
+                        <a href="/category.html?cat=66">Data Science</a>
+                        <a href="/category.html?cat=67">Cyber Security</a>
+                        <a href="/category.html?cat=68">Cloud Computing</a>
+                        <a href="/category.html?cat=69">DevOps</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Engineering</h4>
+                        <a href="/category.html?cat=71">Mechanical Engineering</a>
+                        <a href="/category.html?cat=72">Electrical Engineering</a>
+                        <a href="/category.html?cat=73">Civil Engineering</a>
+                        <a href="/category.html?cat=74">Chemical Engineering</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real Estate Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🏠 Real Estate ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>For Sale</h4>
+                        <a href="/category.html?cat=81">Houses for Sale</a>
+                        <a href="/category.html?cat=82">Apartments for Sale</a>
+                        <a href="/category.html?cat=83">Land for Sale</a>
+                        <a href="/category.html?cat=84">Commercial for Sale</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>For Rent</h4>
+                        <a href="/category.html?cat=85">Houses for Rent</a>
+                        <a href="/category.html?cat=86">Apartments for Rent</a>
+                        <a href="/category.html?cat=87">Commercial for Rent</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Specialty</h4>
+                        <a href="/category.html?cat=88">Luxury Properties</a>
+                        <a href="/category.html?cat=89">New Developments</a>
+                        <a href="/category.html?cat=90">Investment Properties</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fashion Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">👕 Fashion ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>Men</h4>
+                        <a href="/category.html?cat=31">Clothing</a>
+                        <a href="/category.html?cat=32">Shoes</a>
+                        <a href="/category.html?cat=33">Watches</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Women</h4>
+                        <a href="/category.html?cat=34">Jewelry</a>
+                        <a href="/category.html?cat=35">Clothing</a>
+                        <a href="/category.html?cat=36">Shoes</a>
+                        <a href="/category.html?cat=37">Bags</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>Kids</h4>
+                        <a href="/category.html?cat=38">Clothing</a>
+                        <a href="/category.html?cat=39">Shoes</a>
+                        <a href="/category.html?cat=2">Toys</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Home & Garden Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🏠 Home & Garden ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>🍔 FAST FOOD & GROCERY</h4>
+                        <a href="/category.html?cat=19">🍔 Fast Food Delivery</a>
+                        <a href="/category.html?cat=13">🛒 Grocery Items</a>
+                        <a href="/category.html?cat=14">🍿 Snacks & Beverages</a>
+                        <a href="/category.html?cat=15">❄️ Frozen Foods</a>
+                        <a href="/category.html?cat=16">🥖 Bakery Items</a>
+                        <a href="/category.html?cat=17">🥛 Dairy Products</a>
+                        <a href="/category.html?cat=18">🥩 Meat & Poultry</a>
+                        <a href="/category.html?cat=20">🌱 Organic Foods</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🪑 Furniture</h4>
+                        <a href="/category.html?cat=40">Sofas</a>
+                        <a href="/category.html?cat=41">Beds</a>
+                        <a href="/category.html?cat=42">Tables</a>
+                        <a href="/category.html?cat=43">Chairs</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🔪 Kitchen</h4>
+                        <a href="/category.html?cat=44">Appliances</a>
+                        <a href="/category.html?cat=45">Cookware</a>
+                        <a href="/category.html?cat=46">Utensils</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🌱 Garden</h4>
+                        <a href="/category.html?cat=47">Plants</a>
+                        <a href="/category.html?cat=48">Tools</a>
+                        <a href="/category.html?cat=49">Outdoor Decor</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sports Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">⚽ Sports ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=50">Gym & Fitness</a>
+                    <a href="/category.html?cat=51">Cricket</a>
+                    <a href="/category.html?cat=52">Football</a>
+                    <a href="/category.html?cat=53">Cycling</a>
+                </div>
+            </div>
+
+            <!-- Books Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">📚 Books ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=8">Fiction</a>
+                    <a href="/category.html?cat=8">Non-Fiction</a>
+                    <a href="/category.html?cat=8">Children's Books</a>
+                    <a href="/category.html?cat=8">Textbooks</a>
+                </div>
+            </div>
+
+            <!-- Beauty Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">💄 Beauty ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=54">Makeup</a>
+                    <a href="/category.html?cat=55">Skincare</a>
+                    <a href="/category.html?cat=56">Haircare</a>
+                    <a href="/category.html?cat=57">Fragrance</a>
+                </div>
+            </div>
+
+            <!-- Auto Access Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🚗 Auto Access ▼</button>
+                <div class="dropdown-content">
+                    <a href="/category.html?cat=10">Car Accessories</a>
+                    <a href="/category.html?cat=11">Spare Parts</a>
+                    <a href="/category.html?cat=12">Tools</a>
+                    <a href="/category.html?cat=11">Tyres</a>
+                    <a href="/category.html?cat=18">Oil & Fluids</a>
+                </div>
+            </div>
+
+            <!-- Complete Auto Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">🚙 Complete Auto ▼</button>
+                <div class="dropdown-content">
+                    <div class="category-section">
+                        <h4>🚙 CARS FOR SALE</h4>
+                        <a href="/category.html?cat=3">🚗 New Cars</a>
+                        <a href="/category.html?cat=4">🔄 Used Cars</a>
+                        <a href="/category.html?cat=5">⚡ Electric Cars</a>
+                        <a href="/category.html?cat=6">💎 Luxury Cars</a>
+                        <a href="/category.html?cat=7">SUV</a>
+                        <a href="/category.html?cat=8">🏎️ Sports Cars</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🏍️ Motorcycles</h4>
+                        <a href="/category.html?cat=9">New Bikes</a>
+                        <a href="/category.html?cat=9">Used Bikes</a>
+                        <a href="/category.html?cat=9">Scooters</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🔧 Parts & Accessories</h4>
+                        <a href="/category.html?cat=11">Engines</a>
+                        <a href="/category.html?cat=11">Tyres</a>
+                        <a href="/category.html?cat=10">Car Accessories</a>
+                        <a href="/category.html?cat=11">Spare Parts</a>
+                        <a href="/category.html?cat=12">Tools & Equipment</a>
+                    </div>
+                    <div class="category-section">
+                        <h4>🛠️ Maintenance</h4>
+                        <a href="/category.html?cat=18">Oil & Fluids</a>
+                        <a href="/category.html?cat=58">Car Care</a>
+                        <a href="/category.html?cat=12">Workshop Equipment</a>
+                    </div>
+                </div>
+            </div>
+
+            <a href="/seller-register.html" class="dropbtn sell-btn">🔥 Sell on King Shopify</a>
+            <a href="/product.html?id=21" class="dropbtn" style="color: #ff9900;">🔍 Test Product</a>
+        </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="/">Home</a> ›
+        <span>My Account</span>
+    </div>
+
+    <!-- Account Container -->
+    <div class="account-container">
+        <!-- Sidebar -->
+        <div class="account-sidebar">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">👤</div>
+                <div class="user-name" id="userName">Loading...</div>
+                <div class="user-email" id="userEmail">Loading...</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="/account.html" class="active">📊 Dashboard</a></li>
+                <li><a href="/wishlist.html">❤️ Wishlist</a></li>
+                <li><a href="/order-history.html">📦 My Orders</a></li>
+                <li><a href="javascript:void(0);" onclick="showChangePasswordModal()">🔑 Change Password</a></li>
+                <li><a href="javascript:void(0);" onclick="logout()">🚪 Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="account-main">
+            <div class="account-header">
+                <h1>My Dashboard</h1>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalOrders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalSpent">$0.00</div>
+                    <div class="stat-label">Total Spent</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="wishlistCount">0</div>
+                    <div class="stat-label">Wishlist Items</div>
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div class="profile-section">
+                <h2 class="section-title">Profile Information</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" id="firstName" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="lastName" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="phone" value="" placeholder="e.g. 03343205497">
+                    </div>
+                </div>
+                <button class="save-btn" onclick="updateProfile()">Update Profile</button>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="recent-orders">
+                <h2 class="section-title">Recent Orders</h2>
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersList">
+                        <tr>
+                            <td colspan="5" style="text-align: center;">Loading orders...<\/td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="/about.html">About Us</a>
+                <a href="/careers.html">Careers</a>
+            </div>
+            <div class="footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="/seller-register.html">Sell on King Shopify</a>
+            </div>
+            <div class="footer-col">
+                <h4>Payment Methods</h4>
+                <a href="/bank-transfer.html">Bank Transfer</a>
+                <a href="/jazzcash.html">JazzCash</a>
+                <a href="/easypaisa.html">EasyPaisa</a>
+            </div>
+            <div class="footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="/account.html">Your Account</a>
+                <a href="/order-history.html">Your Orders</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+        </div>
+    </footer>
+
+    <!-- Change Password Modal (Customer) - CORRECTLY PLACED OUTSIDE SCRIPT -->
+    <div id="changePwdModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>Change Password</h2>
+                <span class="close-btn" onclick="closeChangePasswordModal()">&times;</span>
+            </div>
+            <div id="changePwdMessage" style="margin-bottom:15px;"></div>
+            <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" id="customerCurrentPassword" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="customerNewPassword" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" id="customerConfirmPassword" class="form-control">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="action-btn" onclick="closeChangePasswordModal()">Cancel</button>
+                <button class="save-btn" onclick="changeCustomerPassword()">Update Password</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FIXED ACCOUNT PAGE (STATS FROM ORDERS) ====================
+        const API_BASE = 'https://yourdomain.com';
+        
+        // Get customer ID from localStorage (from login)
+        function getCustomerId() {
+            try {
+                const userData = localStorage.getItem('userData');
+                if (userData) {
+                    const customer = JSON.parse(userData);
+                    return customer.id || customer.customer_id || 1;
+                }
+            } catch (e) {
+                console.error('Error parsing user data:', e);
+            }
+            return 1; // Default to 1 if not found
+        }
+
+        // Update cart count from localStorage
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        // Search function
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (query) {
+                window.location.href = '/search.html?q=' + encodeURIComponent(query);
+            } else {
+                showNotification('Please enter a search term', false);
+            }
+        }
+
+        // Logout function
+        function logout() {
+    if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('userData');
+        localStorage.removeItem('userType');
+        localStorage.removeItem('customerToken');
+        localStorage.removeItem('customerData');
+        window.location.href = '/';
+    }
+}
+
+        // Show notification
+        function showNotification(message, isSuccess = true) {
+            const existing = document.querySelector('.notification-popup');
+            if (existing) existing.remove();
+
+            const notification = document.createElement('div');
+            notification.className = 'notification-popup';
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${isSuccess ? '#28a745' : '#dc3545'};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                z-index: 10001;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            notification.textContent = isSuccess ? '✅ ' + message : '❌ ' + message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Add animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Format phone number
+        function formatPhoneNumber(phone) {
+            if (!phone) return '';
+            return phone.replace(/\D/g, '');
+        }
+
+        // Load customer data (profile only, not stats)
+        async function loadCustomerData() {
+            const customerId = getCustomerId();
+            try {
+                console.log('Loading customer data for ID:', customerId);
+                const response = await fetch(`${API_BASE}/api/customers/${customerId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const customer = data.customer;
+                    
+                    // Update sidebar
+                    const fullName = `${customer.first_name || ''} ${customer.last_name || ''}`.trim();
+                    document.getElementById('userName').textContent = fullName || 'Customer';
+                    document.getElementById('userEmail').textContent = customer.email || '';
+                    
+                    // Update form fields
+                    document.getElementById('firstName').value = customer.first_name || '';
+                    document.getElementById('lastName').value = customer.last_name || '';
+                    document.getElementById('email').value = customer.email || '';
+                    document.getElementById('phone').value = customer.phone || '';
+                } else {
+                    showNotification('Failed to load customer data', false);
+                }
+            } catch (error) {
+                console.error('Error loading customer:', error);
+                showNotification('Error loading customer data', false);
+            }
+        }
+
+        // Load wishlist count
+        async function loadWishlistCount(customerId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/wishlist/${customerId}`);
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('wishlistCount').textContent = data.wishlist?.length || 0;
+                }
+            } catch (error) {
+                console.error('Error loading wishlist:', error);
+                document.getElementById('wishlistCount').textContent = '0';
+            }
+        }
+
+        // Load recent orders AND update stats (total orders, total spent)
+        async function loadRecentOrders(customerId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/customers/${customerId}/orders`);
+                const data = await response.json();
+                
+                const ordersList = document.getElementById('ordersList');
+                let totalOrdersCount = 0;
+                let totalSpentAmount = 0;
+                
+                if (data.success && data.orders && data.orders.length > 0) {
+                    const allOrders = data.orders;
+                    totalOrdersCount = allOrders.length;
+                    totalSpentAmount = allOrders.reduce((sum, order) => sum + (parseFloat(order.total_amount) || 0), 0);
+                    
+                    // Show only the 5 most recent orders
+                    const recentOrders = allOrders.slice(0, 5);
+                    
+                    ordersList.innerHTML = recentOrders.map(order => {
+                        const date = new Date(order.created_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                        });
+                        
+                        const statusClass = `status-${order.order_status || 'pending'}`;
+                        const status = (order.order_status || 'pending').toUpperCase();
+                        const total = parseFloat(order.total_amount || 0).toFixed(2);
+                        
+                        return `
+                            <tr>
+                                <td>${order.order_number || 'N/A'}</td>
+                                <td>${date}</td>
+                                <td>$${total}</td>
+                                <td><span class="order-status ${statusClass}">${status}</span></td>
+                                <td><a href="/order-tracking.html?order=${order.order_number}" class="view-link">Track</a></td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    ordersList.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 30px;">
+                                No orders found. <a href="/" style="color: #ff9900;">Start shopping!</a>
+                            <\/td>
+                        </tr>
+                    `;
+                    totalOrdersCount = 0;
+                    totalSpentAmount = 0;
+                }
+                
+                // Update stats grid with calculated values
+                document.getElementById('totalOrders').textContent = totalOrdersCount;
+                document.getElementById('totalSpent').textContent = `$${totalSpentAmount.toFixed(2)}`;
+                
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersList').innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #dc3545;">
+                            Error loading orders
+                        <\/td>
+                    </tr>
+                `;
+                // Reset stats on error
+                document.getElementById('totalOrders').textContent = '0';
+                document.getElementById('totalSpent').textContent = '$0.00';
+            }
+        }
+
+        // Update profile - SAVES TO DATABASE
+        async function updateProfile() {
+            const customerId = getCustomerId();
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = formatPhoneNumber(document.getElementById('phone').value);
+
+            if (!firstName) {
+                showNotification('First name cannot be empty', false);
+                return;
+            }
+            if (!lastName) {
+                showNotification('Last name cannot be empty', false);
+                return;
+            }
+            if (!email) {
+                showNotification('Email cannot be empty', false);
+                return;
+            }
+            if (!email.includes('@') || !email.includes('.')) {
+                showNotification('Please enter a valid email address', false);
+                return;
+            }
+
+            const saveBtn = document.querySelector('.save-btn');
+            const originalText = saveBtn.textContent;
+            saveBtn.textContent = 'Saving...';
+            saveBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/customers/${customerId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        first_name: firstName,
+                        last_name: lastName,
+                        email: email,
+                        phone: phone
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('userName').textContent = firstName + ' ' + lastName;
+                    document.getElementById('userEmail').textContent = email;
+                    
+                    try {
+                        const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+                        userData.first_name = firstName;
+                        userData.last_name = lastName;
+                        userData.email = email;
+                        userData.phone = phone;
+                        localStorage.setItem('userData', JSON.stringify(userData));
+                    } catch (e) {
+                        console.error('Error updating localStorage:', e);
+                    }
+                    
+                    showNotification('Profile updated successfully!');
+                } else {
+                    showNotification(data.error || 'Failed to update profile', false);
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showNotification('Error connecting to server', false);
+            } finally {
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            const customerId = getCustomerId();
+            loadCustomerData();       // loads profile info
+            loadWishlistCount(customerId);
+            loadRecentOrders(customerId);   // loads orders AND updates total orders/spent
+            
+            // Phone input formatting
+            const phoneInput = document.getElementById('phone');
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function(e) {
+                    this.value = this.value.replace(/[^\d]/g, '');
+                });
+            }
+        });
+
+        // ==================== CHANGE PASSWORD FUNCTIONS ====================
+        function showChangePasswordModal() {
+            document.getElementById('changePwdModal').style.display = 'block';
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('changePwdModal').style.display = 'none';
+            document.getElementById('customerCurrentPassword').value = '';
+            document.getElementById('customerNewPassword').value = '';
+            document.getElementById('customerConfirmPassword').value = '';
+            document.getElementById('changePwdMessage').innerHTML = '';
+        }
+
+        async function changeCustomerPassword() {
+    const current = document.getElementById('customerCurrentPassword').value;
+    const newPwd = document.getElementById('customerNewPassword').value;
+    const confirm = document.getElementById('customerConfirmPassword').value;
+    const msgDiv = document.getElementById('changePwdMessage');
+
+    if (!current || !newPwd || !confirm) {
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">All fields are required</div>';
+        return;
+    }
+    if (newPwd !== confirm) {
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">New passwords do not match</div>';
+        return;
+    }
+    if (newPwd.length < 6) {
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">New password must be at least 6 characters</div>';
+        return;
+    }
+
+    // Try all possible token keys
+    const token = localStorage.getItem('token') || localStorage.getItem('userToken') || localStorage.getItem('customerToken');
+    if (!token) {
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">Not authenticated. Please login again.</div>';
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/customers/change-password', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ currentPassword: current, newPassword: newPwd })
+        });
+        const data = await res.json();
+        if (data.success) {
+            msgDiv.innerHTML = '<div style="background:#d4edda; color:#155724; padding:10px; border-radius:6px;">Password changed successfully! You will be logged out shortly.</div>';
+            setTimeout(() => {
+                localStorage.removeItem('token');
+                localStorage.removeItem('userToken');
+                localStorage.removeItem('customerToken');
+                localStorage.removeItem('userData');
+                window.location.href = '/login.html';
+            }, 2000);
+        } else {
+            msgDiv.innerHTML = `<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">${data.message}</div>`;
+        }
+    } catch (err) {
+        console.error('Password change error:', err);
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">Network error. Please try again.</div>';
+    }
+}
+    </script>
+</body>
+</html>

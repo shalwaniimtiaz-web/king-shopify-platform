@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - King Shopify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff9900;
+        }
+        .cart-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .cart-total {
+            margin-top: 10px;
+            padding-top: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            text-align: right;
+            color: #B12704;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #ff9900;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #ff9900;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #f7ca00;
+            transform: translateY(-2px);
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #666;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            color: #ff9900;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Checkout</h1>
+        <div id="cartSummary" class="cart-summary"></div>
+        <div id="errorMessage" class="error-message"></div>
+        <form id="checkoutForm">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="name" required>
+            </div>
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="form-group">
+                <label>Phone *</label>
+                <input type="tel" id="phone" required>
+            </div>
+            <div class="form-group">
+                <label>Shipping Address *</label>
+                <textarea id="address" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select id="payment">
+                    <option value="bank_transfer">Bank Transfer</option>
+                    <option value="jazzcash">JazzCash</option>
+                    <option value="easypaisa">EasyPaisa</option>
+                </select>
+            </div>
+            <button type="submit">Place Order</button>
+        </form>
+        <a href="/cart.html" class="back-link">← Back to Cart</a>
+    </div>
+
+<script>
+const API_BASE = 'https://yourdomain.com';
+
+// Load order summary from cart page
+let orderSummary = null;
+try {
+    const stored = localStorage.getItem('orderSummary');
+    if (stored) {
+        orderSummary = JSON.parse(stored);
+        console.log('Loaded order summary:', orderSummary);
+    } else {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        let total = 0;
+        cart.forEach(item => total += (item.price || 0) * (item.quantity || 1));
+        orderSummary = { items: cart, subtotal: total, total: total };
+    }
+} catch(e) { console.error(e); }
+
+// Display order summary
+const summaryDiv = document.getElementById('cartSummary');
+if (!orderSummary || !orderSummary.items || orderSummary.items.length === 0) {
+    summaryDiv.innerHTML = '<div class="empty-cart">Your cart is empty. <a href="/index.html">Continue shopping</a></div>';
+    document.getElementById('checkoutForm').style.display = 'none';
+} else {
+    let itemsHtml = '';
+    orderSummary.items.forEach(item => {
+        const price = item.price || 0;
+        const qty = item.quantity || 1;
+        itemsHtml += `<div class="cart-item"><span>${escapeHtml(item.name)} x ${qty}</span><span>$${(price * qty).toFixed(2)}</span></div>`;
+    });
+    if (orderSummary.subtotal !== undefined) {
+        itemsHtml += `<div class="cart-item"><span>Subtotal</span><span>$${orderSummary.subtotal.toFixed(2)}</span></div>`;
+        if (orderSummary.discount && orderSummary.discount > 0) {
+            itemsHtml += `<div class="cart-item"><span>Discount</span><span style="color:#28a745;">-$${orderSummary.discount.toFixed(2)}</span></div>`;
+        }
+        if (orderSummary.shipping && orderSummary.shipping > 0) {
+            itemsHtml += `<div class="cart-item"><span>Shipping (${orderSummary.shippingMethod || 'standard'})</span><span>$${orderSummary.shipping.toFixed(2)}</span></div>`;
+        }
+        if (orderSummary.tax && orderSummary.tax > 0) {
+            itemsHtml += `<div class="cart-item"><span>Tax</span><span>$${orderSummary.tax.toFixed(2)}</span></div>`;
+        }
+        itemsHtml += `<div class="cart-total">Total: $${orderSummary.total.toFixed(2)}</div>`;
+    } else {
+        itemsHtml += `<div class="cart-total">Total: $${orderSummary.total.toFixed(2)}</div>`;
+    }
+    summaryDiv.innerHTML = itemsHtml;
+}
+
+// Handle form submission
+document.getElementById('checkoutForm').onsubmit = async (e) => {
+    e.preventDefault();
+    document.getElementById('errorMessage').style.display = 'none';
+
+    let customerId = localStorage.getItem('customer_id');
+    if (!customerId) {
+        const userData = localStorage.getItem('userData');
+        if (userData) try { customerId = JSON.parse(userData).id; } catch(e) {}
+    }
+    if (!customerId) customerId = 10;
+
+    const items = orderSummary.items.map(item => ({
+        product_id: parseInt(item.id),
+        name: item.name,
+        quantity: parseInt(item.quantity),
+        price: parseFloat(item.price),
+        store_id: item.store_id
+    }));
+
+    const orderData = {
+        customer_id: parseInt(customerId),
+        customer_name: document.getElementById('name').value.trim(),
+        customer_email: document.getElementById('email').value.trim(),
+        customer_phone: document.getElementById('phone').value.trim(),
+        shipping_address: document.getElementById('address').value.trim(),
+        items: items,
+        payment_method: orderSummary.paymentMethod || document.getElementById('payment').value,
+        shipping_method: orderSummary.shippingMethod || 'standard',
+        subtotal: orderSummary.subtotal || 0,
+        discount: orderSummary.discount || 0,
+        shipping_total: orderSummary.shipping || 0,
+        tax_total: orderSummary.tax || 0,
+        total_amount: orderSummary.total || 0
+    };
+
+    if (!orderData.customer_name || !orderData.customer_email || !orderData.customer_phone || !orderData.shipping_address) {
+        showError('Please fill in all fields.');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/api/create-order`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderData)
+        });
+        const data = await response.json();
+        if (data.success) {
+            const orderNumbers = data.orders.map(o => o.orderNumber).join(', ');
+            alert(`✅ Order placed successfully!\nOrder numbers: ${orderNumbers}`);
+            localStorage.removeItem('cart');
+            localStorage.removeItem('orderSummary');
+            window.location.href = '/order-history.html';
+        } else {
+            showError(data.error || 'Failed to place order.');
+        }
+    } catch (err) {
+        console.error(err);
+        showError('Network error. Please try again.');
+    }
+};
+
+function showError(msg) {
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.textContent = msg;
+    errorDiv.style.display = 'block';
+    setTimeout(() => errorDiv.style.display = 'none', 5000);
+}
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+</body>
+</html>

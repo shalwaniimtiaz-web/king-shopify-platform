@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Seller Payment Settings</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        h1 { color: #333; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .account-card { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .default { background: #e8f5e9; border-color: #4CAF50; }
+        .success { background: #d4edda; color: #155724; padding: 10px; border-radius: 4px; }
+        .error { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; }
+        .nav { margin-bottom: 20px; }
+        .nav a { margin-right: 10px; color: #4CAF50; text-decoration: none; }
+     footer {
+    background: #232f3e;
+    color: white;
+    padding: 40px 0 20px;
+    margin-top: 40px;
+}
+.footer-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 30px;
+    padding: 0 20px;
+}
+.footer-col h4 {
+    margin-bottom: 15px;
+    color: #ff9900;
+}
+.footer-col a {
+    color: #ddd;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+.footer-col a:hover {
+    color: #ff9900;
+}
+.copyright {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #3a4553;
+    color: #ddd;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="/checkout.html">← Checkout</a>
+            <a href="/seller-dashboard.html">Dashboard</a>
+        </div>
+        
+        <h1>💰 Payment Settings</h1>
+        <p>Seller ID: <span id="seller-id-display">1</span></p>
+        
+        <div id="login-message" style="display: none;" class="error">
+            Please login first. <a href="/seller/login.html">Login here</a>
+        </div>
+        
+        <div id="accounts-list"></div>
+        
+        <h2>Add New Payment Method</h2>
+        <form id="payment-form">
+            <input type="hidden" id="seller_id" value="1">
+            
+            <div class="form-group">
+                <label>Payment Type:</label>
+                <select id="account_type" required>
+                    <option value="bank">Bank Account</option>
+                    <option value="jazzcash">JazzCash</option>
+                    <option value="easypaisa">EasyPaisa</option>
+                </select>
+            </div>
+            
+            <div id="bank-fields">
+                <div class="form-group">
+                    <label>Bank Name:</label>
+                    <input type="text" id="bank_name" placeholder="e.g., HBL, UBL, Alfalah">
+                </div>
+                <div class="form-group">
+                    <label>Account Title:</label>
+                    <input type="text" id="account_title" placeholder="Name on bank account">
+                </div>
+                <div class="form-group">
+                    <label>Account Number:</label>
+                    <input type="text" id="account_number" placeholder="Bank account number">
+                </div>
+                <div class="form-group">
+                    <label>IBAN (Optional):</label>
+                    <input type="text" id="iban" placeholder="PK...">
+                </div>
+            </div>
+            
+            <div id="mobile-fields" style="display: none;">
+                <div class="form-group">
+                    <label>Mobile Number:</label>
+                    <input type="text" id="mobile_number" placeholder="03XXXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label>Account Holder Name:</label>
+                    <input type="text" id="mobile_holder" placeholder="Full name">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="is_default"> Set as default payment method
+                </label>
+            </div>
+            
+            <button type="submit">Add Payment Method</button>
+        </form>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Show/hide fields based on payment type
+        document.getElementById('account_type').addEventListener('change', function() {
+            const type = this.value;
+            document.getElementById('bank-fields').style.display = type === 'bank' ? 'block' : 'none';
+            document.getElementById('mobile-fields').style.display = 
+                (type === 'jazzcash' || type === 'easypaisa') ? 'block' : 'none';
+        });
+
+        // Load existing payment accounts
+        async function loadAccounts() {
+            const sellerId = document.getElementById('seller_id').value;
+            
+            try {
+                const response = await fetch(`/api/seller/payment-accounts/${sellerId}`);
+                const data = await response.json();
+                
+                const accountsDiv = document.getElementById('accounts-list');
+                
+                if (data.accounts && data.accounts.length > 0) {
+                    let html = '<h3>Your Payment Methods:</h3>';
+                    data.accounts.forEach(account => {
+                        const details = JSON.parse(account.account_details);
+                        let detailsHtml = '';
+                        
+                        if (account.account_type === 'bank') {
+                            detailsHtml = `
+                                <strong>Bank:</strong> ${details.bank_name}<br>
+                                <strong>Account:</strong> ${details.account_number}<br>
+                                <strong>Title:</strong> ${details.account_title}
+                            `;
+                        } else {
+                            detailsHtml = `
+                                <strong>Mobile:</strong> ${details.mobile_number}<br>
+                                <strong>Holder:</strong> ${details.holder_name}
+                            `;
+                        }
+                        
+                        html += `
+                            <div class="account-card ${account.is_default ? 'default' : ''}">
+                                <strong>${account.account_type.toUpperCase()}</strong> 
+                                ${account.is_default ? '⭐ Default' : ''}
+                                <br>${detailsHtml}
+                            </div>
+                        `;
+                    });
+                    accountsDiv.innerHTML = html;
+                } else {
+                    accountsDiv.innerHTML = '<p>No payment methods added yet.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading accounts:', error);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('payment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const type = document.getElementById('account_type').value;
+            let accountDetails = {};
+            
+            if (type === 'bank') {
+                accountDetails = {
+                    bank_name: document.getElementById('bank_name').value,
+                    account_title: document.getElementById('account_title').value,
+                    account_number: document.getElementById('account_number').value,
+                    iban: document.getElementById('iban').value
+                };
+            } else {
+                accountDetails = {
+                    mobile_number: document.getElementById('mobile_number').value,
+                    holder_name: document.getElementById('mobile_holder').value
+                };
+            }
+            
+            const formData = {
+                seller_id: document.getElementById('seller_id').value,
+                account_type: type,
+                account_details: accountDetails,
+                is_default: document.getElementById('is_default').checked
+            };
+            
+            try {
+                const response = await fetch('/api/seller/payment-accounts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('result').innerHTML = 
+                        '<div class="success">✅ Payment method added successfully!</div>';
+                    loadAccounts(); // Reload the list
+                    
+                    // Clear form
+                    document.getElementById('payment-form').reset();
+                } else {
+                    document.getElementById('result').innerHTML = 
+                        `<div class="error">❌ Error: ${result.message}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = 
+                    `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        });
+
+        // Load accounts on page load
+        loadAccounts();
+    </script>
+<footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>Get to Know Us</h4>
+            <a href="/about.html">About Us</a>
+            <a href="/careers.html">Careers</a>
+        </div>
+        <div class="footer-col">
+            <h4>Make Money with Us</h4>
+            <a href="/seller-register.html">Sell on King Shopify</a>
+            <a href="/partner.html">Become a Partner</a>
+        </div>
+        <div class="footer-col">
+            <h4>Payment Methods</h4>
+            <a href="/bank-transfer.html">Bank Transfer</a>
+            <a href="/jazzcash.html">JazzCash</a>
+            <a href="/easypaisa.html">EasyPaisa</a>
+        </div>
+        <div class="footer-col">
+            <h4>Seller Support</h4>
+            <a href="/seller-help.html">Help Center</a>
+            <a href="/contact.html">Contact Us</a>
+        </div>
+        <div class="footer-col">
+            <h4>Let Us Help You</h4>
+            <a href="/account.html">Your Account</a>
+            <a href="/order-history.html">Your Orders</a>
+            <a href="/address-book.html">Address Book</a>
+        </div>
+    </div>
+    <div class="copyright">
+        © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+    </div>
+</footer>
+</body>
+</html>

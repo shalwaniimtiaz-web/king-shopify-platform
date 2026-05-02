@@ -1,0 +1,33 @@
+C:\xampp\htdocs\king-shopify-platform\public in the public folder in following files 
+about.html
+address-book.html
+bank-transfer.html
+checkout-complete.html
+contact.html
+easypaisa.html
+index.html
+jazzcash.html
+partner.html
+quick-access.html
+reset-password.html
+seller-help.html
+seller-orders.html
+seller-payment.html
+seller-products.html
+seller-profile.html
+I not found this line const API_BASE = 'http://localhost:3000'; to replace as const API_BASE = 'https://yourdomain.com';
+
+In this path C:\xampp\htdocs\king-shopify-platform\public\admin in admin folder in following files
+admin-reset-password.html
+categories.html
+commissions.html
+dashboard.html
+login.html
+orders.html
+products.html
+sellers.html
+settings.html
+withdrawals.html 
+I also not found this line const API_BASE = 'http://localhost:3000'; to replace as const API_BASE = 'https://yourdomain.com';
+can I place in above files which are missing const API_BASE = 'https://yourdomain.com'; I place under the <script> this line const API_BASE = 'https://yourdomain.com';
+please properly confirm all files require or only which will pointed out and how I will resolve this issue

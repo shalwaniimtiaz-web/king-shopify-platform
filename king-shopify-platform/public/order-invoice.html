@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Invoice - King Shopify</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f0f2f5; padding: 40px 20px; }
+        .invoice-container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        .invoice-header { background: linear-gradient(135deg, #232f3e 0%, #131921 100%); color: white; padding: 30px; text-align: center; }
+        .invoice-header h1 { font-size: 28px; margin-bottom: 5px; }
+        .invoice-header p { opacity: 0.8; }
+        .invoice-body { padding: 30px; }
+        .seller-info { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .seller-logo { width: 80px; height: 80px; background: #ff9900; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: white; }
+        .seller-details { flex: 1; }
+        .seller-details h3 { color: #333; margin-bottom: 8px; }
+        .seller-details p { color: #666; margin: 4px 0; font-size: 14px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; background: #f8f9fa; padding: 20px; border-radius: 8px; }
+        .info-grid div strong { display: block; color: #666; font-size: 12px; margin-bottom: 5px; }
+        .info-grid div span { color: #333; font-size: 16px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { background: #ff9900; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        .total-row { background: #f8f9fa; font-weight: bold; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .status-delivered { background: #d4edda; color: #155724; }
+        .status-shipped { background: #d1ecf1; color: #0c5460; }
+        .status-processing { background: #cce5ff; color: #004085; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .btn-print { background: #ff9900; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        .btn-print:hover { background: #e68a00; }
+        @media print {
+            body { background: white; padding: 0; }
+            .btn-print, .no-print { display: none; }
+            .invoice-container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="invoice-container">
+    <div class="invoice-header">
+        <h1>🧾 KING SHOPIFY INVOICE</h1>
+        <p>Official Tax Invoice</p>
+    </div>
+    <div class="invoice-body">
+        <div id="invoice-content">
+            <div style="text-align: center; padding: 40px;">Loading invoice data...</div>
+        </div>
+        <button class="btn-print no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+</div>
+
+<script>
+   const API_BASE = 'https://yourdomain.com';
+    
+    async function loadInvoice() {
+        const urlParams = new URLSearchParams(window.location.search);
+        let orderNumber = urlParams.get('order');
+        
+        if (!orderNumber) {
+            document.getElementById('invoice-content').innerHTML = '<div style="color:red; text-align:center;">No order number provided.</div>';
+            return;
+        }
+        
+        // Remove any leading # if present
+        orderNumber = orderNumber.replace(/^#/, '');
+        
+        try {
+            // Fetch order details
+            const orderResponse = await fetch(`${API_BASE}/api/orders/${orderNumber}`);
+            const orderData = await orderResponse.json();
+            
+            if (!orderData.success || !orderData.order) {
+                throw new Error('Order not found');
+            }
+            
+            const order = orderData.order;
+            const storeId = order.store_id;
+            
+            // Fetch store details
+            let store = null;
+            if (storeId) {
+                try {
+                    const storeResponse = await fetch(`${API_BASE}/api/seller/settings/${storeId}`);
+                    const storeData = await storeResponse.json();
+                    if (storeData.success && storeData.settings) {
+                        store = storeData.settings;
+                    }
+                } catch (storeErr) {
+                    console.warn('Could not fetch store details:', storeErr);
+                }
+            }
+            
+            displayInvoice(order, store);
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('invoice-content').innerHTML = `
+                <div style="text-align:center; color:red; padding:40px;">
+                    <p>⚠️ Could not load order details.</p>
+                    <p>Order number: ${orderNumber}</p>
+                    <p>Error: ${error.message}</p>
+                </div>
+            `;
+        }
+    }
+    
+    function getCurrencySymbol(currency) {
+        const symbols = {
+            'USD': '$', 'EUR': '€', 'GBP': '£', 'JPY': '¥', 'CNY': '¥',
+            'INR': '₹', 'PKR': '₨', 'AED': 'د.إ', 'SAR': '﷼', 'KWD': 'د.ك',
+            'QAR': '﷼', 'TRY': '₺', 'EGP': '£', 'MAD': 'د.م.', 'AUD': 'A$',
+            'NZD': 'NZ$', 'CAD': 'C$', 'ZAR': 'R', 'NGN': '₦', 'KES': 'KSh',
+            'SEK': 'kr', 'NOK': 'kr', 'DKK': 'kr', 'PLN': 'zł', 'CHF': 'Fr',
+            'CZK': 'Kč', 'HUF': 'Ft', 'RON': 'lei', 'BRL': 'R$', 'ARS': '$',
+            'CLP': '$', 'COP': '$', 'PEN': 'S/', 'UYU': '$U', 'CRC': '₡',
+            'PAB': 'B/.', 'MXN': '$', 'THB': '฿', 'VND': '₫', 'PHP': '₱',
+            'IDR': 'Rp', 'MYR': 'RM', 'SGD': 'S$', 'KRW': '₩', 'ILS': '₪'
+        };
+        return symbols[currency] || '$';
+    }
+    
+    function displayInvoice(order, store) {
+        const orderDate = new Date(order.created_at).toLocaleString();
+        const status = order.order_status || 'pending';
+        const statusClass = `status-${status}`;
+        const currency = (store && store.store_currency) ? store.store_currency : 'USD';
+        const currencySymbol = getCurrencySymbol(currency);
+        
+        // Build items HTML
+        let itemsHtml = '';
+        if (order.items && order.items.length > 0) {
+            itemsHtml = order.items.map(item => `
+                <tr>
+                    <td>${escapeHtml(item.product_name || 'Product')}</td>
+                    <td>${item.quantity || 1}</td>
+                    <td>${currencySymbol}${parseFloat(item.price || 0).toFixed(2)}</td>
+                    <td>${currencySymbol}${(item.quantity * item.price).toFixed(2)}</td>
+                </tr>
+            `).join('');
+        } else {
+            itemsHtml = `<tr><td colspan="4" style="text-align:center;">No items found</td></tr>`;
+        }
+        
+        // Use order's subtotal, discount, shipping, tax if available, otherwise fallback to total_amount
+        const subtotal = parseFloat(order.subtotal || order.total_amount || 0);
+        const discount = parseFloat(order.discount || 0);
+        const shipping = parseFloat(order.shipping_cost || 0);
+        const tax = parseFloat(order.tax || 0);
+        const total = parseFloat(order.total_amount || subtotal - discount + shipping + tax);
+        
+        // Seller info section
+        let sellerHtml = '';
+        if (store) {
+            sellerHtml = `
+                <div class="seller-info">
+                    <div class="seller-logo">🏪</div>
+                    <div class="seller-details">
+                        <h3>${escapeHtml(store.store_name || 'Store')}</h3>
+                        ${store.store_address ? `<p>📍 ${escapeHtml(store.store_address)}</p>` : ''}
+                        ${store.store_phone ? `<p>📞 ${escapeHtml(store.store_phone)}</p>` : ''}
+                        ${store.store_email ? `<p>✉️ ${escapeHtml(store.store_email)}</p>` : ''}
+                        <p>💰 Currency: ${currency} (${currencySymbol})</p>
+                    </div>
+                </div>
+            `;
+        } else {
+            sellerHtml = `
+                <div class="seller-info">
+                    <div class="seller-logo">🏪</div>
+                    <div class="seller-details">
+                        <h3>Store ID: ${order.store_id || 'N/A'}</h3>
+                        <p>Seller information not available</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        const html = `
+            ${sellerHtml}
+            
+            <div class="info-grid">
+                <div>
+                    <strong>ORDER NUMBER</strong>
+                    <span>#${order.order_number || order.id}</span>
+                </div>
+                <div>
+                    <strong>ORDER DATE</strong>
+                    <span>${orderDate}</span>
+                </div>
+                <div>
+                    <strong>CUSTOMER NAME</strong>
+                    <span>${escapeHtml(order.customer_name || 'Guest')}</span>
+                </div>
+                <div>
+                    <strong>EMAIL</strong>
+                    <span>${escapeHtml(order.customer_email || 'N/A')}</span>
+                </div>
+                <div>
+                    <strong>PHONE</strong>
+                    <span>${escapeHtml(order.customer_phone || 'N/A')}</span>
+                </div>
+                <div>
+                    <strong>SHIPPING ADDRESS</strong>
+                    <span>${escapeHtml(order.shipping_address || 'N/A')}</span>
+                </div>
+                <div>
+                    <strong>ORDER STATUS</strong>
+                    <span class="status-badge ${statusClass}">${status}</span>
+                </div>
+                <div>
+                    <strong>PAYMENT METHOD</strong>
+                    <span>${order.payment_method || 'N/A'}</span>
+                </div>
+            </div>
+            
+            <h3 style="margin: 20px 0 10px;">Order Items</h3>
+            <table>
+                <thead>
+                    <tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    ${itemsHtml}
+                </tbody>
+                <tfoot>
+                    <tr class="total-row"><td colspan="3" style="text-align:right;">Subtotal:</td><td>${currencySymbol}${subtotal.toFixed(2)}</td></tr>
+                    ${discount > 0 ? `<tr><td colspan="3" style="text-align:right;">Discount:</td><td style="color:#28a745;">-${currencySymbol}${discount.toFixed(2)}</td></tr>` : ''}
+                    ${shipping > 0 ? `<tr><td colspan="3" style="text-align:right;">Shipping:</td><td>${currencySymbol}${shipping.toFixed(2)}</td></tr>` : ''}
+                    ${tax > 0 ? `<tr><td colspan="3" style="text-align:right;">Tax:</td><td>${currencySymbol}${tax.toFixed(2)}</td></tr>` : ''}
+                    <tr style="border-top:2px solid #ff9900;"><td colspan="3" style="text-align:right; font-size:18px;"><strong>Total:</strong></td><td style="font-size:20px; color:#28a745;"><strong>${currencySymbol}${total.toFixed(2)}</strong></td></tr>
+                </tfoot>
+            </table>
+            
+            <div style="margin-top: 30px; text-align: center; font-size: 12px; color: #666;">
+                Thank you for shopping at King Shopify!<br>
+                This is a computer-generated invoice. For any inquiries, please contact the seller directly.
+            </div>
+        `;
+        
+        document.getElementById('invoice-content').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    loadInvoice();
+</script>
+</body>
+</html>

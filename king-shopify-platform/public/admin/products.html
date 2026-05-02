@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Products Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f5f5; }
+        .admin-container { display: flex; min-height: 100vh; }
+        
+        .sidebar {
+            width: 260px;
+            background: #1a232f;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid #2a3440;
+        }
+        .sidebar-header .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff9900;
+        }
+        .sidebar-header .role-badge {
+            background: #ff9900;
+            color: #1a232f;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .sidebar-menu { padding: 20px 0; }
+        .menu-section { margin-bottom: 25px; }
+        .menu-title {
+            padding: 0 20px;
+            color: #8a94a6;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: #cfd9e6;
+            text-decoration: none;
+        }
+        .menu-item:hover { background: #2a3440; color: white; }
+        .menu-item.active { background: #ff9900; color: #1a232f; }
+        .menu-icon { font-size: 20px; width: 24px; }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .page-title h1 { color: #333; font-size: 24px; }
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background: #ff9900;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        /* Filters */
+        .filters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+        .filter-select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-width: 200px;
+            font-size: 14px;
+            background: white;
+        }
+        .add-btn {
+            padding: 12px 25px;
+            background: #28a745;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Table */
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+        .products-table th, .products-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .products-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #333;
+        }
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #f0f0f0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-published { background: #d4edda; color: #155724; }
+        .status-draft { background: #fff3cd; color: #856404; }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .btn-edit { background: #ffc107; color: #333; }
+        .btn-delete { background: #dc3545; color: white; }
+        .btn-toggle { background: #17a2b8; color: white; }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 25px;
+            border-radius: 12px;
+            position: relative;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .close-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .image-preview {
+            max-width: 150px;
+            margin-top: 10px;
+        }
+        .save-btn {
+            background: #ff9900;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success { background: #28a745; }
+        .toast.error { background: #dc3545; }
+        .toast.warning { background: #ffc107; color: #333; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .page-btn.active {
+            background: #ff9900;
+            color: white;
+            border-color: #ff9900;
+        }
+        .category-select {
+            min-width: 220px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar (same as sellers.html) -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">👑King <span>Admin</span></div>
+                <div class="role-badge">Admin</div>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-title">Main</div>
+                    <a href="/admin/dashboard.html" class="menu-item">
+                        <span class="menu-icon">📊</span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                    <a href="/admin/sellers.html" class="menu-item">
+                        <span class="menu-icon">👥</span>
+                        <span class="menu-text">Sellers</span>
+                    </a>
+                    <a href="/admin/products.html" class="menu-item active">
+                        <span class="menu-icon">📦</span>
+                        <span class="menu-text">Products</span>
+                    </a>
+                    <a href="/admin/orders.html" class="menu-item">
+                        <span class="menu-icon">🛒</span>
+                        <span class="menu-text">Orders</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>📦 Products Management</h1>
+                </div>
+                <div class="admin-avatar" onclick="logout()">A</div>
+            </div>
+
+            <div class="content-card">
+                <!-- Filters (only category, status, add button) -->
+                <div class="filters-bar">
+                    <select id="categoryFilter" class="filter-select category-select">
+                        <option value="">All Categories</option>
+                        <!-- Electronics Group -->
+                        <optgroup label="📱 Electronics">
+                            <option value="21">└─ Laptops</option>
+                            <option value="22">└─ Desktops</option>
+                            <option value="23">└─ Tablets</option>
+                            <option value="24">└─ Monitors</option>
+                            <option value="25">└─ Smartphones</option>
+                            <option value="26">└─ Accessories</option>
+                            <option value="27">└─ Power Banks</option>
+                            <option value="28">└─ Headphones</option>
+                            <option value="29">└─ Speakers</option>
+                            <option value="30">└─ Earbuds</option>
+                        </optgroup>
+                        <!-- Online Courses Group -->
+                        <optgroup label="📚 Online Courses">
+                            <option value="61">└─ Web Development</option>
+                            <option value="62">└─ Mobile Development</option>
+                            <option value="63">└─ Programming Languages</option>
+                            <option value="64">└─ Database Design</option>
+                            <option value="65">└─ New Software Selling</option>
+                            <option value="66">└─ Data Science</option>
+                            <option value="67">└─ Cyber Security</option>
+                            <option value="68">└─ Cloud Computing</option>
+                            <option value="69">└─ DevOps</option>
+                            <option value="71">└─ Mechanical Engineering</option>
+                            <option value="72">└─ Electrical Engineering</option>
+                            <option value="73">└─ Civil Engineering</option>
+                            <option value="74">└─ Chemical Engineering</option>
+                        </optgroup>
+                        <!-- Fashion Group -->
+                        <optgroup label="👕 Fashion">
+                            <option value="31">└─ Men Clothing</option>
+                            <option value="32">└─ Men Shoes</option>
+                            <option value="33">└─ Men Watches</option>
+                            <option value="34">└─ Women Jewelry</option>
+                            <option value="35">└─ Women Clothing</option>
+                            <option value="36">└─ Women Shoes</option>
+                            <option value="37">└─ Women Bags</option>
+                            <option value="38">└─ Kids Clothing</option>
+                            <option value="39">└─ Kids Shoes</option>
+                        </optgroup>
+                        <!-- Home & Garden Group -->
+                        <optgroup label="🏠 Home & Garden">
+                            <option value="19">└─ Fast Food Delivery</option>
+                            <option value="13">└─ Grocery Items</option>
+                            <option value="14">└─ Snacks & Beverages</option>
+                            <option value="15">└─ Frozen Foods</option>
+                            <option value="16">└─ Bakery Items</option>
+                            <option value="17">└─ Dairy Products</option>
+                            <option value="18">└─ Meat & Poultry</option>
+                            <option value="20">└─ Organic Foods</option>
+                            <option value="40">└─ Sofas</option>
+                            <option value="41">└─ Beds</option>
+                            <option value="42">└─ Tables</option>
+                            <option value="43">└─ Chairs</option>
+                            <option value="44">└─ Appliances</option>
+                            <option value="45">└─ Cookware</option>
+                            <option value="46">└─ Utensils</option>
+                            <option value="47">└─ Plants</option>
+                            <option value="48">└─ Garden Tools</option>
+                            <option value="49">└─ Outdoor Decor</option>
+                        </optgroup>
+                        <!-- Sports Group -->
+                        <optgroup label="⚽ Sports">
+                            <option value="50">└─ Gym & Fitness</option>
+                            <option value="51">└─ Cricket</option>
+                            <option value="52">└─ Football</option>
+                            <option value="53">└─ Cycling</option>
+                        </optgroup>
+                        <!-- Beauty Group -->
+                        <optgroup label="💄 Beauty">
+                            <option value="54">└─ Makeup</option>
+                            <option value="55">└─ Skincare</option>
+                            <option value="56">└─ Haircare</option>
+                            <option value="57">└─ Fragrance</option>
+                        </optgroup>
+                        <!-- Auto Group -->
+                        <optgroup label="🚗 Auto">
+                            <option value="10">└─ Car Accessories</option>
+                            <option value="11">└─ Spare Parts</option>
+                            <option value="12">└─ Tools</option>
+                            <option value="3">└─ New Cars</option>
+                            <option value="4">└─ Used Cars</option>
+                            <option value="5">└─ Electric Cars</option>
+                            <option value="6">└─ Luxury Cars</option>
+                            <option value="7">└─ SUV</option>
+                            <option value="8">└─ Sports Cars</option>
+                            <option value="9">└─ Motorcycles</option>
+                        </optgroup>
+                    </select>
+                    <select id="statusFilter" class="filter-select">
+                        <option value="">All Status</option>
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                    </select>
+                    <button class="add-btn" onclick="showAddModal()">➕ Add Product</button>
+                </div>
+
+                <!-- Products Table -->
+                <div style="overflow-x: auto;">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <tr><td colspan="8" style="text-align: center;">Loading products...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Product</h2>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="productForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Seller *</label>
+                    <select id="sellerId" required>
+                        <option value="">Select Seller</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Product Name *</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price *</label>
+                    <input type="number" id="productPrice" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Stock</label>
+                    <input type="number" id="productStock" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="productDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <input type="file" id="productImage" accept="image/*">
+                    <div id="imagePreview" class="image-preview"></div>
+                </div>
+                <div class="form-group">
+                    <label>Published</label>
+                    <input type="checkbox" id="productPublished" checked>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="save-btn" onclick="saveProduct()">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Delete Product</h2>
+                <span class="close-btn" onclick="closeDeleteModal()">&times;</span>
+            </div>
+            <p>Are you sure you want to delete <strong id="deleteProductName"></strong>? This action cannot be undone.</p>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button class="action-btn" onclick="closeDeleteModal()">Cancel</button>
+                <button class="action-btn btn-delete" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let allProducts = [];
+        let filteredProducts = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let currentProductId = null;
+        let sellers = [];
+
+        // Authentication check
+        if (!sessionStorage.getItem('adminSession') && !localStorage.getItem('adminUser')) {
+            window.location.href = '/admin/login.html';
+        }
+
+        // Load sellers for modal dropdown
+        async function loadSellers() {
+            try {
+                const res = await fetch('/api/admin/sellers');
+                const data = await res.json();
+                if (data.success) {
+                    sellers = data.sellers;
+                    const sellerSelect = document.getElementById('sellerId');
+                    sellerSelect.innerHTML = '<option value="">Select Seller</option>';
+                    sellers.forEach(s => {
+                        sellerSelect.innerHTML += `<option value="${s.id}">${s.store_name} (${s.owner_name})</option>`;
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading sellers:', error);
+            }
+        }
+
+        // Populate category dropdown in modal (using the same hardcoded list but with IDs)
+        function populateCategoryModal() {
+            const modalSelect = document.getElementById('productCategory');
+            modalSelect.innerHTML = '<option value="">Select Category</option>';
+            const filterSelect = document.getElementById('categoryFilter');
+            const options = filterSelect.querySelectorAll('option');
+            options.forEach(opt => {
+                if (opt.value) {
+                    modalSelect.appendChild(opt.cloneNode(true));
+                }
+            });
+        }
+
+        async function loadProducts() {
+            try {
+                const res = await fetch('/api/admin/products');
+                const data = await res.json();
+                if (data.success) {
+                    allProducts = data.products;
+                    filterProducts();
+                } else {
+                    showToast('error', 'Failed to load products');
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                showToast('error', 'Error loading products');
+            }
+        }
+
+        function filterProducts() {
+            const categoryId = document.getElementById('categoryFilter').value;
+            const status = document.getElementById('statusFilter').value;
+
+            filteredProducts = allProducts.filter(p => {
+                const matchesCategory = categoryId === '' || p.category_id == categoryId;
+                const matchesStatus = status === '' || 
+                    (status === 'published' && p.is_published == 1) ||
+                    (status === 'draft' && p.is_published == 0);
+                return matchesCategory && matchesStatus;
+            });
+
+            currentPage = 1;
+            displayProducts();
+        }
+
+        function displayProducts() {
+            const tbody = document.getElementById('productsTableBody');
+            const start = (currentPage - 1) * itemsPerPage;
+            const pageProducts = filteredProducts.slice(start, start + itemsPerPage);
+
+            if (pageProducts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No products found</td></tr>';
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = pageProducts.map(p => {
+                let imageUrl = '';
+                if (p.image && p.image !== 'default-product.jpg') {
+                    imageUrl = `/uploads/products/${p.image}`;
+                } else {
+                    imageUrl = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="%23999" stroke-width="2"%3E%3Crect x="2" y="2" width="20" height="20" rx="2" fill="%23eee"/%3E%3C/svg%3E';
+                }
+                const statusClass = p.is_published ? 'status-published' : 'status-draft';
+                const statusText = p.is_published ? 'Published' : 'Draft';
+                return `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td><img src="${imageUrl}" class="product-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'50\' height=\'50\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23999\' stroke-width=\'2\'%3E%3Crect x=\'2\' y=\'2\' width=\'20\' height=\'20\' rx=\'2\' fill=\'%23eee\'/%3E%3C/svg%3E'"></td>
+                        <td>${escapeHtml(p.name)}</td>
+                        <td>${p.category_name || '-'}</td>
+                        <td>$${parseFloat(p.price).toFixed(2)}</td>
+                        <td>${p.stock}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td class="action-buttons">
+                            <button class="action-btn btn-edit" onclick="editProduct(${p.id})">✏️ Edit</button>
+                            <button class="action-btn btn-toggle" onclick="togglePublish(${p.id}, ${p.is_published})">
+                                ${p.is_published ? 'Unpublish' : 'Publish'}
+                            </button>
+                            <button class="action-btn btn-delete" onclick="deleteProduct(${p.id})">🗑️ Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updatePagination();
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            const paginationDiv = document.getElementById('pagination');
+            if (totalPages <= 1) {
+                paginationDiv.innerHTML = '';
+                return;
+            }
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            paginationDiv.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            displayProducts();
+        }
+
+        // Event listeners for filter changes
+        document.getElementById('categoryFilter').addEventListener('change', filterProducts);
+        document.getElementById('statusFilter').addEventListener('change', filterProducts);
+
+        function showAddModal() {
+            currentProductId = null;
+            document.getElementById('modalTitle').innerText = 'Add Product';
+            document.getElementById('productForm').reset();
+            document.getElementById('imagePreview').innerHTML = '';
+            document.getElementById('productPublished').checked = true;
+            loadSellers();
+            populateCategoryModal();
+            document.getElementById('productModal').style.display = 'block';
+        }
+
+        async function editProduct(id) {
+            currentProductId = id;
+            try {
+                const res = await fetch(`/api/admin/products/${id}`);
+                const data = await res.json();
+                if (data.success) {
+                    const p = data.product;
+                    document.getElementById('modalTitle').innerText = 'Edit Product';
+                    document.getElementById('productName').value = p.name;
+                    document.getElementById('productPrice').value = p.price;
+                    document.getElementById('productStock').value = p.stock;
+                    document.getElementById('productDescription').value = p.description || '';
+                    document.getElementById('productCategory').value = p.category_id;
+                    document.getElementById('sellerId').value = p.store_id;
+                    document.getElementById('productPublished').checked = p.is_published == 1;
+
+                    if (p.image && p.image !== 'default-product.jpg') {
+                        const imgUrl = `/uploads/products/${p.image}`;
+                        document.getElementById('imagePreview').innerHTML = `<img src="${imgUrl}" style="max-width:100px;" onerror="this.style.display='none'">`;
+                    } else {
+                        document.getElementById('imagePreview').innerHTML = '';
+                    }
+                    await loadSellers();
+                    populateCategoryModal();
+                    document.getElementById('productModal').style.display = 'block';
+                } else {
+                    showToast('error', 'Failed to load product details');
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('error', 'Error loading product');
+            }
+        }
+
+        async function saveProduct() {
+            const formData = new FormData();
+            const name = document.getElementById('productName').value.trim();
+            const price = document.getElementById('productPrice').value;
+            const stock = document.getElementById('productStock').value;
+            const description = document.getElementById('productDescription').value;
+            const categoryId = document.getElementById('productCategory').value;
+            const sellerId = document.getElementById('sellerId').value;
+            const is_published = document.getElementById('productPublished').checked ? 1 : 0;
+            const imageFile = document.getElementById('productImage').files[0];
+
+            if (!name || !price || !categoryId || !sellerId) {
+                showToast('warning', 'Please fill all required fields');
+                return;
+            }
+
+            formData.append('name', name);
+            formData.append('price', price);
+            formData.append('stock', stock);
+            formData.append('description', description);
+            formData.append('category_id', categoryId);
+            formData.append('store_id', sellerId);
+            formData.append('is_published', is_published);
+            if (imageFile) formData.append('image', imageFile);
+
+            const url = currentProductId ? `/api/admin/products/${currentProductId}` : '/api/admin/products';
+            const method = currentProductId ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('success', `Product ${currentProductId ? 'updated' : 'created'} successfully`);
+                    closeModal();
+                    loadProducts();
+                } else {
+                    showToast('error', data.error || 'Operation failed');
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('error', 'Error saving product');
+            }
+        }
+
+        async function togglePublish(id, currentStatus) {
+            const newStatus = currentStatus == 1 ? 0 : 1;
+            try {
+                const res = await fetch(`/api/admin/products/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_published: newStatus })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('success', `Product ${newStatus ? 'published' : 'unpublished'}`);
+                    loadProducts();
+                } else {
+                    showToast('error', 'Failed to update status');
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('error', 'Error updating status');
+            }
+        }
+
+        function deleteProduct(id) {
+            const product = allProducts.find(p => p.id == id);
+            if (product) {
+                currentProductId = id;
+                document.getElementById('deleteProductName').innerText = product.name;
+                document.getElementById('deleteModal').style.display = 'block';
+            }
+        }
+
+        async function confirmDelete() {
+            if (!currentProductId) return;
+            try {
+                const res = await fetch(`/api/admin/products/${currentProductId}`, {
+                    method: 'DELETE'
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('success', 'Product deleted');
+                    closeDeleteModal();
+                    loadProducts();
+                } else {
+                    showToast('error', data.message || 'Delete failed');
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('error', 'Error deleting product');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            currentProductId = null;
+        }
+
+        function showToast(type, message) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function logout() {
+            if (confirm('Logout?')) {
+                sessionStorage.removeItem('adminSession');
+                localStorage.removeItem('adminUser');
+                window.location.href = '/admin/login.html';
+            }
+        }
+
+        // Initial load
+        loadSellers();
+        loadProducts();
+    </script>
+</body>
+</html>

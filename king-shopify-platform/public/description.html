@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - King Shopify</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .product-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 40px; }
+        .gallery { position: relative; }
+        .main-image { width: 100%; height: 400px; background: #f8f9fa; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; border: 1px solid #eee; cursor: pointer; }
+        .main-image img { width: 100%; height: 100%; object-fit: contain; }
+        .thumbnails { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
+        .thumb { width: 80px; height: 80px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; cursor: pointer; transition: 0.2s; }
+        .thumb.active { border-color: #ff9900; }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .product-info h1 { font-size: 28px; color: #333; margin-bottom: 10px; }
+        .brand { color: #666; margin-bottom: 15px; }
+        .price { font-size: 32px; font-weight: bold; color: #B12704; margin-bottom: 15px; }
+        .stock { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 14px; margin-bottom: 20px; }
+        .in-stock { background: #d4edda; color: #155724; }
+        .out-stock { background: #f8d7da; color: #721c24; }
+        .coupon-badge { background: #d4edda; color: #155724; padding: 10px 15px; border-radius: 8px; margin: 15px 0; font-size: 14px; }
+        .shipping-card, .tax-card { background: #f8f9fa; padding: 15px; border-radius: 12px; margin: 15px 0; }
+        .shipping-card h4, .tax-card h4 { margin-bottom: 10px; color: #333; }
+        .description-section { margin-top: 30px; border-top: 1px solid #eee; padding-top: 30px; }
+        .description-section h3 { margin-bottom: 15px; color: #333; }
+        .description-text { color: #555; line-height: 1.6; }
+        .video-container { margin-top: 20px; background: #f8f9fa; border-radius: 12px; overflow: hidden; }
+        .video-container video { width: 100%; max-height: 400px; }
+        .back-btn { display: inline-block; margin-top: 30px; padding: 12px 25px; background: #ff9900; color: white; text-decoration: none; border-radius: 30px; font-weight: bold; transition: 0.2s; }
+        .back-btn:hover { background: #f7ca00; transform: translateY(-2px); }
+        .loading { text-align: center; padding: 60px; font-size: 18px; color: #666; }
+        .error { text-align: center; padding: 60px; color: #dc3545; }
+        .lightbox { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; justify-content: center; align-items: center; flex-direction: column; }
+        .lightbox.active { display: flex; }
+        .lightbox-img { max-width: 90%; max-height: 80%; object-fit: contain; }
+        .lightbox-close { position: absolute; top: 20px; right: 40px; color: white; font-size: 40px; cursor: pointer; }
+        .lightbox-prev, .lightbox-next { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.5); color: white; font-size: 30px; padding: 10px 20px; cursor: pointer; }
+        .lightbox-prev { left: 20px; }
+        .lightbox-next { right: 20px; }
+        @media (max-width: 768px) {
+            .product-grid { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+            .main-image { height: 250px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="productContent" class="loading">Loading product details...</div>
+</div>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <span class="lightbox-prev" onclick="changeLightboxImage(-1)">&#10094;</span>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="">
+    <span class="lightbox-next" onclick="changeLightboxImage(1)">&#10095;</span>
+</div>
+
+<script>
+    const API_BASE = 'https://yourdomain.com';
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get('id');
+    let currentLightboxIndex = 0;
+
+    if (!productId) {
+        document.getElementById('productContent').innerHTML = '<div class="error">No product ID provided</div>';
+    } else {
+        loadProductDetails();
+    }
+
+    async function loadProductDetails() {
+        try {
+            const productRes = await fetch(`${API_BASE}/api/products/${productId}`);
+            const productData = await productRes.json();
+            if (!productData.success || !productData.product) throw new Error('Product not found');
+            const product = productData.product;
+
+            // Fetch additional images with descriptions
+            const imagesRes = await fetch(`${API_BASE}/api/product-images/${productId}`);
+            let additionalImages = [];
+            if (imagesRes.ok) {
+                const imgData = await imagesRes.json();
+                if (imgData.success && imgData.images) {
+                    additionalImages = imgData.images.map(img => ({
+                        url: `/uploads/products/${img.image_url}`,
+                        description: img.image_description
+                    }));
+                }
+            }
+
+            // Build combined arrays: first element is main image (with its description)
+            let allImages = [];
+            let allDescriptions = [];
+            if (product.image && product.image !== 'default-product.jpg') {
+                allImages.push(`/uploads/products/${product.image}`);
+                allDescriptions.push(product.main_image_description || null);
+            }
+            additionalImages.forEach(img => {
+                allImages.push(img.url);
+                allDescriptions.push(img.description);
+            });
+
+            displayProduct(product, allImages, allDescriptions);
+        } catch (err) {
+            console.error(err);
+            document.getElementById('productContent').innerHTML = `<div class="error">${err.message}</div>`;
+        }
+    }
+
+    function displayProduct(product, images, descriptions) {
+        const container = document.getElementById('productContent');
+        const isInStock = product.stock > 0;
+        const stockClass = isInStock ? 'in-stock' : 'out-stock';
+        const stockText = isInStock ? `✅ In Stock (${product.stock} available)` : '❌ Out of Stock';
+
+        // Build gallery HTML
+        let galleryHtml = `
+            <div class="gallery">
+                <div class="main-image" id="mainImage" onclick="openLightbox(0)">
+                    ${images.length > 0 ? `<img src="${images[0]}" alt="${escapeHtml(product.name)}">` : '📦'}
+                </div>
+                <div class="thumbnails" id="thumbnails">
+        `;
+        if (images.length > 1) {
+            images.forEach((src, idx) => {
+                galleryHtml += `
+                    <div class="thumb ${idx === 0 ? 'active' : ''}" onclick="changeMainImage(${idx})">
+                        <img src="${src}" alt="Thumbnail ${idx+1}">
+                    </div>
+                `;
+            });
+        }
+        galleryHtml += `</div>`;
+        // Description display area
+        galleryHtml += `<div id="imageDescriptionDisplay" style="margin-top: 15px; font-size: 14px; color: #555; font-style: italic; text-align: center;"></div>`;
+        galleryHtml += `</div>`;
+
+        // Store global data for image change
+        window.productImages = images;
+        window.productDescriptions = descriptions;
+        window.currentMainIndex = 0;
+
+        // Coupon info
+        let couponHtml = '';
+        if (product.allow_coupon == 1 && product.coupon_value && product.coupon_value > 0) {
+            let discountText = product.coupon_type === 'percentage' ? `${product.coupon_value}% OFF` : `$${product.coupon_value} OFF`;
+            couponHtml = `<div class="coupon-badge">🏷️ Coupon Available: ${discountText}</div>`;
+        }
+
+        // Shipping info
+        let shippingHtml = '';
+        const hasStandard = product.shipping_standard && product.shipping_standard > 0;
+        const hasExpress = product.shipping_express && product.shipping_express > 0;
+        const hasOvernight = product.shipping_overnight && product.shipping_overnight > 0;
+        const currency = product.shipping_currency || 'USD';
+        const symbol = getCurrencySymbol(currency);
+        if (hasStandard || hasExpress || hasOvernight) {
+            shippingHtml = `
+                <div class="shipping-card">
+                    <h4>🚚 Shipping Options (${currency})</h4>
+                    ${hasStandard ? `<p>📦 Standard: ${symbol}${product.shipping_standard}</p>` : ''}
+                    ${hasExpress ? `<p>⚡ Express: ${symbol}${product.shipping_express}</p>` : ''}
+                    ${hasOvernight ? `<p>🚀 Overnight: ${symbol}${product.shipping_overnight}</p>` : ''}
+                </div>
+            `;
+        }
+
+        // Tax info
+        let taxHtml = '';
+        if (product.tax_rate && product.tax_rate > 0) {
+            taxHtml = `
+                <div class="tax-card">
+                    <h4>💰 Tax Information</h4>
+                    <p>Tax Rate: ${product.tax_rate}%</p>
+                </div>
+            `;
+        }
+
+        // ----- Video file player (only uploaded video) -----
+        let videoFileHtml = '';
+        if (product.video_file && product.video_file.trim() !== '') {
+            videoFileHtml = `
+                <div class="video-container" style="margin-top: 20px;">
+                    <h4>📹 Product Video</h4>
+                    <video width="100%" controls style="max-height: 400px;">
+                        <source src="/uploads/products/${product.video_file}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            `;
+        }
+
+        const sellerName = product.store_name || 'Default Store';
+
+        const html = `
+            <div class="product-card">
+                <div class="product-grid">
+                    ${galleryHtml}
+                    <div class="product-info">
+                        <h1>${escapeHtml(product.name)}</h1>
+                        <div class="brand">Brand: ${escapeHtml(product.brand || 'Generic')}</div>
+                        <div class="price">${getCurrencySymbol('USD')}${parseFloat(product.price).toFixed(2)}</div>
+                        <div class="stock ${stockClass}">${stockText}</div>
+                        ${couponHtml}
+                        ${shippingHtml}
+                        ${taxHtml}
+                        <div class="description-section">
+                            <h3>📖 Full Description</h3>
+                            <div class="description-text">${escapeHtml(product.description || 'No description provided.')}</div>
+                        </div>
+                        ${videoFileHtml}
+                        <div style="margin-top: 20px; font-size: 14px; color: #666;">
+                            Sold by: <strong>${escapeHtml(sellerName)}</strong>
+                        </div>
+                        <a href="/product.html?id=${productId}" class="back-btn">← Back to Product</a>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.innerHTML = html;
+        // Set initial description (main image)
+        updateImageDescription(0);
+    }
+
+    function updateImageDescription(index) {
+        const descDiv = document.getElementById('imageDescriptionDisplay');
+        if (!descDiv) return;
+        if (window.productDescriptions && window.productDescriptions[index]) {
+            descDiv.innerHTML = `<i>📷 ${escapeHtml(window.productDescriptions[index])}</i>`;
+        } else {
+            descDiv.innerHTML = '';
+        }
+    }
+
+    function changeMainImage(index) {
+        const mainImg = document.querySelector('#mainImage img');
+        const thumbnails = document.querySelectorAll('.thumb');
+        if (!mainImg || !window.productImages || !window.productImages[index]) return;
+        mainImg.src = window.productImages[index];
+        thumbnails.forEach((thumb, i) => {
+            if (i === index) thumb.classList.add('active');
+            else thumb.classList.remove('active');
+        });
+        window.currentMainIndex = index;
+        updateImageDescription(index);
+    }
+
+    function openLightbox(index) {
+        if (!window.productImages || window.productImages.length === 0) return;
+        currentLightboxIndex = index;
+        const lightbox = document.getElementById('lightbox');
+        const img = document.getElementById('lightboxImg');
+        img.src = window.productImages[currentLightboxIndex];
+        lightbox.classList.add('active');
+    }
+
+    function closeLightbox(event) {
+        const lightbox = document.getElementById('lightbox');
+        if (event && event.target !== lightbox && event.target !== document.querySelector('.lightbox-close')) return;
+        lightbox.classList.remove('active');
+    }
+
+    function changeLightboxImage(direction) {
+        if (!window.productImages || window.productImages.length === 0) return;
+        currentLightboxIndex += direction;
+        if (currentLightboxIndex < 0) currentLightboxIndex = window.productImages.length - 1;
+        if (currentLightboxIndex >= window.productImages.length) currentLightboxIndex = 0;
+        document.getElementById('lightboxImg').src = window.productImages[currentLightboxIndex];
+    }
+
+    function getCurrencySymbol(code) {
+        const symbols = { 'USD':'$','EUR':'€','GBP':'£','JPY':'¥','CNY':'¥','INR':'₹','PKR':'₨','AED':'د.إ','SAR':'﷼','KWD':'د.ك','QAR':'﷼','TRY':'₺','EGP':'£','MAD':'د.م.','AUD':'A$','NZD':'NZ$','CAD':'C$','ZAR':'R','NGN':'₦','KES':'KSh','SEK':'kr','NOK':'kr','DKK':'kr','PLN':'zł','CHF':'Fr','CZK':'Kč','HUF':'Ft','RON':'lei','BRL':'R$','ARS':'$','CLP':'$','COP':'$','PEN':'S/','UYU':'$U','CRC':'₡','PAB':'B/.','MXN':'$','THB':'฿','VND':'₫','PHP':'₱','IDR':'Rp','MYR':'RM','SGD':'S$','KRW':'₩','ILS':'₪' };
+        return symbols[code] || '$';
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
+</body>
+</html>

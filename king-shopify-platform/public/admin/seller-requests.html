@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Registration Requests - Admin</title>
+    <style>
+        /* Add your admin styles here (similar to withdrawals.html) */
+        body { background: #f5f5f5; font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .back-btn { background: #6c757d; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 20px; }
+        h2 { color: #333; margin-bottom: 20px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .filters-bar { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-box { display: flex; flex: 2; }
+        .search-box input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px 0 0 5px; }
+        .search-box button { padding: 10px 20px; background: #ff9900; border: none; border-radius: 0 5px 5px 0; color: white; cursor: pointer; }
+        select, button { padding: 10px; border-radius: 5px; border: 1px solid #ddd; }
+        .requests-table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; }
+        .requests-table th, .requests-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .requests-table th { background: #f8f9fa; color: #333; }
+        .requests-table tr:hover { background: #f5f5f5; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .action-btn { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; margin: 0 2px; }
+        .approve-btn { background: #28a745; color: white; }
+        .reject-btn { background: #dc3545; color: white; }
+        .view-btn { background: #17a2b8; color: white; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { background: white; width: 600px; max-width: 90%; margin: 50px auto; border-radius: 12px; padding: 20px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+        .close { font-size: 24px; cursor: pointer; color: #666; }
+        .toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 8px; color: white; z-index: 2000; animation: slideIn 0.3s; }
+        .toast.success { background: #28a745; }
+        .toast.error { background: #dc3545; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <button class="back-btn" onclick="window.location.href='/admin/dashboard.html'">← Back to Dashboard</button>
+    <h2>📋 Seller Registration Requests</h2>
+
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div>Total Pending</div><div id="totalPending">0</div></div>
+        <div class="stat-card"><div>Approved</div><div id="totalApproved">0</div></div>
+        <div class="stat-card"><div>Rejected</div><div id="totalRejected">0</div></div>
+        <div class="stat-card"><div>All Requests</div><div id="totalAll">0</div></div>
+    </div>
+
+    <div class="filters-bar">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by store name or email...">
+            <button onclick="loadRequests()">🔍 Search</button>
+        </div>
+        <select id="statusFilter" onchange="loadRequests()">
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="all">All</option>
+        </select>
+        <button onclick="loadRequests()">🔄 Refresh</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="requests-table">
+            <thead>
+                <tr><th>ID</th><th>Store Name</th><th>Email</th><th>Owner</th><th>Amount</th><th>Payment</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="requestsBody"><tr><td colspan="9" style="text-align:center;">Loading...</td></tr></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal for viewing details -->
+<div id="requestModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Request Details</h3>
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+        <div id="modalContent"></div>
+        <div id="modalActions" style="margin-top: 20px; text-align: right;"></div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'https://yourdomain.com';
+    let currentRequestId = null;
+
+    function getAdminToken() {
+    return localStorage.getItem('adminToken');
+}
+
+    async function loadRequests() {
+        const status = document.getElementById('statusFilter').value;
+        const search = document.getElementById('searchInput').value;
+        const token = getAdminToken();
+        let url = `${API_BASE}/api/admin/seller-requests?status=${status}`;
+        if (search) url += `&search=${encodeURIComponent(search)}`;
+
+        try {
+            const res = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await res.json();
+            if (data.success) {
+                displayRequests(data.requests);
+                updateStats(data.requests);
+            } else {
+                showToast('error', 'Failed to load requests');
+            }
+        } catch (error) {
+            console.error(error);
+            showToast('error', 'Error loading requests');
+        }
+    }
+
+    function displayRequests(requests) {
+        const tbody = document.getElementById('requestsBody');
+        if (!requests.length) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">No requests found</td></tr>';
+            return;
+        }
+        tbody.innerHTML = requests.map(req => `
+            <tr>
+                <td>#${req.id}</td>
+                <td>${escapeHtml(req.store_name)}</td>
+                <td>${escapeHtml(req.store_email)}</td>
+                <td>${escapeHtml(req.owner_name)}</td>
+                <td>${req.fee_amount} ${req.fee_currency}</td>
+                <td>${req.payment_method}</td>
+                <td>${new Date(req.created_at).toLocaleDateString()}</td>
+                <td><span class="status-badge status-${req.status}">${req.status}</span></td>
+                <td>
+                    <button class="action-btn view-btn" onclick="viewRequest(${req.id})">View</button>
+                    ${req.status === 'pending' ? `
+                        <button class="action-btn approve-btn" onclick="approveRequest(${req.id})">Approve</button>
+                        <button class="action-btn reject-btn" onclick="rejectRequest(${req.id})">Reject</button>
+                    ` : ''}
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function updateStats(requests) {
+        const total = requests.length;
+        const pending = requests.filter(r => r.status === 'pending').length;
+        const approved = requests.filter(r => r.status === 'approved').length;
+        const rejected = requests.filter(r => r.status === 'rejected').length;
+        document.getElementById('totalPending').textContent = pending;
+        document.getElementById('totalApproved').textContent = approved;
+        document.getElementById('totalRejected').textContent = rejected;
+        document.getElementById('totalAll').textContent = total;
+    }
+
+    async function viewRequest(id) {
+        currentRequestId = id;
+        const token = getAdminToken();
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/seller-requests/${id}`, { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await res.json();
+            if (data.success) {
+                const req = data.request;
+                let paymentHtml = '';
+                if (req.payment_details) {
+                    if (req.payment_method === 'bank') {
+                        paymentHtml = `
+                            <p><strong>Bank Name:</strong> ${escapeHtml(req.payment_details.bank_name)}</p>
+                            <p><strong>Account Holder:</strong> ${escapeHtml(req.payment_details.account_holder)}</p>
+                            <p><strong>Account Number:</strong> ${escapeHtml(req.payment_details.account_number)}</p>
+                        `;
+                    } else if (req.payment_method === 'jazzcash' || req.payment_method === 'easypaisa') {
+                        paymentHtml = `
+                            <p><strong>Mobile Number:</strong> ${escapeHtml(req.payment_details.mobile_number)}</p>
+                            <p><strong>Holder Name:</strong> ${escapeHtml(req.payment_details.holder_name)}</p>
+                        `;
+                    }
+                }
+                document.getElementById('modalContent').innerHTML = `
+                    <h4>Store Information</h4>
+                    <p><strong>Store Name:</strong> ${escapeHtml(req.store_name)}</p>
+                    <p><strong>Email:</strong> ${escapeHtml(req.store_email)}</p>
+                    <p><strong>Owner:</strong> ${escapeHtml(req.owner_name)}</p>
+                    <p><strong>Phone:</strong> ${escapeHtml(req.owner_phone || 'N/A')}</p>
+                    <p><strong>Description:</strong> ${escapeHtml(req.store_description || 'N/A')}</p>
+                    <p><strong>Currency:</strong> ${req.store_currency}</p>
+                    <h4>Payment Details</h4>
+                    <p><strong>Method:</strong> ${req.payment_method}</p>
+                    <p><strong>Fee:</strong> ${req.fee_amount} ${req.fee_currency}</p>
+                    ${paymentHtml}
+                    <h4>Admin Notes</h4>
+                    <textarea id="adminNotes" rows="3" style="width:100%;" placeholder="Add notes...">${escapeHtml(req.admin_notes || '')}</textarea>
+                `;
+                const actionsDiv = document.getElementById('modalActions');
+                if (req.status === 'pending') {
+                    actionsDiv.innerHTML = `
+                        <button class="action-btn approve-btn" onclick="approveRequestFromModal()">Approve</button>
+                        <button class="action-btn reject-btn" onclick="rejectRequestFromModal()">Reject</button>
+                    `;
+                } else {
+                    actionsDiv.innerHTML = `<button class="action-btn" onclick="closeModal()">Close</button>`;
+                }
+                document.getElementById('requestModal').style.display = 'block';
+            } else {
+                showToast('error', 'Failed to load request details');
+            }
+        } catch (error) {
+            showToast('error', 'Error loading details');
+        }
+    }
+
+    async function approveRequest(id) {
+        if (!confirm('Approve this registration request? The seller account will be created.')) return;
+        const notes = prompt('Enter any notes (optional):');
+        const token = getAdminToken();
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/seller-requests/${id}/approve`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ admin_notes: notes })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('success', 'Request approved, seller created');
+                loadRequests();
+                closeModal();
+            } else {
+                showToast('error', data.message || 'Approval failed');
+            }
+        } catch (error) {
+            showToast('error', 'Error approving request');
+        }
+    }
+
+    async function rejectRequest(id) {
+        if (!confirm('Reject this registration request?')) return;
+        const notes = prompt('Enter rejection reason (optional):');
+        const token = getAdminToken();
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/seller-requests/${id}/reject`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ admin_notes: notes })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('success', 'Request rejected');
+                loadRequests();
+                closeModal();
+            } else {
+                showToast('error', data.message || 'Rejection failed');
+            }
+        } catch (error) {
+            showToast('error', 'Error rejecting request');
+        }
+    }
+
+    function approveRequestFromModal() {
+        const notes = document.getElementById('adminNotes').value;
+        if (confirm('Approve this registration request? The seller account will be created.')) {
+            approveRequest(currentRequestId, notes);
+        }
+    }
+
+    function rejectRequestFromModal() {
+        const notes = document.getElementById('adminNotes').value;
+        if (confirm('Reject this registration request?')) {
+            rejectRequest(currentRequestId, notes);
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('requestModal').style.display = 'none';
+        currentRequestId = null;
+    }
+
+    function showToast(type, message) {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Authentication check
+    if (!localStorage.getItem('adminToken') && !sessionStorage.getItem('adminSession')) {
+        window.location.href = '/admin/login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadRequests();
+    });
+</script>
+</body>
+</html>

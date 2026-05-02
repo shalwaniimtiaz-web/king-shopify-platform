@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>King Admin Dashboard</title>
+    <style>
+        /* ==================== RESET & GLOBAL ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f5f5f5;
+        }
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            width: 260px;
+            background: #1a232f;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid #2a3440;
+        }
+        .sidebar-header .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff9900;
+        }
+        .sidebar-header .logo span {
+            color: white;
+            font-size: 14px;
+            margin-left: 5px;
+        }
+        .sidebar-header .role-badge {
+            background: #ff9900;
+            color: #1a232f;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        .menu-section {
+            margin-bottom: 25px;
+        }
+        .menu-title {
+            padding: 0 20px;
+            color: #8a94a6;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: #cfd9e6;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .menu-item:hover {
+            background: #2a3440;
+            color: white;
+        }
+        .menu-item.active {
+            background: #ff9900;
+            color: #1a232f;
+        }
+        .menu-icon {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+        .menu-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+        .top-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .page-title h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .page-title h1 span {
+            color: #ff9900;
+        }
+        .welcome-message {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* ==================== VIEW TOGGLE ==================== */
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            background: #f0f0f0;
+            padding: 4px;
+            border-radius: 8px;
+        }
+        .toggle-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.2s;
+            background: transparent;
+            color: #666;
+        }
+        .toggle-btn.active {
+            background: #ff9900;
+            color: white;
+        }
+        .toggle-btn:hover {
+            background: #ff9900;
+            color: white;
+        }
+        .top-bar-actions {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background: #ff9900;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+        }
+        .admin-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            width: 150px;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        .admin-dropdown.show {
+            display: block;
+        }
+        .dropdown-item {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #333;
+            text-decoration: none;
+        }
+        .dropdown-item:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+        }
+
+        /* ==================== DASHBOARD STYLES ==================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: #fff4e5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: #ff9900;
+        }
+        .stat-info h3 {
+            color: #666;
+            font-size: 14px;
+            font-weight: normal;
+            margin-bottom: 5px;
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .chart-header {
+            margin-bottom: 20px;
+        }
+        .chart-header h3 {
+            color: #333;
+            font-size: 18px;
+        }
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* ==================== SETTINGS STYLES ==================== */
+        .settings-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+        }
+        .tab-btn.active {
+            background: #ff9900;
+            color: white;
+        }
+        .settings-section {
+            display: none;
+        }
+        .settings-section.active {
+            display: block;
+        }
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+        .settings-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .settings-card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .save-btn {
+            padding: 12px 30px;
+            background: #ff9900;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .save-btn:hover {
+            background: #f7ca00;
+        }
+        small {
+            color: #666;
+            font-size: 12px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* ==================== COUNTRIES TABLE ==================== */
+        .countries-table-wrapper {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .countries-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .countries-table th {
+            position: sticky;
+            top: 0;
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            color: #333;
+            font-weight: bold;
+            font-size: 13px;
+            border-bottom: 2px solid #ddd;
+        }
+        .countries-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+        .country-flag {
+            font-size: 20px;
+        }
+        .tax-input {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: right;
+        }
+        .currency-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* ==================== COMMISSION ROWS ==================== */
+        .commission-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .commission-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #333;
+        }
+        .commission-input {
+            width: 100px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: right;
+        }
+
+        /* ==================== PAYMENT METHODS ==================== */
+        .payment-method-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .payment-method-icon {
+            width: 40px;
+            height: 40px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .payment-method-info {
+            flex: 1;
+        }
+        .payment-method-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+        .payment-method-desc {
+            color: #666;
+            font-size: 12px;
+        }
+        .toggle-switch {
+            width: 50px;
+            height: 24px;
+            background: #ddd;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .toggle-switch.active {
+            background: #28a745;
+        }
+        .toggle-slider {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.2s;
+        }
+        .toggle-switch.active .toggle-slider {
+            left: 28px;
+        }
+
+        /* ==================== API KEYS ==================== */
+        .api-key-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .api-key-label {
+            min-width: 120px;
+            color: #333;
+            font-weight: bold;
+        }
+        .api-key-value {
+            flex: 1;
+            padding: 8px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .api-key-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .icon-btn {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .icon-btn:hover {
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+
+        /* ==================== REAL ESTATE ==================== */
+        .real-estate-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        .real-estate-card::before {
+            content: '🏠';
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            font-size: 60px;
+            opacity: 0.2;
+        }
+        .fee-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .fee-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .fee-currency {
+            width: 100px;
+        }
+
+        /* ==================== JOBS VIEW ==================== */
+        .jobs-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .jobs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .jobs-header h2 {
+            color: #333;
+            font-size: 24px;
+        }
+        .jobs-header h2 span {
+            color: #ff9900;
+        }
+        .jobs-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            min-width: 150px;
+            font-size: 14px;
+        }
+        .refresh-btn {
+            padding: 10px 20px;
+            background: #ff9900;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .refresh-btn:hover {
+            background: #f7ca00;
+        }
+        .jobs-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .jobs-stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .jobs-stat-icon {
+            width: 50px;
+            height: 50px;
+            background: #fff4e5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #ff9900;
+        }
+        .jobs-stat-info h4 {
+            color: #666;
+            font-size: 13px;
+            font-weight: normal;
+            margin-bottom: 5px;
+        }
+        .jobs-stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        .jobs-table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        .jobs-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        .jobs-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+            border-bottom: 2px solid #ff9900;
+        }
+        .jobs-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+        .jobs-table tr:hover td {
+            background: #f5f5f5;
+        }
+        .applicant-name {
+            font-weight: bold;
+            color: #333;
+        }
+        .job-title {
+            color: #ff9900;
+            font-weight: bold;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            min-width: 90px;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-reviewed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-interviewed {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status-hired {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .jobs-action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+        .jobs-action-btn:hover {
+            opacity: 0.8;
+        }
+        .btn-view {
+            background: #17a2b8;
+            color: white;
+        }
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .post-job-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-top: 30px;
+        }
+        .post-job-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .post-job-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .post-job-full {
+            grid-column: 1 / -1;
+        }
+        .post-job-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+            font-size: 14px;
+        }
+        .post-job-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .post-job-input:focus {
+            border-color: #ff9900;
+            outline: none;
+        }
+        .post-job-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .post-job-checkbox input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .post-job-submit {
+            margin-top: 20px;
+            padding: 12px 40px;
+            background: #ff9900;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .post-job-submit:hover {
+            background: #f7ca00;
+        }
+
+        /* ==================== MODAL ==================== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 12px;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+        .modal-close:hover {
+            color: #ff9900;
+        }
+        .modal h2 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .modal h3 {
+            color: #ff9900;
+            margin-bottom: 20px;
+            font-weight: normal;
+        }
+        .modal-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .modal-detail-item strong {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+        .modal-detail-item span {
+            color: #333;
+            font-weight: bold;
+        }
+        .modal-section {
+            margin-bottom: 20px;
+        }
+        .modal-section h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .modal-cover-letter {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .modal-links {
+            display: flex;
+            gap: 15px;
+        }
+        .modal-links a {
+            color: #ff9900;
+            text-decoration: none;
+        }
+        .modal-links a:hover {
+            text-decoration: underline;
+        }
+        .modal-review {
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+        .modal-status-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .modal-notes {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: inherit;
+        }
+        .email-preview {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ff9900;
+        }
+        .modal-save-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 16px;
+        }
+        .modal-save-btn:hover {
+            background: #218838;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .toast.success { background: #28a745; }
+        .toast.error { background: #dc3545; }
+        .toast.warning { background: #ffc107; color: #333; }
+        .toast.info { background: #17a2b8; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">👑King <span>Admin</span></div>
+                <div class="role-badge">Super Admin</div>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-title">Main</div>
+                    <a href="#" class="menu-item active" onclick="showDashboard(); return false;">
+                        <span class="menu-icon">📊</span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                    <a href="/admin/sellers.html" class="menu-item">
+                        <span class="menu-icon">👥</span>
+                        <span class="menu-text">Sellers</span>
+                    </a>
+                    <a href="/admin/products.html" class="menu-item">
+                        <span class="menu-icon">📦</span>
+                        <span class="menu-text">Products</span>
+                    </a>
+                    <a href="/admin/orders.html" class="menu-item">
+                        <span class="menu-icon">🛒</span>
+                        <span class="menu-text">Orders</span>
+                    <a href="#" class="menu-item" id="refundMenuItem">
+    <span class="menu-icon">💰</span>
+    <span class="menu-text">Refund Requests</span>
+</a>
+                    <a href="#" class="menu-item" onclick="showJobApplications(); return false;">
+                        <span class="menu-icon">💼</span>
+                        <span class="menu-text">Job Applications</span>
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-title">Finance</div>
+                    <a href="/admin/withdrawals.html" class="menu-item" id="withdrawalsLink">
+                        <span class="menu-icon">💰</span>
+                        <span class="menu-text">Withdrawals</span>
+                    </a>
+                    <a href="/admin/commissions.html" class="menu-item" id="commissionsLink">
+                        <span class="menu-icon">📈</span>
+                        <span class="menu-text">Commissions</span>
+                    </a>
+                    <a href="/admin/admin-withdraw.html" class="menu-item" id="adminWithdrawLink">
+                    <span class="menu-icon">🏦</span>
+                    <span class="menu-text">Admin Withdraw</span>
+                    </a>
+                    <a href="/admin/seller-requests.html" class="menu-item">
+                        <span class="menu-icon">📝</span>
+                        <span class="menu-text">Seller Requests</span>
+                    </a>
+                    
+                </div>
+                <div class="menu-section">
+                    <div class="menu-title">Management</div>
+                    <a href="/admin/categories.html" class="menu-item">
+                        <span class="menu-icon">🏷️</span>
+                        <span class="menu-text">Categories</span>
+                    </a>
+                    <button class="toggle-btn" onclick="showSettings()" id="toggleSettings">⚙️ Settings</button>
+                </div>
+                <div class="menu-section">
+                <div class="menu-title">Account</div>
+                <a href="#" class="menu-item" onclick="showChangePasswordModal(); return false;">
+                <span class="menu-icon">🔑</span>
+                <span class="menu-text">Change Password</span>
+                </a>
+                </div>
+                <div class="menu-section">
+                    <a href="#" class="menu-item" onclick="logout()">
+                        <span class="menu-icon">🚪</span>
+                        <span class="menu-text">Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Welcome back, <span id="adminName">Super Admin</span>!</h1>
+                    <div class="welcome-message" id="lastLogin">Last login: 3/3/2026, 5:56:57 PM</div>
+                </div>
+                <div class="top-bar-actions">
+                    <div class="view-toggle">
+                        <button class="toggle-btn active" onclick="showDashboard()" id="toggleDashboard">📊 Dashboard</button>
+                        <button class="toggle-btn" onclick="showSettings()" id="toggleSettings">⚙️ Settings</button>
+                        <button class="toggle-btn" onclick="showJobApplications()" id="toggleJobs">💼 Jobs</button>
+                    </div>
+                    <div class="admin-profile">
+                        <div class="admin-avatar" onclick="toggleDropdown()">A
+                            <div class="admin-dropdown" id="adminDropdown">
+                                <a href="#" onclick="showSettings(); return false;" class="dropdown-item">⚙️ Settings</a>
+                                <a href="#" onclick="logout()" class="dropdown-item">🚪 Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD VIEW -->
+            <div id="dashboardView">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>Total Revenue</h3>
+                            <div class="stat-number" id="totalRevenue">$500</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <h3>Total Commission</h3>
+                            <div class="stat-number" id="totalCommission">$50</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <h3>Pending Withdrawals</h3>
+                            <div class="stat-number" id="pendingWithdrawals">$1</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-info">
+                            <h3>Total Products</h3>
+                            <div class="stat-number" id="totalProducts">32</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>This Week</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Top Categories</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS VIEW (complete with all sections) -->
+            <div id="settingsView" style="display: none;">
+                <div class="settings-tabs">
+                    <button class="tab-btn active" onclick="showTab('general')">🏠 General</button>
+                    <button class="tab-btn" onclick="showTab('bank')">🏦 Admin Bank</button>
+                    <button class="tab-btn" onclick="showTab('countries')">🌍 Countries & Tax</button>
+                    <button class="tab-btn" onclick="showTab('commissions')">💰 Commissions</button>
+                    <button class="tab-btn" onclick="showTab('realestate')">🏠 Real Estate</button>
+                    <button class="tab-btn" onclick="showTab('payment')">💳 Payment Methods</button>
+                    <button class="tab-btn" onclick="showTab('api')">🔑 API Keys</button>
+                </div>
+
+                <!-- General -->
+     <div id="general" class="settings-section active">
+     <div class="settings-grid">
+        <div class="settings-card">
+            <h3>🏢 Platform Information</h3>
+            <div class="form-group"><label>Platform Name</label><input type="text" id="platformName" value="King Shopify"></div>
+             <div class="form-group"><label>Support Email</label><input type="email" id="supportEmail" value="support@kingshopify.com"></div>
+            <div class="form-group"><label>Support Phone</label><input type="text" id="supportPhone" value=""></div>
+            <div class="form-group"><label>Address</label><textarea id="address" rows="3"></textarea></div>
+            <button class="save-btn" onclick="savePlatformInfo()">Save Platform Info</button>
+        </div>
+
+        <div class="settings-card">
+            <h3>⚙️ General Settings</h3>
+
+            <!-- Full Currency Dropdown (56 currencies) -->
+            <div class="form-group">
+                <label>Default Display Currency</label>
+                <select id="defaultCurrency">
+                    <option value="USD">USD ($) - US Dollar</option>
+                    <option value="EUR">EUR (€) - Euro</option>
+                    <option value="GBP">GBP (£) - British Pound</option>
+                    <option value="JPY">JPY (¥) - Japanese Yen</option>
+                    <option value="CNY">CNY (¥) - Chinese Yuan</option>
+                    <option value="PKR">PKR (₨) - Pakistani Rupee</option>
+                    <option value="INR">INR (₹) - Indian Rupee</option>
+                    <option value="AED">AED (د.إ) - UAE Dirham</option>
+                    <option value="SAR">SAR (﷼) - Saudi Riyal</option>
+                    <option value="AUD">AUD (A$) - Australian Dollar</option>
+                    <option value="CAD">CAD (C$) - Canadian Dollar</option>
+                    <option value="CHF">CHF (Fr) - Swiss Franc</option>
+                    <option value="SEK">SEK (kr) - Swedish Krona</option>
+                    <option value="NOK">NOK (kr) - Norwegian Krone</option>
+                    <option value="DKK">DKK (kr) - Danish Krone</option>
+                    <option value="ZAR">ZAR (R) - South African Rand</option>
+                    <option value="TRY">TRY (₺) - Turkish Lira</option>
+                    <option value="RUB">RUB (₽) - Russian Ruble</option>
+                    <option value="BRL">BRL (R$) - Brazilian Real</option>
+                    <option value="MXN">MXN ($) - Mexican Peso</option>
+                    <option value="SGD">SGD (S$) - Singapore Dollar</option>
+                    <option value="HKD">HKD (HK$) - Hong Kong Dollar</option>
+                    <option value="MYR">MYR (RM) - Malaysian Ringgit</option>
+                    <option value="THB">THB (฿) - Thai Baht</option>
+                    <option value="KRW">KRW (₩) - South Korean Won</option>
+                    <option value="EGP">EGP (£) - Egyptian Pound</option>
+                    <option value="KWD">KWD (د.ك) - Kuwaiti Dinar</option>
+                    <option value="QAR">QAR (﷼) - Qatari Riyal</option>
+                    <option value="ILS">ILS (₪) - Israeli Shekel</option>
+                    <option value="PLN">PLN (zł) - Polish Złoty</option>
+                    <option value="CZK">CZK (Kč) - Czech Koruna</option>
+                    <option value="HUF">HUF (Ft) - Hungarian Forint</option>
+                    <option value="RON">RON (lei) - Romanian Leu</option>
+                    <option value="BDT">BDT (৳) - Bangladeshi Taka</option>
+                    <option value="LKR">LKR (Rs) - Sri Lankan Rupee</option>
+                    <option value="NPR">NPR (₨) - Nepalese Rupee</option>
+                    <option value="VND">VND (₫) - Vietnamese Dong</option>
+                    <option value="PHP">PHP (₱) - Philippine Peso</option>
+                    <option value="IDR">IDR (Rp) - Indonesian Rupiah</option>
+                    <option value="MAD">MAD (د.م.) - Moroccan Dirham</option>
+                    <option value="NGN">NGN (₦) - Nigerian Naira</option>
+                    <option value="KES">KES (KSh) - Kenyan Shilling</option>
+                    <option value="ARS">ARS ($) - Argentine Peso</option>
+                    <option value="CLP">CLP ($) - Chilean Peso</option>
+                    <option value="COP">COP ($) - Colombian Peso</option>
+                    <option value="PEN">PEN (S/) - Peruvian Sol</option>
+                    <option value="UYU">UYU ($U) - Uruguayan Peso</option>
+                    <option value="CRC">CRC (₡) - Costa Rican Colón</option>
+                    <option value="PAB">PAB (B/.) - Panamanian Balboa</option>
+                    <option value="NZD">NZD (NZ$) - New Zealand Dollar</option>
+                </select>
+                <small style="color: #666;">All 56 currencies supported</small>
+            </div>
+
+            <!-- System Date (fixed format) -->
+            <div class="form-group">
+                <label>System Date</label>
+                <input type="date" id="systemDate" class="form-control">
+            </div>
+
+            <!-- Full Timezone Dropdown -->
+            <div class="form-group">
+                <label>Time Zone</label>
+                <select id="timezone">
+                    <optgroup label="North America">
+                        <option value="America/New_York">EST (Eastern Standard Time)</option>
+                        <option value="America/Chicago">CST (Central Standard Time)</option>
+                        <option value="America/Denver">MST (Mountain Standard Time)</option>
+                        <option value="America/Los_Angeles">PST (Pacific Standard Time)</option>
+                        <option value="America/Toronto">EST (Toronto)</option>
+                        <option value="America/Vancouver">PST (Vancouver)</option>
+                    </optgroup>
+                    <optgroup label="Europe">
+                        <option value="Europe/London">GMT (London)</option>
+                        <option value="Europe/Paris">CET (Paris/Berlin)</option>
+                        <option value="Europe/Rome">CET (Rome)</option>
+                        <option value="Europe/Madrid">CET (Madrid)</option>
+                        <option value="Europe/Amsterdam">CET (Amsterdam)</option>
+                        <option value="Europe/Brussels">CET (Brussels)</option>
+                        <option value="Europe/Vienna">CET (Vienna)</option>
+                        <option value="Europe/Stockholm">CET (Stockholm)</option>
+                        <option value="Europe/Oslo">CET (Oslo)</option>
+                        <option value="Europe/Copenhagen">CET (Copenhagen)</option>
+                        <option value="Europe/Helsinki">EET (Helsinki)</option>
+                        <option value="Europe/Warsaw">CET (Warsaw)</option>
+                        <option value="Europe/Prague">CET (Prague)</option>
+                        <option value="Europe/Budapest">CET (Budapest)</option>
+                        <option value="Europe/Athens">EET (Athens)</option>
+                        <option value="Europe/Istanbul">TRT (Istanbul)</option>
+                        <option value="Europe/Moscow">MSK (Moscow)</option>
+                    </optgroup>
+                    <optgroup label="Asia">
+                        <option value="Asia/Dubai">GST (Dubai)</option>
+                        <option value="Asia/Riyadh">AST (Riyadh)</option>
+                        <option value="Asia/Karachi">PKT (Pakistan)</option>
+                        <option value="Asia/Kolkata">IST (India)</option>
+                        <option value="Asia/Dhaka">BST (Bangladesh)</option>
+                        <option value="Asia/Bangkok">ICT (Thailand)</option>
+                        <option value="Asia/Singapore">SGT (Singapore)</option>
+                        <option value="Asia/Kuala_Lumpur">MYT (Malaysia)</option>
+                        <option value="Asia/Manila">PHT (Philippines)</option>
+                        <option value="Asia/Shanghai">CST (China)</option>
+                        <option value="Asia/Tokyo">JST (Japan)</option>
+                        <option value="Asia/Seoul">KST (Korea)</option>
+                    </optgroup>
+                    <optgroup label="Australia & Pacific">
+                        <option value="Australia/Sydney">AEST (Sydney)</option>
+                        <option value="Australia/Melbourne">AEST (Melbourne)</option>
+                        <option value="Australia/Brisbane">AEST (Brisbane)</option>
+                        <option value="Australia/Perth">AWST (Perth)</option>
+                        <option value="Pacific/Auckland">NZST (New Zealand)</option>
+                    </optgroup>
+                    <optgroup label="Africa">
+                        <option value="Africa/Cairo">EET (Egypt)</option>
+                        <option value="Africa/Johannesburg">SAST (South Africa)</option>
+                        <option value="Africa/Lagos">WAT (Nigeria)</option>
+                        <option value="Africa/Nairobi">EAT (Kenya)</option>
+                    </optgroup>
+                    <optgroup label="South America">
+                        <option value="America/Sao_Paulo">BRT (Brazil)</option>
+                        <option value="America/Buenos_Aires">ART (Argentina)</option>
+                        <option value="America/Bogota">COT (Colombia)</option>
+                        <option value="America/Lima">PET (Peru)</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Items Per Page</label>
+                <input type="number" id="itemsPerPage" value="12" min="1" max="100">
+            </div>
+
+            <button class="save-btn" onclick="saveGeneralSettings()">Save General Settings</button>
+        </div>
+    </div>
+</div>
+
+                <!-- Admin Bank -->
+                <div id="bank" class="settings-section">
+                    <div class="settings-card">
+                        <h3>🏦 Admin Bank Account</h3>
+                        <div class="form-group"><label>Bank Name</label><input type="text" id="bankName" placeholder="e.g., Chase Bank"></div>
+                        <div class="form-group"><label>Account Holder Name</label><input type="text" id="accountHolder" placeholder="Name on account"></div>
+                        <div class="form-row"><div class="form-group"><label>Account Number</label><input type="text" id="accountNumber"></div><div class="form-group"><label>Confirm Account Number</label><input type="text" id="confirmAccountNumber"></div></div>
+                        <div class="form-row"><div class="form-group"><label>Routing Number</label><input type="text" id="routingNumber"></div><div class="form-group"><label>Swift Code</label><input type="text" id="swiftCode"></div></div>
+                        <button class="save-btn" onclick="saveBankAccount()">Save Bank Account</button>
+                    </div>
+                </div>
+
+                <!-- Countries & Tax -->
+                <div id="countries" class="settings-section">
+                    <div class="settings-card">
+                        <h3>🌍 Countries & Tax Rates</h3>
+                        <div class="form-row" style="margin-bottom: 15px;"><div class="form-group"><label>Search Country</label><input type="text" id="countrySearch" placeholder="Search by country name..." onkeyup="filterCountries()"></div></div>
+                        <div class="countries-table-wrapper"><table class="countries-table" id="countriesTable"><thead> 32<th>Flag</th><th>Country</th><th>Code</th><th>Currency</th><th>Tax Rate (%)</th>  </thead><tbody id="countriesBody"></tbody>  </table></div>
+                        <button class="save-btn" style="margin-top: 20px;" onclick="saveAllTaxRates()">Save All Tax Rates</button>
+                    </div>
+                </div>
+
+                <!-- Commissions -->
+                <div id="commissions" class="settings-section">
+                    <div class="settings-grid"><div class="settings-card"><h3>💰 Default Commission Rates</h3><div class="commission-row"><span class="commission-label">📊 Default Commission</span><input type="number" id="defaultCommission" class="commission-input" value="10" min="0" max="100" step="0.1"> %</div><div class="commission-row"><span class="commission-label">⭐ Featured Products</span><input type="number" id="featuredCommission" class="commission-input" value="12" min="0" max="100" step="0.1"> %</div><div class="commission-row"><span class="commission-label">💎 Premium Sellers</span><input type="number" id="premiumCommission" class="commission-input" value="8" min="0" max="100" step="0.1"> %</div><button class="save-btn" style="width: 100%;" onclick="saveCommissionRates()">Save Default Rates</button></div></div>
+                </div>
+
+                <!-- Real Estate -->
+                <div id="realestate" class="settings-section">
+                    <div class="settings-grid"><div class="settings-card">
+                        <h3>🏠 Real Estate Special Pricing</h3>
+                        <div class="real-estate-card"><h4>💰 Current Real Estate Fee</h4><p style="margin-top: 10px; opacity: 0.9;">This fee applies ONLY to Real Estate category advertisements.</p></div>
+                        <div class="form-group"><label>Real Estate Advertisement Fee</label><div class="fee-input-group"><input type="number" id="realEstateFee" class="fee-input" value="10" min="0" step="0.01"><select id="realEstateFeeCurrency" class="fee-input fee-currency"><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="PKR">PKR (₨)</option></select></div></div>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;"><p><strong>Real Estate Fee:</strong> <span id="feeDisplay">$10</span> per advertisement</p></div>
+                        <button class="save-btn" style="width: 100%;" onclick="saveRealEstateFee()">Save Real Estate Fee</button>
+                    </div></div>
+                </div>
+
+                <!-- Payment Methods -->
+                <div id="payment" class="settings-section">
+                    <div class="settings-card"><h3>💳 Payment Methods</h3>
+                        <div class="payment-method-card"><div class="payment-method-icon">💳</div><div class="payment-method-info"><div class="payment-method-name">Credit / Debit Card</div></div><div class="toggle-switch active" id="toggleCard" onclick="togglePayment('card')"><div class="toggle-slider"></div></div></div>
+                        <div class="payment-method-card"><div class="payment-method-icon">🏦</div><div class="payment-method-info"><div class="payment-method-name">Bank Transfer</div></div><div class="toggle-switch active" id="toggleBank" onclick="togglePayment('bank')"><div class="toggle-slider"></div></div></div>
+                        <div class="payment-method-card"><div class="payment-method-icon">📱</div><div class="payment-method-info"><div class="payment-method-name">JazzCash</div></div><div class="toggle-switch active" id="toggleJazzcash" onclick="togglePayment('jazzcash')"><div class="toggle-slider"></div></div></div>
+                        <div class="payment-method-card"><div class="payment-method-icon">💵</div><div class="payment-method-info"><div class="payment-method-name">EasyPaisa</div></div><div class="toggle-switch active" id="toggleEasypaisa" onclick="togglePayment('easypaisa')"><div class="toggle-slider"></div></div></div>
+                        <div class="payment-method-card"><div class="payment-method-icon">💰</div><div class="payment-method-info"><div class="payment-method-name">Cash on Delivery</div></div><div class="toggle-switch active" id="toggleCod" onclick="togglePayment('cod')"><div class="toggle-slider"></div></div></div>
+                        <button class="save-btn" style="width: 100%; margin-top: 20px;" onclick="savePaymentMethods()">Save Payment Settings</button>
+                    </div>
+                </div>
+
+                <!-- API Keys -->
+                <div id="api" class="settings-section">
+                    <div class="settings-card"><h3>🔑 API Keys</h3>
+                        <div class="api-key-row"><span class="api-key-label">Stripe Public Key</span><input type="text" class="api-key-value" id="stripePublicKey" value="pk_live_..." readonly><div class="api-key-actions"><button class="icon-btn" onclick="copyToClipboard('stripePublicKey')">📋 Copy</button><button class="icon-btn" onclick="regenerateKey('stripe_public')">🔄 Regenerate</button></div></div>
+                        <div class="api-key-row"><span class="api-key-label">Stripe Secret Key</span><input type="password" class="api-key-value" id="stripeSecretKey" value="sk_live_..." readonly><div class="api-key-actions"><button class="icon-btn" onclick="copyToClipboard('stripeSecretKey')">📋 Copy</button><button class="icon-btn" onclick="regenerateKey('stripe_secret')">🔄 Regenerate</button></div></div>
+                        <div class="api-key-row"><span class="api-key-label">JazzCash API Key</span><input type="text" class="api-key-value" id="jazzcashKey" value="JC-..." readonly><div class="api-key-actions"><button class="icon-btn" onclick="copyToClipboard('jazzcashKey')">📋 Copy</button><button class="icon-btn" onclick="regenerateKey('jazzcash')">🔄 Regenerate</button></div></div>
+                        <div class="api-key-row"><span class="api-key-label">EasyPaisa API Key</span><input type="text" class="api-key-value" id="easypaisaKey" value="EP-..." readonly><div class="api-key-actions"><button class="icon-btn" onclick="copyToClipboard('easypaisaKey')">📋 Copy</button><button class="icon-btn" onclick="regenerateKey('easypaisa')">🔄 Regenerate</button></div></div>
+                        <div class="api-key-row"><span class="api-key-label">JWT Secret</span><input type="password" class="api-key-value" id="jwtSecret" value="your-secret-key-change-this" readonly><div class="api-key-actions"><button class="icon-btn" onclick="copyToClipboard('jwtSecret')">📋 Copy</button><button class="icon-btn" onclick="regenerateKey('jwt')">🔄 Regenerate</button></div></div>
+                        <button class="save-btn" style="width: 100%; margin-top: 20px;" onclick="saveApiKeys()">Update API Keys</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JOB APPLICATIONS VIEW -->
+            <div id="jobsView" style="display: none;">
+                <div class="jobs-container">
+                    <div class="jobs-header">
+                        <h2>💼 <span>Job Applications</span> Management</h2>
+                        <div class="jobs-filters">
+                            <select id="jobFilter" onchange="filterApplications()" class="filter-select"><option value="all">All Jobs</option></select>
+                            <select id="statusFilter" onchange="filterApplications()" class="filter-select"><option value="all">All Status</option><option value="pending">⏳ Pending</option><option value="reviewed">👀 Reviewed</option><option value="interviewed">📞 Interviewed</option><option value="rejected">❌ Rejected</option><option value="hired">🎉 Hired</option></select>
+                            <button class="refresh-btn" onclick="refreshApplications()"><span>🔄</span> Refresh</button>
+                        </div>
+                    </div>
+                    <div class="jobs-stats">
+                        <div class="jobs-stat-card"><div class="jobs-stat-icon">📊</div><div class="jobs-stat-info"><h4>Total Applications</h4><div class="jobs-stat-number" id="totalApplications">0</div></div></div>
+                        <div class="jobs-stat-card"><div class="jobs-stat-icon">⏳</div><div class="jobs-stat-info"><h4>Pending Review</h4><div class="jobs-stat-number" id="pendingApplications">0</div></div></div>
+                        <div class="jobs-stat-card"><div class="jobs-stat-icon">✅</div><div class="jobs-stat-info"><h4>Reviewed</h4><div class="jobs-stat-number" id="reviewedApplications">0</div></div></div>
+                        <div class="jobs-stat-card"><div class="jobs-stat-icon">🎯</div><div class="jobs-stat-info"><h4>Active Jobs</h4><div class="jobs-stat-number" id="activeJobsCount">0</div></div></div>
+                    </div>
+                    <div class="jobs-table-wrapper"><table class="jobs-table"><thead> 32<th>Applicant</th><th>Job Title</th><th>Email</th><th>Phone</th><th>Applied</th><th>Status</th><th>Actions</th>  </thead><tbody id="applicationsTableBody"> 32<td colspan="7" style="text-align: center; padding: 60px;"><div style="font-size: 48px; margin-bottom: 20px;">💼</div><div style="color: #666;">Loading applications...</div> 32</tbody>  </table></div>
+                </div>
+                <div class="post-job-section">
+                    <h3>➕ Post New Job</h3>
+                    <form id="postJobForm">
+                        <div class="post-job-grid">
+                            <div><label class="post-job-label">Job Title *</label><input type="text" id="jobTitle" required placeholder="e.g., Senior Developer" class="post-job-input"></div>
+                            <div><label class="post-job-label">Department</label><input type="text" id="jobDepartment" placeholder="e.g., Engineering" class="post-job-input"></div>
+                            <div><label class="post-job-label">Location *</label><input type="text" id="jobLocation" required placeholder="e.g., Remote, Karachi" class="post-job-input"></div>
+                            <div><label class="post-job-label">Job Type *</label><select id="jobType" required class="post-job-input"><option value="Full-time">Full-time</option><option value="Part-time">Part-time</option><option value="Contract">Contract</option><option value="Remote">Remote</option><option value="Internship">Internship</option></select></div>
+                            <div><label class="post-job-label">Experience Required</label><input type="text" id="jobExperience" placeholder="e.g., 3-5 years" class="post-job-input"></div>
+                            <div><label class="post-job-label">Salary Range</label><input type="text" id="jobSalary" placeholder="e.g., $50k - $80k" class="post-job-input"></div>
+                        </div>
+                        <div class="post-job-grid">
+                            <div class="post-job-full"><label class="post-job-label">Job Description *</label><textarea id="jobDescription" rows="4" required placeholder="Describe the role..." class="post-job-input"></textarea></div>
+                            <div class="post-job-full"><label class="post-job-label">Requirements *</label><textarea id="jobRequirements" rows="4" required placeholder="List requirements..." class="post-job-input"></textarea></div>
+                        </div>
+                        <div class="post-job-grid">
+                            <div><label class="post-job-label">Application Email</label><input type="email" id="jobEmail" placeholder="jobs@kingshopify.com" class="post-job-input"></div>
+                            <div><label class="post-job-label">Application Deadline</label><input type="date" id="jobDeadline" class="post-job-input"></div>
+                            <div class="post-job-checkbox"><input type="checkbox" id="jobActive" checked><label for="jobActive">Active (visible on careers page)</label></div>
+                        </div>
+                        <button type="submit" class="post-job-submit">Post Job</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Refund Requests View -->
+<div id="refundsView" style="display: none;">
+    <div class="content-card">
+        <div class="jobs-header">
+            <h2>💰 Refund Requests</h2>
+            <button class="refresh-btn" onclick="loadRefundRequests()">🔄 Refresh</button>
+        </div>
+        <div id="refundsList" style="padding: 20px; background: white; border-radius: 8px;">
+            <!-- Table will be inserted here -->
+        </div>
+    </div>
+</div>
+    <!-- Application Details Modal -->
+    <div id="applicationModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeApplicationModal()">&times;</span>
+            <h2 id="modalApplicantName"></h2>
+            <h3 id="modalJobTitle"></h3>
+            <div class="modal-detail-grid" id="modalDetails"></div>
+            <div class="modal-section"><h4>📝 Cover Letter</h4><div class="modal-cover-letter" id="modalCoverLetter"></div></div>
+            <div class="modal-section"><h4>🔗 Links</h4><div class="modal-links" id="modalLinks"></div></div>
+            <div class="modal-review">
+                <h4>⚙️ Review Application</h4>
+                <select id="applicationStatus" onchange="updateApplicationStatus()" class="modal-status-select"><option value="pending">⏳ Pending</option><option value="reviewed">👀 Reviewed</option><option value="interviewed">📞 Interviewed</option><option value="rejected">❌ Rejected</option><option value="hired">🎉 Hired</option></select>
+                <textarea id="adminNotes" class="modal-notes" rows="4" placeholder="Add your notes about this candidate..."></textarea>
+                <div class="email-preview" id="emailPreview"></div>
+                <button class="modal-save-btn" onclick="saveApplicationReview()">Save Review</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" style="position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal" style="display:none;">
+    <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-header">
+            <h2>Change Password</h2>
+            <span class="close-btn" onclick="closeChangePasswordModal()">&times;</span>
+        </div>
+        <div id="changePwdMessage" style="margin-bottom:15px;"></div>
+        <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="currentPassword" class="form-control">
+        </div>
+        <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="newPassword" class="form-control">
+        </div>
+        <div class="form-group">
+            <label>Confirm New Password</label>
+            <input type="password" id="confirmPassword" class="form-control">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button class="action-btn" onclick="closeChangePasswordModal()">Cancel</button>
+            <button class="save-btn" onclick="changeAdminPassword()">Update Password</button>
+        </div>
+    </div>
+</div>
+    <script>
+        // ==================== AUTHENTICATION CHECK ====================
+        (function checkAuth() {
+            console.log('🔐 Checking admin authentication...');
+            const adminSession = sessionStorage.getItem('adminSession');
+            const adminUser = localStorage.getItem('adminUser');
+            const adminToken = localStorage.getItem('adminToken');
+            const adminData = localStorage.getItem('adminData');
+            
+            if (!adminSession && !adminUser && !adminToken && !adminData) {
+                console.log('🔴 No admin session found, redirecting to login');
+                alert('Please login first!');
+                window.location.href = '/admin/login.html';
+                return;
+            }
+            
+            try {
+                let adminInfo = null;
+                if (adminSession) adminInfo = JSON.parse(adminSession);
+                else if (adminUser) adminInfo = JSON.parse(adminUser);
+                else if (adminData) adminInfo = JSON.parse(adminData);
+                
+                if (adminInfo) {
+                    console.log('✅ Admin authenticated:', adminInfo.username || adminInfo.name);
+                    setTimeout(() => {
+                        const adminNameEl = document.getElementById('adminName');
+                        if (adminNameEl) {
+                            adminNameEl.textContent = adminInfo.name || adminInfo.full_name || adminInfo.username || 'Admin';
+                        }
+                    }, 100);
+                }
+            } catch (e) {
+                console.error('Error parsing admin data:', e);
+            }
+        })();
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(type, message) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ==================== COUNTRIES DATA ====================
+        const countries = [
+            { id:1, code:'pk', name:'Pakistan', currency:'PKR', symbol:'₨', tax:17, active:true },
+            { id:2, code:'in', name:'India', currency:'INR', symbol:'₹', tax:18, active:true },
+            { id:3, code:'us', name:'USA', currency:'USD', symbol:'$', tax:0, active:true },
+            { id:4, code:'gb', name:'United Kingdom', currency:'GBP', symbol:'£', tax:20, active:true },
+            { id:5, code:'ae', name:'UAE', currency:'AED', symbol:'د.إ', tax:5, active:true }
+        ];
+
+        function loadCountries() {
+            const tbody = document.getElementById('countriesBody');
+            if (!tbody) return;
+            tbody.innerHTML = countries.map(country => `
+                <tr>
+                    <td class="country-flag">${getFlag(country.code)}</td>
+                    <td>${country.name}</td>
+                    <td>${country.code.toUpperCase()}</td>
+                    <td><span class="currency-badge">${country.currency}</span></td>
+                    <td><input type="number" class="tax-input" value="${country.tax}" step="0.1" min="0" max="100" data-id="${country.id}" onchange="updateTax(${country.id}, this.value)"></td>
+                </tr>
+            `).join('');
+        }
+
+        function getFlag(code) {
+            const flagMap = { 'pk':'🇵🇰', 'in':'🇮🇳', 'us':'🇺🇸', 'gb':'🇬🇧', 'ae':'🇦🇪' };
+            return flagMap[code] || '🌍';
+        }
+
+        // ==================== LOAD SETTINGS ====================
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/admin/settings');
+                const data = await response.json();
+                if (data.success) {
+                    const settings = data.settings;
+                    if (settings.platform_name) document.getElementById('platformName').value = settings.platform_name;
+                    if (settings.support_email) document.getElementById('supportEmail').value = settings.support_email;
+                    if (settings.support_phone) document.getElementById('supportPhone').value = settings.support_phone;
+                    if (settings.default_currency) document.getElementById('defaultCurrency').value = settings.default_currency;
+                    if (settings.system_date) {
+    const dateValue = new Date(settings.system_date).toISOString().split('T')[0];
+    document.getElementById('systemDate').value = dateValue;
+}
+                    if (settings.timezone) document.getElementById('timezone').value = settings.timezone;
+                    if (settings.items_per_page) document.getElementById('itemsPerPage').value = settings.items_per_page;
+                    if (settings.bank_name) document.getElementById('bankName').value = settings.bank_name;
+                    if (settings.account_holder) document.getElementById('accountHolder').value = settings.account_holder;
+                    if (settings.account_number) document.getElementById('accountNumber').value = settings.account_number;
+                    if (settings.routing_number) document.getElementById('routingNumber').value = settings.routing_number;
+                    if (settings.swift_code) document.getElementById('swiftCode').value = settings.swift_code;
+                    if (settings.default_commission) document.getElementById('defaultCommission').value = settings.default_commission;
+                    if (settings.featured_commission) document.getElementById('featuredCommission').value = settings.featured_commission;
+                    if (settings.premium_commission) document.getElementById('premiumCommission').value = settings.premium_commission;
+                    if (settings.real_estate_fee) document.getElementById('realEstateFee').value = settings.real_estate_fee;
+                    if (settings.real_estate_fee_currency) document.getElementById('realEstateFeeCurrency').value = settings.real_estate_fee_currency;
+                    updateFeeDisplay();
+                }
+            } catch (error) {
+                console.log('Could not load settings');
+            }
+        }
+
+        function updateFeeDisplay() {
+            const feeElem = document.getElementById('realEstateFee');
+            const currencyElem = document.getElementById('realEstateFeeCurrency');
+            if (feeElem && currencyElem) {
+                const fee = feeElem.value;
+                const currency = currencyElem.value;
+                const symbols = { USD: '$', EUR: '€', GBP: '£', PKR: '₨' };
+                const feeDisplay = document.getElementById('feeDisplay');
+                if (feeDisplay) feeDisplay.textContent = (symbols[currency] || '$') + fee;
+            }
+        }
+
+        // ==================== SAVE FUNCTIONS ====================
+        async function savePlatformInfo() {
+            const data = {
+                platform_name: document.getElementById('platformName').value,
+                support_email: document.getElementById('supportEmail').value,
+                support_phone: document.getElementById('supportPhone').value,
+                address: document.getElementById('address').value
+            };
+            try {
+                await fetch('/api/admin/settings/platform', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+                showToast('success', 'Platform info saved!');
+            } catch { showToast('error', 'Save failed'); }
+        }
+
+        async function saveGeneralSettings() {
+            const data = {
+                default_currency: document.getElementById('defaultCurrency').value,
+                system_date: document.getElementById('systemDate').value,
+                timezone: document.getElementById('timezone').value,
+                items_per_page: document.getElementById('itemsPerPage').value
+            };
+            try {
+                await fetch('/api/admin/settings/general', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+                showToast('success', 'General settings saved!');
+            } catch { showToast('error', 'Save failed'); }
+        }
+
+        async function saveBankAccount() {
+            if (document.getElementById('accountNumber').value !== document.getElementById('confirmAccountNumber').value) {
+                showToast('error', 'Account numbers do not match!');
+                return;
+            }
+            const data = {
+                bank_name: document.getElementById('bankName').value,
+                account_holder: document.getElementById('accountHolder').value,
+                account_number: document.getElementById('accountNumber').value,
+                routing_number: document.getElementById('routingNumber').value,
+                swift_code: document.getElementById('swiftCode').value
+            };
+            try {
+                await fetch('/api/admin/settings/bank', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+                showToast('success', 'Bank account saved!');
+                document.getElementById('confirmAccountNumber').value = '';
+            } catch { showToast('error', 'Save failed'); }
+        }
+
+        async function saveCommissionRates() {
+            const data = {
+                default_commission: document.getElementById('defaultCommission').value,
+                featured_commission: document.getElementById('featuredCommission').value,
+                premium_commission: document.getElementById('premiumCommission').value
+            };
+            try {
+                await fetch('/api/admin/settings/commissions', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+                showToast('success', 'Commission rates saved!');
+            } catch { showToast('error', 'Save failed'); }
+        }
+
+        async function saveRealEstateFee() {
+            const data = {
+                real_estate_fee: document.getElementById('realEstateFee').value,
+                real_estate_fee_currency: document.getElementById('realEstateFeeCurrency').value
+            };
+            try {
+                await fetch('/api/admin/settings/real-estate-fee', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+                updateFeeDisplay();
+                showToast('success', 'Real Estate fee saved!');
+            } catch { showToast('error', 'Save failed'); }
+        }
+
+        async function savePaymentMethods() {
+            const data = {
+                card_enabled: document.getElementById('toggleCard').classList.contains('active') ? '1' : '0',
+                bank_enabled: document.getElementById('toggleBank').classList.contains('active') ? '1' : '0',
+                jazzcash_enabled: document.getElementById('toggleJazzcash').classList.contains('active') ? '1' : '0',
+                easypaisa_enabled: document.getElementById('toggleEasypaisa').classList.contains('active') ? '1' : '0',
+                cod_enabled: document.getElementById('toggleCod').classList.contains('active') ? '1' : '0'
+            };
+            try {
+                await fetch('/api/admin/settings/payment-methods', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+                showToast('success', 'Payment methods saved!');
+            } catch { showToast('error', 'Save failed'); }
+        }
+
+        async function saveApiKeys() {
+            const data = {
+                stripe_public: document.getElementById('stripePublicKey').value,
+                stripe_secret: document.getElementById('stripeSecretKey').value,
+                jazzcash_key: document.getElementById('jazzcashKey').value,
+                easypaisa_key: document.getElementById('easypaisaKey').value,
+                jwt_secret: document.getElementById('jwtSecret').value
+            };
+            try {
+                await fetch('/api/admin/settings/api-keys', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+                showToast('success', 'API keys saved!');
+            } catch { showToast('error', 'Save failed'); }
+        }
+
+        async function saveAllTaxRates() {
+            const taxInputs = document.querySelectorAll('.tax-input');
+            const taxData = Array.from(taxInputs).map(input => ({
+                id: input.dataset.id,
+                tax_rate: input.value
+            }));
+            try {
+                await fetch('/api/admin/settings/tax-rates', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ countries: taxData }) });
+                showToast('success', 'Tax rates saved!');
+            } catch { showToast('error', 'Save failed'); }
+        }
+
+        // ==================== UI FUNCTIONS ====================
+        function showDashboard() {
+            document.getElementById('dashboardView').style.display = 'block';
+            document.getElementById('settingsView').style.display = 'none';
+            document.getElementById('jobsView').style.display = 'none';
+            document.getElementById('refundsView').style.display = 'none'; 
+            document.getElementById('toggleDashboard').classList.add('active');
+            document.getElementById('toggleSettings').classList.remove('active');
+            document.getElementById('toggleJobs').classList.remove('active');
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+                if(item.querySelector('.menu-text')?.textContent === 'Dashboard') item.classList.add('active');
+            });
+        }
+
+        function showSettings() {
+            document.getElementById('dashboardView').style.display = 'none';
+            document.getElementById('settingsView').style.display = 'block';
+            document.getElementById('jobsView').style.display = 'none';
+             document.getElementById('refundsView').style.display = 'none'; 
+            document.getElementById('refundsView').style.display = 'none';
+            document.getElementById('toggleSettings').classList.add('active');
+            document.getElementById('toggleDashboard').classList.remove('active');
+            document.getElementById('toggleJobs').classList.remove('active');
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+                if(item.querySelector('.menu-text')?.textContent === 'Settings') item.classList.add('active');
+            });
+            loadSettings();
+        }
+
+        function showJobApplications() {
+            document.getElementById('dashboardView').style.display = 'none';
+            document.getElementById('settingsView').style.display = 'none';
+            document.getElementById('jobsView').style.display = 'block';
+            document.getElementById('toggleJobs').classList.add('active');
+            document.getElementById('toggleDashboard').classList.remove('active');
+            document.getElementById('toggleSettings').classList.remove('active');
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+                if(item.querySelector('.menu-text')?.textContent === 'Job Applications') item.classList.add('active');
+            });
+            loadJobsAndApplications();
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function filterCountries() {
+            const search = document.getElementById('countrySearch').value.toLowerCase();
+            document.querySelectorAll('#countriesBody tr').forEach(row => {
+                row.style.display = row.cells[1].textContent.toLowerCase().includes(search) ? '' : 'none';
+            });
+        }
+
+        function updateTax(id, value) {
+            console.log(`Tax updated for country ${id}: ${value}%`);
+        }
+
+        function togglePayment(method) {
+            const toggle = document.getElementById(`toggle${method.charAt(0).toUpperCase() + method.slice(1)}`);
+            if (toggle) toggle.classList.toggle('active');
+        }
+
+        function copyToClipboard(elementId) {
+            const elem = document.getElementById(elementId);
+            if (elem) {
+                elem.select();
+                document.execCommand('copy');
+                showToast('success', 'Copied to clipboard!');
+            }
+        }
+
+        async function regenerateKey(keyType) {
+            if (!confirm(`Regenerate ${keyType} key?`)) return;
+            try {
+                const response = await fetch('/api/admin/settings/regenerate-key', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ key_type: keyType }) });
+                const result = await response.json();
+                if (result.success) {
+                    const map = { stripe_public:'stripePublicKey', stripe_secret:'stripeSecretKey', jazzcash:'jazzcashKey', easypaisa:'easypaisaKey', jwt:'jwtSecret' };
+                    const target = document.getElementById(map[keyType]);
+                    if (target) target.value = result.key;
+                    showToast('success', 'Key regenerated!');
+                }
+            } catch { showToast('error', 'Regeneration failed'); }
+        }
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById('adminDropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.matches('.admin-avatar')) {
+                const dropdown = document.getElementById('adminDropdown');
+                if (dropdown && dropdown.classList.contains('show')) dropdown.classList.remove('show');
+            }
+        }
+
+        function logout() {
+            if (confirm('Logout?')) {
+                sessionStorage.clear();
+                localStorage.removeItem('adminUser');
+                localStorage.removeItem('adminToken');
+                localStorage.removeItem('adminData');
+                window.location.href = '/admin/login.html';
+            }
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCountries();
+            loadSettings();
+            updateFeeDisplay();
+            
+            const weeklyChartCanvas = document.getElementById('weeklyChart');
+            const categoryChartCanvas = document.getElementById('categoryChart');
+            if (weeklyChartCanvas) {
+                new Chart(weeklyChartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{ label: 'Sales ($)', data: [1200, 1900, 1500, 2200, 3000, 2800, 3500], backgroundColor: '#ff9900' }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+            if (categoryChartCanvas) {
+                new Chart(categoryChartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Electronics', 'Fashion', 'Home', 'Auto', 'Books'],
+                        datasets: [{ label: 'Sales', data: [5000, 4200, 3000, 2000, 1500], backgroundColor: '#1abc9c' }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+        });
+
+        // ==================== JOB APPLICATIONS MANAGEMENT ====================
+        let currentApplicationId = null;
+        let jobsList = [];
+        let applicationsList = [];
+
+        async function loadJobsAndApplications() {
+            console.log('🟢 Loading jobs and applications...');
+            try {
+                const jobsResponse = await fetch('/api/admin/jobs');
+                const jobsData = await jobsResponse.json();
+                if (jobsData.success) {
+                    jobsList = jobsData.jobs || [];
+                    console.log('✅ Jobs loaded:', jobsList.length);
+                    const jobFilter = document.getElementById('jobFilter');
+                    if (jobFilter) {
+                        jobFilter.innerHTML = '<option value="all">All Jobs</option>' + jobsList.map(job => `<option value="${job.id}">${job.title}</option>`).join('');
+                    }
+                    document.getElementById('activeJobsCount').textContent = jobsList.filter(j => j.is_active).length;
+                }
+                const appsResponse = await fetch('/api/admin/applications');
+                const appsData = await appsResponse.json();
+                if (appsData.success) {
+                    applicationsList = appsData.applications || [];
+                    console.log('✅ Applications loaded:', applicationsList.length);
+                    displayApplications(applicationsList);
+                    updateApplicationStats(applicationsList);
+                }
+            } catch (error) {
+                console.error('Error loading jobs/applications:', error);
+                showToast('error', 'Failed to load applications');
+            }
+        }
+
+        function displayApplications(applications) {
+            const tbody = document.getElementById('applicationsTableBody');
+            if (!tbody) return;
+            if (applications.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 60px;"><div style="font-size: 48px; margin-bottom: 20px;">📭</div><div style="color: #666;">No applications received yet</div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = applications.map(app => {
+                const statusClass = app.status || 'pending';
+                const statusText = { pending:'⏳ Pending', reviewed:'👀 Reviewed', interviewed:'📞 Interviewed', rejected:'❌ Rejected', hired:'🎉 Hired' }[app.status] || app.status;
+                return `
+                    <tr>
+                        <td><span class="applicant-name">${escapeHtml(app.full_name)}</span></td>
+                        <td><span class="job-title">${escapeHtml(app.job_title || 'N/A')}</span></td>
+                        <td>${escapeHtml(app.email)}</td>
+                        <td>${escapeHtml(app.phone || 'N/A')}</td>
+                        <td>${new Date(app.applied_at).toLocaleDateString()}</td>
+                        <td><span class="status-badge status-${statusClass}">${statusText}</span></td>
+                        <td><div class="action-buttons"><button class="jobs-action-btn btn-view" onclick="viewApplication(${app.id})">👁️ View</button><button class="jobs-action-btn btn-delete" onclick="deleteApplication(${app.id})">🗑️ Delete</button></div></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateApplicationStats(applications) {
+            document.getElementById('totalApplications').textContent = applications.length;
+            document.getElementById('pendingApplications').textContent = applications.filter(a => a.status === 'pending').length;
+            document.getElementById('reviewedApplications').textContent = applications.filter(a => ['reviewed', 'interviewed', 'hired'].includes(a.status)).length;
+        }
+
+        function filterApplications() {
+            const jobFilter = document.getElementById('jobFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const filtered = applicationsList.filter(app => {
+                const matchesJob = jobFilter === 'all' || app.job_id == jobFilter;
+                const matchesStatus = statusFilter === 'all' || app.status === statusFilter;
+                return matchesJob && matchesStatus;
+            });
+            displayApplications(filtered);
+        }
+
+        function refreshApplications() {
+            showToast('info', 'Refreshing applications...');
+            loadJobsAndApplications();
+        }
+
+        async function viewApplication(appId) {
+            currentApplicationId = appId;
+            try {
+                const response = await fetch(`/api/admin/applications/${appId}`);
+                const data = await response.json();
+                if (data.success) {
+                    const app = data.application;
+                    document.getElementById('modalApplicantName').textContent = app.full_name;
+                    document.getElementById('modalJobTitle').textContent = `Applying for: ${app.job_title}`;
+                    document.getElementById('modalDetails').innerHTML = `
+                        <div class="modal-detail-item"><strong>Email</strong><span>${escapeHtml(app.email)}</span></div>
+                        <div class="modal-detail-item"><strong>Phone</strong><span>${escapeHtml(app.phone || 'N/A')}</span></div>
+                        <div class="modal-detail-item"><strong>Location</strong><span>${escapeHtml(app.location || 'N/A')}</span></div>
+                        <div class="modal-detail-item"><strong>Experience</strong><span>${escapeHtml(app.experience || 'N/A')}</span></div>
+                        <div class="modal-detail-item"><strong>Applied</strong><span>${new Date(app.applied_at).toLocaleString()}</span></div>
+                        <div class="modal-detail-item"><strong>Resume</strong><span>${app.resume_path ? '<a href="'+app.resume_path+'" target="_blank">Download</a>' : 'N/A'}</span></div>
+                    `;
+                    document.getElementById('modalCoverLetter').textContent = app.cover_letter || 'No cover letter provided';
+                    const links = document.getElementById('modalLinks');
+                    if (links) {
+                        links.innerHTML = '';
+                        if (app.linkedin_url) links.innerHTML += `<a href="${app.linkedin_url}" target="_blank">LinkedIn</a>`;
+                        if (app.portfolio_url) links.innerHTML += `<a href="${app.portfolio_url}" target="_blank">Portfolio</a>`;
+                        if (!app.linkedin_url && !app.portfolio_url) links.innerHTML = 'No links provided';
+                    }
+                    document.getElementById('applicationStatus').value = app.status || 'pending';
+                    document.getElementById('adminNotes').value = app.admin_notes || '';
+                    generateEmailPreview(app);
+                    document.getElementById('applicationModal').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading application:', error);
+                showToast('error', 'Failed to load application details');
+            }
+        }
+
+        function generateEmailPreview(app) {
+            const status = document.getElementById('applicationStatus').value;
+            const notes = document.getElementById('adminNotes').value;
+            const templates = {
+                pending: { subject: `Application Update - ${app.job_title}`, body: `Your application is currently under review.\n\n${notes ? `Notes: ${notes}` : ''}\n\nWe will contact you soon.` },
+                reviewed: { subject: `Application Reviewed - ${app.job_title}`, body: `Your application has been reviewed. We will contact you soon for next steps.\n\n${notes ? `Additional notes: ${notes}` : ''}` },
+                interviewed: { subject: `Interview Update - ${app.job_title}`, body: `Thank you for your interview. We will update you on the next steps soon.\n\n${notes ? `Notes: ${notes}` : ''}` },
+                rejected: { subject: `Application Status - ${app.job_title}`, body: `Thank you for your interest. Unfortunately, we have moved forward with other candidates.\n\n${notes ? `Feedback: ${notes}` : ''}\n\nWe wish you success in your job search.` },
+                hired: { subject: `Congratulations! Job Offer - ${app.job_title}`, body: `Congratulations! We are pleased to offer you the position. Please expect an official offer letter shortly.\n\n${notes ? `Next steps: ${notes}` : ''}\n\nWelcome to the team!` }
+            };
+            const template = templates[status] || templates.pending;
+            const body = `Dear ${app.full_name},\n\n${template.body}\n\nBest regards,\nKing Shopify HR Team`;
+            document.getElementById('emailPreview').innerHTML = `<strong>Subject:</strong> ${template.subject}<br><br><strong>Body:</strong><br>${body.replace(/\n/g, '<br>')}`;
+        }
+
+        function updateApplicationStatus() {
+            const app = { full_name: document.getElementById('modalApplicantName').textContent, job_title: document.getElementById('modalJobTitle').textContent.replace('Applying for: ', '') };
+            generateEmailPreview(app);
+        }
+
+        async function saveApplicationReview() {
+            const status = document.getElementById('applicationStatus').value;
+            const notes = document.getElementById('adminNotes').value;
+            try {
+                const response = await fetch(`/api/admin/applications/${currentApplicationId}/review`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ status, notes }) });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('success', 'Application review saved!');
+                    closeApplicationModal();
+                    loadJobsAndApplications();
+                }
+            } catch (error) {
+                console.error('Error saving review:', error);
+                showToast('error', 'Failed to save review');
+            }
+        }
+
+        async function deleteApplication(appId) {
+            if (!confirm('Are you sure you want to delete this application?')) return;
+            try {
+                const response = await fetch(`/api/admin/applications/${appId}`, { method:'DELETE' });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('success', 'Application deleted');
+                    loadJobsAndApplications();
+                }
+            } catch (error) {
+                console.error('Error deleting application:', error);
+                showToast('error', 'Failed to delete application');
+            }
+        }
+
+        function closeApplicationModal() {
+            document.getElementById('applicationModal').style.display = 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const postJobForm = document.getElementById('postJobForm');
+            if (postJobForm) {
+                postJobForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const jobData = {
+                        title: document.getElementById('jobTitle').value,
+                        department: document.getElementById('jobDepartment').value,
+                        location: document.getElementById('jobLocation').value,
+                        type: document.getElementById('jobType').value,
+                        experience: document.getElementById('jobExperience').value,
+                        salary_range: document.getElementById('jobSalary').value,
+                        description: document.getElementById('jobDescription').value,
+                        requirements: document.getElementById('jobRequirements').value,
+                        application_email: document.getElementById('jobEmail').value,
+                        deadline: document.getElementById('jobDeadline').value,
+                        is_active: document.getElementById('jobActive').checked
+                    };
+                    try {
+                        const response = await fetch('/api/admin/jobs', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(jobData) });
+                        const data = await response.json();
+                        if (data.success) {
+                            showToast('success', 'Job posted successfully!');
+                            this.reset();
+                            document.getElementById('jobActive').checked = true;
+                            loadJobsAndApplications();
+                        }
+                    } catch (error) {
+                        console.error('Error posting job:', error);
+                        showToast('error', 'Failed to post job');
+                    }
+                });
+            }
+        });
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // ==================== ROLE-BASED HIDING (SUPPORT) ====================
+
+document.addEventListener('DOMContentLoaded', function() {
+    const adminUser = localStorage.getItem('adminUser');
+    if (adminUser) {
+        try {
+            const user = JSON.parse(adminUser);
+            if (user.username === 'support' || user.role === 'support') {
+                const withdrawalsLink = document.getElementById('withdrawalsLink');
+                const commissionsLink = document.getElementById('commissionsLink');
+                const adminWithdrawLink = document.getElementById('adminWithdrawLink');
+                
+                if (withdrawalsLink) withdrawalsLink.style.display = 'none';
+                if (commissionsLink) commissionsLink.style.display = 'none';
+                if (adminWithdrawLink) adminWithdrawLink.style.display = 'none';
+                
+                console.log('Support user detected – all finance links hidden');
+            } else {
+                console.log('Admin user – all finance links visible');
+            }
+        } catch(e) {
+            console.error('Error parsing adminUser:', e);
+        }
+    }
+});
+function showChangePasswordModal() {
+    document.getElementById('changePasswordModal').style.display = 'block';
+}
+
+function closeChangePasswordModal() {
+    document.getElementById('changePasswordModal').style.display = 'none';
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmPassword').value = '';
+    document.getElementById('changePwdMessage').innerHTML = '';
+}
+
+async function changeAdminPassword() {
+    const current = document.getElementById('currentPassword').value;
+    const newPwd = document.getElementById('newPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+    const msgDiv = document.getElementById('changePwdMessage');
+
+    if (!current || !newPwd || !confirm) {
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">All fields are required</div>';
+        return;
+    }
+    if (newPwd !== confirm) {
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">New passwords do not match</div>';
+        return;
+    }
+    if (newPwd.length < 6) {
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">New password must be at least 6 characters</div>';
+        return;
+    }
+
+    const token = localStorage.getItem('adminToken');
+    if (!token) {
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">Not authenticated. Please login again.</div>';
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/admin/change-password', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ currentPassword: current, newPassword: newPwd })
+        });
+        const data = await res.json();
+        if (data.success) {
+            msgDiv.innerHTML = '<div style="background:#d4edda; color:#155724; padding:10px; border-radius:6px;">Password changed successfully! You will be logged out shortly.</div>';
+            setTimeout(() => {
+                logout();
+            }, 2000);
+        } else {
+            msgDiv.innerHTML = `<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">${data.message}</div>`;
+        }
+    } catch (err) {
+        msgDiv.innerHTML = '<div style="background:#f8d7da; color:#721c24; padding:10px; border-radius:6px;">Network error. Please try again.</div>';
+    }
+}
+</script>
+<script>
+    // ========== REFUND FUNCTIONS ==========
+    window.loadRefundRequests = async function() {
+        const container = document.getElementById('refundsList');
+        if (!container) return;
+        container.innerHTML = '<div style="text-align:center; padding:20px;">Loading...</div>';
+        try {
+            const res = await fetch('/api/admin/refund-requests');
+            const data = await res.json();
+            if (!data.success) throw new Error(data.error);
+            const requests = data.requests;
+            if (!requests || requests.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:20px;">No pending refund requests.</div>';
+                return;
+            }
+            let html = '<table style="width:100%; border-collapse:collapse; background:white;">';
+            html += '<thead><tr style="background:#f8f9fa; border-bottom:2px solid #ff9900;">';
+            html += '<th style="padding:12px;">Order #</th><th style="padding:12px;">Customer</th><th style="padding:12px;">Amount</th>';
+            html += '<th style="padding:12px;">Request Date</th><th style="padding:12px;">Reason</th><th style="padding:12px;">Actions</th>';
+            html += '<tr></thead><tbody>';
+            for (const req of requests) {
+                const reasonText = (req.reason || '').replace(/[&<>]/g, function(m) {
+                    if (m === '&') return '&amp;';
+                    if (m === '<') return '&lt;';
+                    if (m === '>') return '&gt;';
+                    return m;
+                });
+                html += `<tr style="border-bottom:1px solid #eee;">`;
+                html += `<td style="padding:12px;"><strong>${req.order_number}</strong></td>`;
+                html += `<td style="padding:12px;">${req.customer_name}<br><small>${req.customer_email}</small></td>`;
+                html += `<td style="padding:12px;">$${parseFloat(req.total_amount).toFixed(2)}</td>`;
+                html += `<td style="padding:12px;">${new Date(req.refund_request_date).toLocaleString()}</td>`;
+                html += `<td style="padding:12px;">${reasonText}</td>`;
+                html += `<td style="padding:12px;">
+                            <button onclick="window.processRefund(${req.id}, 'approve')" style="background:#28a745; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">✅ Approve</button>
+                            <button onclick="window.processRefund(${req.id}, 'reject')" style="background:#dc3545; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; margin-left:8px;">❌ Reject</button>
+                          </td>`;
+                html += `</tr>`;
+            }
+            html += '</tbody></tr>';
+            container.innerHTML = html;
+        } catch (err) {
+            container.innerHTML = `<div style="color:red; padding:20px;">Error: ${err.message}</div>`;
+        }
+    };
+
+    window.processRefund = async function(orderId, action) {
+        const adminNote = prompt(`Enter a note for ${action === 'approve' ? 'approval' : 'rejection'}:`);
+        try {
+            const res = await fetch(`/api/admin/refund-requests/${orderId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, admin_note: adminNote || '' })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert(`Refund ${action}d successfully.`);
+                window.loadRefundRequests();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        } catch (err) {
+            alert('Network error: ' + err.message);
+        }
+    };
+
+    // Attach click event to the refund menu item
+    document.addEventListener('DOMContentLoaded', function() {
+        const refundLink = document.getElementById('refundMenuItem');
+        if (refundLink) {
+            refundLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('dashboardView').style.display = 'none';
+                document.getElementById('settingsView').style.display = 'none';
+                document.getElementById('jobsView').style.display = 'none';
+                document.getElementById('refundsView').style.display = 'block';
+                window.loadRefundRequests();
+            });
+        }
+    });
+</script>
+</body>
+</html>

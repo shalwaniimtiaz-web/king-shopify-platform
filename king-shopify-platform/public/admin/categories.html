@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f5f5; }
+        .admin-container { display: flex; min-height: 100vh; }
+        
+        .sidebar {
+            width: 260px;
+            background: #1a232f;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid #2a3440;
+        }
+        .sidebar-header .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff9900;
+        }
+        .sidebar-header .role-badge {
+            background: #ff9900;
+            color: #1a232f;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .sidebar-menu { padding: 20px 0; }
+        .menu-section { margin-bottom: 25px; }
+        .menu-title {
+            padding: 0 20px;
+            color: #8a94a6;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: #cfd9e6;
+            text-decoration: none;
+        }
+        .menu-item:hover { background: #2a3440; color: white; }
+        .menu-item.active { background: #ff9900; color: #1a232f; }
+        .menu-icon { font-size: 20px; width: 24px; }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .page-title h1 { color: #333; font-size: 24px; }
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background: #ff9900;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border-left: 4px solid #ff9900;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .filters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .search-box {
+            display: flex;
+            flex: 2;
+            min-width: 300px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px 0 0 6px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .search-box button {
+            padding: 12px 25px;
+            background: #ff9900;
+            border: none;
+            border-radius: 0 6px 6px 0;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .filter-select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-width: 150px;
+            background: white;
+        }
+        
+        .refresh-btn {
+            padding: 12px 25px;
+            background: #ff9900;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .add-btn {
+            padding: 12px 25px;
+            background: #28a745;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .category-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+            border-left: 4px solid #ff9900;
+        }
+        
+        .category-card:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            background: #fff4e5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #ff9900;
+        }
+        
+        .category-info {
+            flex: 1;
+        }
+        
+        .category-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .category-slug {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .category-badge {
+            background: #ff9900;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .category-details {
+            margin: 15px 0;
+            padding: 10px 0;
+            border-top: 1px dashed #eee;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .detail-label {
+            color: #666;
+        }
+        
+        .detail-value {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .parent-badge {
+            background: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #495057;
+        }
+        
+        .product-count {
+            background: #ff9900;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .status-active { background: #d4edda; color: #155724; }
+        .status-inactive { background: #f8d7da; color: #721c24; }
+        
+        .category-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            justify-content: flex-end;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            background: #ff9900;
+            color: white;
+            border-color: #ff9900;
+        }
+        
+        .edit-btn:hover {
+            background: #007bff;
+            border-color: #007bff;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+        
+        .view-btn:hover {
+            background: #17a2b8;
+            border-color: #17a2b8;
+            color: white;
+        }
+        
+        .add-category-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            border: 2px dashed #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+        }
+        
+        .add-category-card:hover {
+            border-color: #ff9900;
+            background: #fff9f0;
+        }
+        
+        .add-icon {
+            font-size: 40px;
+            color: #999;
+            margin-bottom: 15px;
+        }
+        
+        .add-category-card h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .add-category-card p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 500px;
+            max-width: 90%;
+            margin: 50px auto;
+            border-radius: 12px;
+            padding: 25px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .close-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .close-btn:hover {
+            color: #ff9900;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .icon-selector {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .icon-option {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .icon-option:hover {
+            border-color: #ff9900;
+            background: #fff4e5;
+        }
+        
+        .icon-option.selected {
+            border-color: #ff9900;
+            background: #fff4e5;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            min-width: 40px;
+            font-size: 14px;
+        }
+        
+        .page-btn:hover {
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+        
+        .page-btn.active {
+            background: #ff9900;
+            color: white;
+            border-color: #ff9900;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 10001;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .toast.success { background: #28a745; }
+        .toast.error { background: #dc3545; }
+        .toast.warning { background: #ffc107; color: #333; }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+            font-size: 16px;
+        }
+        
+        .results-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .results-info strong {
+            color: #ff9900;
+        }
+        
+        .search-term {
+            color: #ff9900;
+            margin-left: 10px;
+            font-style: italic;
+        }
+        
+        .clear-search {
+            color: #ff9900;
+            cursor: pointer;
+            margin-left: 10px;
+            text-decoration: underline;
+        }
+        
+        .clear-search:hover {
+            color: #f7ca00;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">👑King <span>Admin</span></div>
+                <div class="role-badge">Admin</div>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-title">Main</div>
+                    <a href="/admin/dashboard.html" class="menu-item"><span class="menu-icon">📊</span><span class="menu-text">Dashboard</span></a>
+                    <a href="/admin/sellers.html" class="menu-item"><span class="menu-icon">👥</span><span class="menu-text">Sellers</span></a>
+                    <a href="/admin/products.html" class="menu-item"><span class="menu-icon">📦</span><span class="menu-text">Products</span></a>
+                    <a href="/admin/orders.html" class="menu-item"><span class="menu-icon">🛒</span><span class="menu-text">Orders</span></a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-title">Finance</div>
+                    <a href="/admin/withdrawals.html" class="menu-item"><span class="menu-icon">💰</span><span class="menu-text">Withdrawals</span></a>
+                    <a href="/admin/commissions.html" class="menu-item"><span class="menu-icon">📈</span><span class="menu-text">Commissions</span></a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-title">Management</div>
+                    <a href="/admin/categories.html" class="menu-item active"><span class="menu-icon">🏷️</span><span class="menu-text">Categories</span></a>
+                    <a href="/admin/dashboard.html" onclick="showSettings(); return false;" class="menu-item"><span class="menu-icon">⚙️</span><span class="menu-text">Settings</span></a>
+                </div>
+                <div class="menu-section">
+                    <a href="#" class="menu-item" onclick="logout()"><span class="menu-icon">🚪</span><span class="menu-text">Logout</span></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title"><h1>🏷️ Categories Management</h1></div>
+                <div class="admin-avatar" onclick="logout()">A</div>
+            </div>
+
+            <div class="content-card">
+                <div class="stats-row">
+                    <div class="stat-box"><div class="stat-label">Total Categories</div><div class="stat-value" id="totalCategories">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Parent Categories</div><div class="stat-value" id="parentCategories">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Subcategories</div><div class="stat-value" id="subCategories">0</div></div>
+                    <div class="stat-box"><div class="stat-label">Products</div><div class="stat-value" id="totalProducts">0</div></div>
+                </div>
+
+                <div class="filters-bar">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search categories by name, ID, slug...">
+                        <button onclick="searchCategories()">🔍 Search</button>
+                    </div>
+                    <select class="filter-select" id="statusFilter" onchange="filterCategories()">
+                        <option value="">⚪ All Status</option>
+                        <option value="active">🟢 Active Only</option>
+                        <option value="inactive">🔴 Inactive Only</option>
+                    </select>
+                    <button class="refresh-btn" onclick="loadCategories()"><span>🔄</span> Refresh</button>
+                    <button class="add-btn" onclick="showAddModal()"><span>➕</span> Add Category</button>
+                </div>
+
+                <div class="results-info">
+                    <div><strong id="resultCount">0</strong> categories found<span id="searchTermDisplay" class="search-term"></span><span id="clearSearchBtn" class="clear-search" onclick="clearSearch()" style="display: none;">Clear Search</span></div>
+                    <div><a href="/category.html?cat=all" target="_blank" class="action-btn">👁️ View All on Site</a> <a href="/" target="_blank" class="action-btn">🏠 Visit Store</a></div>
+                </div>
+
+                <div id="categoriesContainer"><div class="loading">Loading categories...</div></div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Category</h2>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalContent">
+                <div class="form-group">
+                    <label>Category Name *</label>
+                    <input type="text" id="categoryName" placeholder="e.g., Electronics" onkeyup="generateSlug()" required>
+                </div>
+                <div class="form-group">
+                    <label>Slug (URL)</label>
+                    <input type="text" id="categorySlug" placeholder="e.g., electronics" readonly>
+                    <small style="color: #666;">Auto-generated from name</small>
+                </div>
+                <div class="form-group">
+                    <label>Parent Category</label>
+                    <select id="parentCategory"><option value="">None (Top Level)</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Icon</label>
+                    <div class="icon-selector" id="iconSelector"></div>
+                    <input type="hidden" id="categoryIcon" value="📦">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="categoryDescription" rows="3" placeholder="Category description..."></textarea>
+                </div>
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Sort Order</label>
+                        <input type="number" id="sortOrder" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="categoryStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button class="action-btn" onclick="closeModal()">Cancel</button>
+                    <button class="add-btn" onclick="saveCategory()">Save Category</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Delete Category</h2>
+                <span class="close-btn" onclick="closeDeleteModal()">&times;</span>
+            </div>
+            <p>Are you sure you want to delete <strong id="deleteCategoryName">Category</strong>? This action cannot be undone.</p>
+            <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                <button class="action-btn" onclick="closeDeleteModal()">Cancel</button>
+                <button class="add-btn" style="background: #dc3545;" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <script>
+        let allCategories = [];
+        let filteredCategories = [];
+        let currentPage = 1;
+        const itemsPerPage = 8;
+        let currentCategoryId = null;
+        let currentSearchTerm = '';
+
+        // Icons for selection
+        const availableIcons = ['📱', '💻', '🖥️', '📷', '🎧', '🔊', '👕', '👖', '👟', '⌚', '💍', '👜', '🧢', '👓', '🏠', '🪑', '🛋️', '🛏️', '🚗', '🏍️', '🔧', '🛒', '🍔', '🥤', '⚽', '🏏', '🏀', '📚', '🎓', '🏢', '🌲', '🔑', '📦'];
+        const iconMap = { default: '📦' };
+        function getCategoryIcon(categoryName) {
+            if (!categoryName) return iconMap.default;
+            const name = categoryName.toLowerCase();
+            if (name.includes('laptop') || name.includes('computer')) return '💻';
+            if (name.includes('phone') || name.includes('smartphone')) return '📱';
+            if (name.includes('audio') || name.includes('headphone')) return '🎧';
+            if (name.includes('speaker')) return '🔊';
+            if (name.includes('camera')) return '📷';
+            if (name.includes('fashion') || name.includes('clothing')) return '👕';
+            if (name.includes('shoe')) return '👟';
+            if (name.includes('watch')) return '⌚';
+            if (name.includes('jewelry')) return '💍';
+            if (name.includes('bag')) return '👜';
+            if (name.includes('home') || name.includes('garden')) return '🏠';
+            if (name.includes('furniture')) return '🪑';
+            if (name.includes('car') || name.includes('auto')) return '🚗';
+            if (name.includes('motorcycle')) return '🏍️';
+            if (name.includes('tool')) return '🔧';
+            if (name.includes('grocery') || name.includes('food')) return '🛒';
+            if (name.includes('sports')) return '⚽';
+            if (name.includes('book') || name.includes('course')) return '📚';
+            if (name.includes('real estate') || name.includes('property')) return '🏢';
+            return iconMap.default;
+        }
+
+        function showToast(type, message) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function loadCategories() {
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = '<div class="loading">Loading categories...</div>';
+            try {
+                const res = await fetch('/api/admin/categories');
+                const data = await res.json();
+                if (data.success && data.categories) {
+                    allCategories = data.categories;
+                    filteredCategories = [...allCategories];
+                    updateStats();
+                    filterCategories();
+                } else {
+                    container.innerHTML = '<div class="error-message">Failed to load categories</div>';
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="error-message">Error loading categories: ${error.message}</div>`;
+            }
+        }
+
+        function updateStats() {
+            const total = allCategories.length;
+            const parents = allCategories.filter(c => !c.parent_id).length;
+            const subs = allCategories.filter(c => c.parent_id).length;
+            const totalProducts = allCategories.reduce((sum, c) => sum + (c.product_count || 0), 0);
+            document.getElementById('totalCategories').textContent = total;
+            document.getElementById('parentCategories').textContent = parents;
+            document.getElementById('subCategories').textContent = subs;
+            document.getElementById('totalProducts').textContent = totalProducts;
+        }
+
+        function searchCategories() {
+            currentSearchTerm = document.getElementById('searchInput').value.trim();
+            filterCategories();
+        }
+
+        function filterCategories() {
+            const term = currentSearchTerm.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            filteredCategories = allCategories.filter(cat => {
+                const matchesSearch = term === '' ||
+                    cat.name.toLowerCase().includes(term) ||
+                    cat.id.toString().includes(term) ||
+                    (cat.description && cat.description.toLowerCase().includes(term)) ||
+                    cat.slug.toLowerCase().includes(term) ||
+                    (cat.parent_name && cat.parent_name.toLowerCase().includes(term));
+                const matchesStatus = status === '' ? true :
+                    status === 'active' ? cat.is_active == 1 :
+                    status === 'inactive' ? cat.is_active == 0 : true;
+                return matchesSearch && matchesStatus;
+            });
+            const searchDisplay = document.getElementById('searchTermDisplay');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (currentSearchTerm) {
+                searchDisplay.innerHTML = `(searching: "${currentSearchTerm}")`;
+                clearBtn.style.display = 'inline';
+            } else {
+                searchDisplay.innerHTML = '';
+                clearBtn.style.display = 'none';
+            }
+            currentPage = 1;
+            displayCategories();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            currentSearchTerm = '';
+            filterCategories();
+        }
+
+        function displayCategories() {
+            const container = document.getElementById('categoriesContainer');
+            const resultCount = document.getElementById('resultCount');
+            resultCount.textContent = filteredCategories.length;
+            if (filteredCategories.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 60px; background: white; border-radius: 12px;">
+                        <div style="font-size: 60px; color: #ddd; margin-bottom: 20px;">🏷️</div>
+                        <h3 style="color: #333; margin-bottom: 10px;">No Categories Found</h3>
+                        <p style="color: #666; margin-bottom: 20px;">${currentSearchTerm ? 'No matches for "' + currentSearchTerm + '"' : 'No categories available'}</p>
+                        <button class="add-btn" style="display: inline-block; margin: 0;" onclick="clearSearch()">Clear Search</button>
+                        <button class="add-btn" style="display: inline-block; margin: 0; margin-left: 10px;" onclick="showAddModal()">Add New Category</button>
+                    </div>
+                `;
+                document.getElementById('pagination').style.display = 'none';
+                return;
+            }
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageData = filteredCategories.slice(start, end);
+            let gridHtml = '<div class="categories-grid">';
+            pageData.forEach(cat => {
+                const icon = getCategoryIcon(cat.name);
+                const statusClass = cat.is_active ? 'status-active' : 'status-inactive';
+                const statusText = cat.is_active ? 'Active' : 'Inactive';
+                const parentText = cat.parent_id ? (cat.parent_name ? `← ${cat.parent_name}` : 'Subcategory') : 'Top Level';
+                gridHtml += `
+                    <div class="category-card">
+                        <div class="category-header">
+                            <div class="category-icon">${icon}</div>
+                            <div class="category-info">
+                                <div class="category-name">${escapeHtml(cat.name)}</div>
+                                <div class="category-slug">/${cat.slug} (ID: ${cat.id})</div>
+                            </div>
+                        </div>
+                        <div class="category-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Parent:</span>
+                                <span class="detail-value"><span class="parent-badge">${parentText}</span></span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Products:</span>
+                                <span class="detail-value"><span class="product-count">${cat.product_count || 0}</span></span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value"><span class="status-badge ${statusClass}">${statusText}</span></span>
+                            </div>
+                            ${cat.description ? `<div class="detail-row"><span class="detail-label">Desc:</span><span class="detail-value">${escapeHtml(cat.description.substring(0, 30))}${cat.description.length > 30 ? '...' : ''}</span></div>` : ''}
+                        </div>
+                        <div class="category-actions">
+                            <button class="action-btn view-btn" onclick="viewCategory(${cat.id})">👁️ View</button>
+                            <button class="action-btn edit-btn" onclick="editCategory(${cat.id})">✏️ Edit</button>
+                            <button class="action-btn delete-btn" onclick="deleteCategory(${cat.id})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+            gridHtml += `
+                <div class="add-category-card" onclick="showAddModal()">
+                    <div class="add-icon">➕</div>
+                    <h3>Add New Category</h3>
+                    <p>Create a new category or subcategory</p>
+                </div>
+            `;
+            gridHtml += '</div>';
+            container.innerHTML = gridHtml;
+            updatePagination();
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredCategories.length / itemsPerPage);
+            const paginationDiv = document.getElementById('pagination');
+            if (totalPages <= 1) {
+                paginationDiv.style.display = 'none';
+                return;
+            }
+            paginationDiv.style.display = 'flex';
+            let html = `<button class="page-btn" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>«</button>`;
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="page-btn ${currentPage === i ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+            }
+            html += `<button class="page-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>»</button>`;
+            paginationDiv.innerHTML = html;
+        }
+
+        function changePage(page) {
+            if (page < 1 || page > Math.ceil(filteredCategories.length / itemsPerPage)) return;
+            currentPage = page;
+            displayCategories();
+        }
+
+        function viewCategory(id) {
+            window.location.href = `/category.html?cat=${id}`;
+        }
+
+        async function populateParentSelect(selectedId = null) {
+            const select = document.getElementById('parentCategory');
+            select.innerHTML = '<option value="">None (Top Level)</option>';
+            allCategories.forEach(cat => {
+                if (!cat.parent_id && (!currentCategoryId || cat.id != currentCategoryId)) {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = cat.name;
+                    if (selectedId && selectedId == cat.id) option.selected = true;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        function populateIconSelector(selectedIcon = null) {
+            const container = document.getElementById('iconSelector');
+            container.innerHTML = '';
+            availableIcons.forEach(icon => {
+                const div = document.createElement('div');
+                div.className = 'icon-option';
+                if (selectedIcon === icon) div.classList.add('selected');
+                div.textContent = icon;
+                div.onclick = () => {
+                    document.querySelectorAll('.icon-option').forEach(opt => opt.classList.remove('selected'));
+                    div.classList.add('selected');
+                    document.getElementById('categoryIcon').value = icon;
+                };
+                container.appendChild(div);
+            });
+            if (!selectedIcon) {
+                const defaultIcon = document.querySelector('.icon-option');
+                if (defaultIcon) {
+                    defaultIcon.classList.add('selected');
+                    document.getElementById('categoryIcon').value = defaultIcon.textContent;
+                }
+            }
+        }
+
+        function generateSlug() {
+            const name = document.getElementById('categoryName').value;
+            const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            document.getElementById('categorySlug').value = slug;
+        }
+
+        function showAddModal() {
+            currentCategoryId = null;
+            document.getElementById('modalTitle').textContent = 'Add Category';
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categorySlug').value = '';
+            document.getElementById('categoryDescription').value = '';
+            document.getElementById('sortOrder').value = '0';
+            document.getElementById('categoryStatus').value = 'active';
+            populateParentSelect();
+            populateIconSelector();
+            document.getElementById('categoryModal').style.display = 'block';
+        }
+
+        async function editCategory(id) {
+            try {
+                const res = await fetch(`/api/admin/categories/${id}`);
+                const data = await res.json();
+                if (data.success) {
+                    const cat = data.category;
+                    currentCategoryId = id;
+                    document.getElementById('modalTitle').textContent = 'Edit Category';
+                    document.getElementById('categoryName').value = cat.name || '';
+                    document.getElementById('categorySlug').value = cat.slug || '';
+                    document.getElementById('categoryDescription').value = cat.description || '';
+                    document.getElementById('sortOrder').value = cat.sort_order || 0;
+                    document.getElementById('categoryStatus').value = cat.is_active ? 'active' : 'inactive';
+                    await populateParentSelect(cat.parent_id);
+                    populateIconSelector(getCategoryIcon(cat.name));
+                    document.getElementById('categoryModal').style.display = 'block';
+                } else {
+                    showToast('error', 'Failed to load category details');
+                }
+            } catch (error) {
+                showToast('error', 'Error loading category');
+            }
+        }
+
+        async function saveCategory() {
+            const name = document.getElementById('categoryName').value.trim();
+            const slug = document.getElementById('categorySlug').value.trim();
+            const parentId = document.getElementById('parentCategory').value;
+            const description = document.getElementById('categoryDescription').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+            const status = document.getElementById('categoryStatus').value;
+            if (!name || !slug) {
+                showToast('warning', 'Name and slug are required');
+                return;
+            }
+            const data = {
+                store_id: 1,
+                name: name,
+                slug: slug,
+                parent_id: parentId || null,
+                description: description || null,
+                sort_order: parseInt(sortOrder) || 0,
+                is_active: status === 'active' ? 1 : 0
+            };
+            const url = currentCategoryId ? `/api/admin/categories/${currentCategoryId}` : '/api/admin/categories';
+            const method = currentCategoryId ? 'PUT' : 'POST';
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    showToast('success', `Category ${currentCategoryId ? 'updated' : 'created'} successfully`);
+                    closeModal();
+                    loadCategories();
+                } else {
+                    showToast('error', result.message || `Failed to ${currentCategoryId ? 'update' : 'create'} category`);
+                }
+            } catch (error) {
+                showToast('error', `Error ${currentCategoryId ? 'updating' : 'creating'} category`);
+            }
+        }
+
+        function deleteCategory(id) {
+            const category = allCategories.find(c => c.id === id);
+            if (category) {
+                currentCategoryId = id;
+                document.getElementById('deleteCategoryName').textContent = category.name;
+                document.getElementById('deleteModal').style.display = 'block';
+            }
+        }
+
+        async function confirmDelete() {
+            if (!currentCategoryId) return;
+            try {
+                const res = await fetch(`/api/admin/categories/${currentCategoryId}`, { method: 'DELETE' });
+                const result = await res.json();
+                if (result.success) {
+                    showToast('success', 'Category deleted successfully');
+                    closeDeleteModal();
+                    loadCategories();
+                } else {
+                    showToast('error', result.message || 'Failed to delete category');
+                }
+            } catch (error) {
+                showToast('error', 'Error deleting category');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('categoryModal').style.display = 'none';
+            currentCategoryId = null;
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            currentCategoryId = null;
+        }
+
+        function logout() {
+            if (confirm('Logout?')) window.location.href = '/admin/login.html';
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!sessionStorage.getItem('adminSession') && !localStorage.getItem('adminUser')) window.location.href = '/admin/login.html';
+            loadCategories();
+            document.getElementById('searchInput').addEventListener('keypress', e => { if (e.key === 'Enter') searchCategories(); });
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('categoryModal');
+            const delModal = document.getElementById('deleteModal');
+            if (event.target === modal) closeModal();
+            if (event.target === delModal) closeDeleteModal();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Jobs & Applications - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { display: flex; background: #f5f5f5; }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #232f3e;
+            color: white;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: #ff9900;
+            text-align: center;
+        }
+        
+        .sidebar-header h2 {
+            color: #232f3e;
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .menu-item {
+            padding: 12px 20px;
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background: #ff9900;
+            color: #232f3e;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+        }
+        
+        .add-btn {
+            background: #ff9900;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .number {
+            color: #333;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .tab.active {
+            background: #ff9900;
+            color: white;
+            border-color: #ff9900;
+        }
+        
+        /* Jobs Table */
+        .jobs-container, .applications-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-reviewed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-interviewed {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-hired {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 2px;
+            font-size: 12px;
+        }
+        
+        .approve-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .reject-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .view-btn {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        /* Application Details Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: white;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .application-detail {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .application-detail strong {
+            display: inline-block;
+            width: 120px;
+            color: #666;
+        }
+        
+        .resume-link {
+            color: #ff9900;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .notes-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        
+        .email-preview {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>👑 Admin Panel</h2>
+        </div>
+        <div class="sidebar-menu">
+            <a href="/admin/dashboard.html" class="menu-item">📊 Dashboard</a>
+            <a href="/admin/sellers.html" class="menu-item">🏪 Sellers</a>
+            <a href="/admin/products.html" class="menu-item">📦 Products</a>
+            <a href="/admin/orders.html" class="menu-item">📋 Orders</a>
+            <a href="/admin/jobs.html" class="menu-item active">💼 Jobs & Applications</a>
+            <a href="/admin/withdrawals.html" class="menu-item">💰 Withdrawals</a>
+            <a href="/admin/settings.html" class="menu-item">⚙️ Settings</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Jobs & Applications Management</h1>
+            <button class="add-btn" onclick="window.location.href='/admin/post-job.html'">➕ Post New Job</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Jobs</h3>
+                <div class="number" id="totalJobs">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Jobs</h3>
+                <div class="number" id="activeJobs">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Applications</h3>
+                <div class="number" id="pendingApps">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Applications</h3>
+                <div class="number" id="totalApps">0</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('jobs')">📋 Jobs</button>
+            <button class="tab" onclick="showTab('applications')">👥 Applications</button>
+        </div>
+
+        <!-- Jobs Tab -->
+        <div id="jobsTab" class="jobs-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Department</th>
+                        <th>Location</th>
+                        <th>Type</th>
+                        <th>Applications</th>
+                        <th>Status</th>
+                        <th>Posted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="jobsList">
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px;">
+                            <div style="font-size: 48px;">💼</div>
+                            <div>Loading jobs...</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Applications Tab -->
+        <div id="applicationsTab" class="applications-container" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Job Title</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Experience</th>
+                        <th>Applied</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="applicationsList">
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px;">
+                            <div style="font-size: 48px;">👥</div>
+                            <div>Loading applications...</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Application Details Modal -->
+    <div id="applicationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalApplicantName"></h2>
+            <p id="modalJobTitle"></p>
+            
+            <div id="applicationDetails"></div>
+            
+            <div style="margin-top: 30px;">
+                <h3>Review Application</h3>
+                
+                <div style="margin: 20px 0;">
+                    <label><strong>Status:</strong></label>
+                    <select id="applicationStatus" onchange="updateApplicationStatus()">
+                        <option value="pending">Pending</option>
+                        <option value="reviewed">Reviewed</option>
+                        <option value="interviewed">Interviewed</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="hired">Hired</option>
+                    </select>
+                </div>
+                
+                <div style="margin: 20px 0;">
+                    <label><strong>Admin Notes:</strong></label>
+                    <textarea id="adminNotes" class="notes-textarea" rows="4" placeholder="Add your notes about this candidate..."></textarea>
+                </div>
+                
+                <div style="margin: 20px 0;">
+                    <h4>Email Template</h4>
+                    <div class="email-preview" id="emailPreview"></div>
+                    <button class="action-btn approve-btn" onclick="sendEmail()">📧 Send Email to Candidate</button>
+                </div>
+                
+                <button class="action-btn approve-btn" onclick="saveReview()">Save Review</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://yourdomain.com';
+        let currentApplicationId = null;
+
+        // Show tab
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'jobs') {
+                document.getElementById('jobsTab').style.display = 'block';
+                document.getElementById('applicationsTab').style.display = 'none';
+                loadJobs();
+            } else {
+                document.getElementById('jobsTab').style.display = 'none';
+                document.getElementById('applicationsTab').style.display = 'block';
+                loadApplications();
+            }
+        }
+
+        // Load jobs
+        async function loadJobs() {
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/jobs`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const jobs = data.jobs || [];
+                    
+                    // Update stats
+                    document.getElementById('totalJobs').textContent = jobs.length;
+                    document.getElementById('activeJobs').textContent = jobs.filter(j => j.is_active).length;
+                    
+                    // Display jobs
+                    document.getElementById('jobsList').innerHTML = jobs.map(job => `
+                        <tr>
+                            <td><strong>${job.title}</strong></td>
+                            <td>${job.department || '-'}</td>
+                            <td>${job.location}</td>
+                            <td>${job.type}</td>
+                            <td>
+                                <span class="status-badge status-pending">${job.applications_count || 0}</span>
+                            </td>
+                            <td>
+                                <span class="status-badge ${job.is_active ? 'status-reviewed' : 'status-pending'}">
+                                    ${job.is_active ? 'Active' : 'Pending Approval'}
+                                </span>
+                            </td>
+                            <td>${new Date(job.created_at).toLocaleDateString()}</td>
+                            <td>
+                                <button class="action-btn view-btn" onclick="viewJobApplications(${job.id})">View Apps</button>
+                                <button class="action-btn approve-btn" onclick="toggleJobStatus(${job.id})">
+                                    ${job.is_active ? 'Deactivate' : 'Approve'}
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+            }
+        }
+
+        // Load applications
+        async function loadApplications() {
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/applications`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const apps = data.applications || [];
+                    
+                    document.getElementById('totalApps').textContent = apps.length;
+                    document.getElementById('pendingApps').textContent = apps.filter(a => a.status === 'pending').length;
+                    
+                    document.getElementById('applicationsList').innerHTML = apps.map(app => `
+                        <tr>
+                            <td><strong>${app.full_name}</strong></td>
+                            <td>${app.job_title || 'N/A'}</td>
+                            <td>${app.email}</td>
+                            <td>${app.phone || 'N/A'}</td>
+                            <td>${app.experience || 'N/A'}</td>
+                            <td>${new Date(app.applied_at).toLocaleDateString()}</td>
+                            <td>
+                                <span class="status-badge status-${app.status}">
+                                    ${app.status}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="action-btn view-btn" onclick="viewApplication(${app.id})">Review</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading applications:', error);
+            }
+        }
+
+        // View job applications
+        async function viewJobApplications(jobId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/jobs/${jobId}/applications`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const apps = data.applications || [];
+                    
+                    // Switch to applications tab and show filtered
+                    document.querySelectorAll('.tab')[1].click();
+                    
+                    document.getElementById('applicationsList').innerHTML = apps.map(app => `
+                        <tr>
+                            <td><strong>${app.full_name}</strong></td>
+                            <td>${app.job_title || 'N/A'}</td>
+                            <td>${app.email}</td>
+                            <td>${app.phone || 'N/A'}</td>
+                            <td>${app.experience || 'N/A'}</td>
+                            <td>${new Date(app.applied_at).toLocaleDateString()}</td>
+                            <td>
+                                <span class="status-badge status-${app.status}">
+                                    ${app.status}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="action-btn view-btn" onclick="viewApplication(${app.id})">Review</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading job applications:', error);
+            }
+        }
+
+        // View single application
+        async function viewApplication(appId) {
+            currentApplicationId = appId;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/applications/${appId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const app = data.application;
+                    
+                    document.getElementById('modalApplicantName').textContent = app.full_name;
+                    document.getElementById('modalJobTitle').textContent = `Applying for: ${app.job_title}`;
+                    document.getElementById('applicationStatus').value = app.status;
+                    document.getElementById('adminNotes').value = app.admin_notes || '';
+                    
+                    // Generate email preview
+                    const emailPreview = generateEmailPreview(app);
+                    document.getElementById('emailPreview').innerHTML = emailPreview;
+                    
+                    // Show application details
+                    document.getElementById('applicationDetails').innerHTML = `
+                        <div class="application-detail">
+                            <strong>Email:</strong> ${app.email}<br>
+                            <strong>Phone:</strong> ${app.phone || 'N/A'}<br>
+                            <strong>Location:</strong> ${app.location || 'N/A'}<br>
+                            <strong>Experience:</strong> ${app.experience || 'N/A'}<br>
+                            <strong>Applied:</strong> ${new Date(app.applied_at).toLocaleString()}<br>
+                            ${app.resume_path ? `<strong>Resume:</strong> <a href="${app.resume_path}" target="_blank" class="resume-link">Download Resume</a><br>` : ''}
+                            ${app.linkedin_url ? `<strong>LinkedIn:</strong> <a href="${app.linkedin_url}" target="_blank">Profile</a><br>` : ''}
+                            ${app.portfolio_url ? `<strong>Portfolio:</strong> <a href="${app.portfolio_url}" target="_blank">Website</a><br>` : ''}
+                        </div>
+                        
+                        <div class="application-detail">
+                            <strong>Cover Letter:</strong><br>
+                            ${app.cover_letter || 'No cover letter provided'}
+                        </div>
+                    `;
+                    
+                    document.getElementById('applicationModal').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading application:', error);
+            }
+        }
+
+        // Generate email preview
+        function generateEmailPreview(app) {
+            const status = document.getElementById('applicationStatus').value;
+            const notes = document.getElementById('adminNotes').value;
+            
+            let subject, body;
+            
+            switch(status) {
+                case 'reviewed':
+                    subject = `Application Reviewed - ${app.job_title}`;
+                    body = `Dear ${app.full_name},\n\nYour application for ${app.job_title} has been reviewed. We will contact you soon for next steps.\n\n${notes ? `Additional notes: ${notes}` : ''}`;
+                    break;
+                case 'interviewed':
+                    subject = `Interview Update - ${app.job_title}`;
+                    body = `Dear ${app.full_name},\n\nThank you for your interview. We will update you on the next steps soon.\n\n${notes ? `Notes: ${notes}` : ''}`;
+                    break;
+                case 'rejected':
+                    subject = `Application Status - ${app.job_title}`;
+                    body = `Dear ${app.full_name},\n\nThank you for your interest. Unfortunately, we have moved forward with other candidates.\n\n${notes ? `Feedback: ${notes}` : ''}`;
+                    break;
+                case 'hired':
+                    subject = `Congratulations! Job Offer - ${app.job_title}`;
+                    body = `Dear ${app.full_name},\n\nCongratulations! We are pleased to offer you the position of ${app.job_title}. Please expect an official offer letter shortly.\n\n${notes ? `Next steps: ${notes}` : ''}`;
+                    break;
+                default:
+                    subject = `Application Update - ${app.job_title}`;
+                    body = `Dear ${app.full_name},\n\nYour application is currently under review.\n\n${notes ? `Notes: ${notes}` : ''}`;
+            }
+            
+            return `<strong>Subject:</strong> ${subject}<br><br><strong>Body:</strong><br>${body.replace(/\n/g, '<br>')}`;
+        }
+
+        // Update application status
+        async function updateApplicationStatus() {
+            const status = document.getElementById('applicationStatus').value;
+            generateEmailPreview({});
+        }
+
+        // Save review
+        async function saveReview() {
+            const status = document.getElementById('applicationStatus').value;
+            const notes = document.getElementById('adminNotes').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/applications/${currentApplicationId}/review`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status, notes })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Review saved successfully!');
+                    closeModal();
+                    loadApplications();
+                }
+            } catch (error) {
+                console.error('Error saving review:', error);
+            }
+        }
+
+        // Send email
+        async function sendEmail() {
+            const status = document.getElementById('applicationStatus').value;
+            const notes = document.getElementById('adminNotes').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/send-email`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        applicationId: currentApplicationId,
+                        status,
+                        notes
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Email sent successfully!');
+                }
+            } catch (error) {
+                console.error('Error sending email:', error);
+            }
+        }
+
+        // Toggle job status
+        async function toggleJobStatus(jobId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/jobs/${jobId}/toggle`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    loadJobs();
+                }
+            } catch (error) {
+                console.error('Error toggling job status:', error);
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('applicationModal').style.display = 'none';
+        }
+
+        // Load jobs on page load
+        document.addEventListener('DOMContentLoaded', loadJobs);
+    </script>
+</body>
+</html>

@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Sellers Management</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f5f6fa;
+    margin:0;
+    padding:20px;
+}
+
+h2{margin-bottom:20px;}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #6c757d;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.back-btn:hover {
+    background: #5a6268;
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+.filters-bar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:20px;
+    align-items: center;
+}
+
+.filters-bar input,
+.filters-bar select{
+    padding:8px;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+
+.filters-bar button{
+    padding:8px 15px;
+    background:#ff9900;
+    border:none;
+    border-radius:5px;
+    color:#fff;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:#fff;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #eee;
+    text-align:left;
+}
+
+th{
+    background:#fafafa;
+}
+
+.status-active{
+    color:green;
+    font-weight:bold;
+}
+
+.status-inactive{
+    color:red;
+    font-weight:bold;
+}
+
+.pagination{
+    margin-top:20px;
+}
+
+.pagination button{
+    padding:6px 12px;
+    margin:2px;
+    border:1px solid #ccc;
+    background:#fff;
+    cursor:pointer;
+}
+
+.category-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.category-card{
+    background:#fff;
+    padding:10px;
+    border-radius:8px;
+    text-align:center;
+    cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+
+.category-card.active{
+    border:2px solid #ff9900;
+    background:#fff4e5;
+}
+
+/* Category Select Styling */
+#categorySelect {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px 0 0 4px;
+    appearance: none;
+    background: white url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23666\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'6 9 12 15 18 9\'></polyline></svg>') no-repeat right 10px center;
+    background-size: 16px;
+    padding-right: 2.5rem;
+}
+
+#categorySelect optgroup {
+    font-weight: bold;
+    color: #333;
+    background: #f8f9fa;
+}
+
+#categorySelect option {
+    padding: 5px 10px;
+    color: #666;
+}
+
+#categorySelect option:hover {
+    background: #ff9900;
+    color: white;
+}
+
+/* Search Box (now only category select + button) */
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+/* Category Info Display */
+#categoryInfo {
+    display: none;
+    background: #e3f2fd;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.category-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.category-badge {
+    background: #ff9900;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+}
+
+/* Results Grid */
+#searchResults {
+    display: none;
+    margin-bottom: 20px;
+}
+
+#resultsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 15px;
+}
+
+#resultsGrid > div {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: transform 0.2s;
+}
+
+#resultsGrid > div:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.product-icon {
+    font-size: 40px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.product-price {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ff9900;
+}
+
+.stock-badge {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.in-stock {
+    background: #d4edda;
+    color: #155724;
+}
+
+.out-of-stock {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.product-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 5px;
+}
+
+.product-actions button {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: #ff9900;
+    color: white;
+}
+
+.btn-secondary {
+    background: white;
+    border: 1px solid #ddd !important;
+}
+
+/* Toast Notification */
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+}
+
+.toast.success { background: #4caf50; }
+.toast.error { background: #f44336; }
+.toast.warning { background: #ff9800; }
+.toast.info { background: #2196f3; }
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* Loading Spinner */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #ff9900;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Back to Dashboard Button -->
+<button class="back-btn" onclick="goBack()">← Back to Dashboard</button>
+
+<h2>👥 Sellers Management</h2>
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <h4>Total Sellers</h4>
+        <h2 id="totalSellers">0</h2>
+    </div>
+    <div class="stat-card">
+        <h4>Active Sellers</h4>
+        <h2 id="activeSellers">0</h2>
+    </div>
+    <div class="stat-card">
+        <h4>Inactive Sellers</h4>
+        <h2 id="inactiveSellers">0</h2>
+    </div>
+</div>
+
+<!-- Category Statistics -->
+<h3>📊 Seller Categories</h3>
+<div class="category-grid" id="categoryGrid"></div>
+
+<!-- Filters Bar with Category Dropdown (no search input) -->
+<div class="filters-bar">
+    <div class="search-box">
+        <div style="position: relative; min-width: 250px;">
+            <select id="categorySelect">
+                <option value="">All Categories</option>
+                
+                <optgroup label="📱 Electronics">
+                                    <option value="21">└─ Laptops (21)</option>
+                                    <option value="22">└─ Desktops (22)</option>
+                                    <option value="23">└─ Tablets (23)</option>
+                                    <option value="24">└─ Monitors (24)</option>
+                                    <option value="25">└─ Smartphones (25)</option>
+                                    <option value="26">└─ Accessories (26)</option>
+                                    <option value="27">└─ Power Banks (27)</option>
+                                    <option value="28">└─ Headphones (28)</option>
+                                    <option value="29">└─ Speakers (29)</option>
+                                    <option value="30">└─ Earbuds (30)</option>
+                                </optgroup>
+
+                                <!-- Online Courses Group -->
+                                <optgroup label="📚 Online Courses">
+                                    <option value="61">└─ Web Development (61)</option>
+                                    <option value="62">└─ Mobile Development (62)</option>
+                                    <option value="63">└─ Programming Languages (63)</option>
+                                    <option value="64">└─ Database Design (64)</option>
+                                    <option value="65">└─ New Software Selling(65)</option>
+                                    <option value="66">└─ Data Science (66)</option>
+                                    <option value="67">└─ Cyber Security (67)</option>
+                                    <option value="68">└─ Cloud Computing (68)</option>
+                                    <option value="69">└─ DevOps (69)</option>
+                                    <option value="71">└─ Mechanical Engineering (71)</option>
+                                    <option value="72">└─ Electrical Engineering (72)</option>
+                                    <option value="73">└─ Civil Engineering (73)</option>
+                                    <option value="74">└─ Chemical Engineering (74)</option>
+                                </optgroup>
+
+                                 <!-- Fashion Group -->
+                                <optgroup label="👕 Fashion">
+                                    <option value="31">└─ Men Clothing (31)</option>
+                                    <option value="32">└─ Men Shoes (32)</option>
+                                    <option value="33">└─ Men Watches (33)</option>
+                                    <option value="34">└─ Women Jewelry (34)</option>
+                                    <option value="35">└─ Women Clothing (35)</option>
+                                    <option value="36">└─ Women Shoes (36)</option>
+                                    <option value="37">└─ Women Bags (37)</option>
+                                    <option value="38">└─ Kids Clothing (38)</option>
+                                    <option value="39">└─ Kids Shoes (39)</option>
+                                </optgroup>
+
+                                <!-- Home & Garden Group -->
+                                <optgroup label="🏠 Home & Garden">
+                                    <option value="19">└─ Fast Food Delivery (19)</option>
+                                    <option value="13">└─ Grocery Items (13)</option>
+                                    <option value="14">└─ Snacks & Beverages (14)</option>
+                                    <option value="15">└─ Frozen Foods (15)</option>
+                                    <option value="16">└─ Bakery Items (16)</option>
+                                    <option value="17">└─ Dairy Products (17)</option>
+                                    <option value="18">└─ Meat & Poultry (18)</option>
+                                    <option value="20">└─ Organic Foods (20)</option>
+                                    <option value="40">└─ Sofas (40)</option>
+                                    <option value="41">└─ Beds (41)</option>
+                                    <option value="42">└─ Tables (42)</option>
+                                    <option value="43">└─ Chairs (43)</option>
+                                    <option value="44">└─ Appliances (44)</option>
+                                    <option value="45">└─ Cookware (45)</option>
+                                    <option value="46">└─ Utensils (46)</option>
+                                    <option value="47">└─ Plants (47)</option>
+                                    <option value="48">└─ Garden Tools (48)</option>
+                                    <option value="49">└─ Outdoor Decor (49)</option>
+                                </optgroup>
+
+                                <!-- Sports Group -->
+                                <optgroup label="⚽ Sports">
+                                    <option value="50">└─ Gym & Fitness (50)</option>
+                                    <option value="51">└─ Cricket (51)</option>
+                                    <option value="52">└─ Football (52)</option>
+                                    <option value="53">└─ Cycling (53)</option>
+                                </optgroup>
+
+                                <!-- Beauty Group -->
+                                <optgroup label="💄 Beauty">
+                                    <option value="54">└─ Makeup (54)</option>
+                                    <option value="55">└─ Skincare (55)</option>
+                                    <option value="56">└─ Haircare (56)</option>
+                                    <option value="57">└─ Fragrance (57)</option>
+                                </optgroup>
+
+                                <!-- Auto Group -->
+                                <optgroup label="🚗 Auto">
+                                    <option value="10">└─ Car Accessories (10)</option>
+                                    <option value="11">└─ Spare Parts (11)</option>
+                                    <option value="12">└─ Tools (12)</option>
+                                    <option value="3">└─ New Cars (3)</option>
+                                    <option value="4">└─ Used Cars (4)</option>
+                                    <option value="5">└─ Electric Cars (5)</option>
+                                    <option value="6">└─ Luxury Cars (6)</option>
+                                    <option value="7">└─ SUV (7)</option>
+                                    <option value="8">└─ Sports Cars (8)</option>
+                                    <option value="9">└─ Motorcycles (9)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+        <button onclick="searchByCategory()" style="padding: 12px 25px; background: #ff9900; border: none; color: white; cursor: pointer; border-radius: 0 4px 4px 0; font-weight: bold;">🔍 Search</button>
+    </div>
+    
+    <!-- Original Filters -->
+    <select id="statusFilter" onchange="applyFilters()" style="min-width: 150px;">
+        <option value="">All Status</option>
+        <option value="1">Active</option>
+        <option value="0">Inactive</option>
+    </select>
+
+    <select id="categoryFilter" onchange="applyFilters()" style="min-width: 150px;">
+        <option value="">All Categories</option>
+    </select>
+
+    <button onclick="applyFilters()">Filter Sellers</button>
+</div>
+
+<!-- Category Info Display -->
+<div id="categoryInfo">
+    <div class="category-info-header">
+        <div>
+            <span id="selectedCategoryIcon" style="font-size: 24px; margin-right: 10px;">📱</span>
+            <span id="selectedCategoryName" style="font-weight: bold; font-size: 18px;">Electronics</span>
+            <span id="selectedSubcategoryName" style="color: #666; margin-left: 10px;">> Laptops</span>
+        </div>
+        <div>
+            <span id="categoryProductCount" class="category-badge">24 products</span>
+        </div>
+    </div>
+</div>
+
+<!-- Search Results Display -->
+<div id="searchResults">
+    <h3 style="margin-bottom: 15px;">Search Results</h3>
+    <div id="resultsGrid"></div>
+</div>
+
+<!-- Sellers Table -->
+<table>
+<thead>
+    <tr>
+        <th>ID</th>
+        <th>Store Name</th>
+        <th>Owner</th>
+        <th>Email</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+</thead>
+<tbody id="sellerTable"></tbody>
+</table>
+
+<div class="pagination" id="pagination"></div>
+
+<script>
+// ========== ORIGINAL SELLERS CODE ==========
+let sellers = [];
+let filtered = [];
+let currentPage = 1;
+const perPage = 5;
+
+// Back to Dashboard function
+function goBack() {
+    window.location.href = '/admin/dashboard.html';
+}
+
+// LOAD SELLERS FROM API
+async function loadSellers(){
+    try{
+        const res = await fetch('/api/admin/sellers');
+        const data = await res.json();
+        
+        if (data.success && Array.isArray(data.sellers)) {
+            sellers = data.sellers;
+            console.log('Sellers loaded:', sellers.length);
+        } else {
+            console.log('No sellers data, using demo');
+            sellers = [
+                {id:1, store_name:"Tech Store", owner_name:"Ali", store_email:"tech@mail.com", category:"Electronics", is_active:1},
+                {id:2, store_name:"Fashion Hub", owner_name:"Sara", store_email:"fashion@mail.com", category:"Fashion", is_active:1},
+                {id:3, store_name:"Auto World", owner_name:"Hamza", store_email:"auto@mail.com", category:"Auto", is_active:0},
+                {id:4, store_name:"Book Center", owner_name:"Ayesha", store_email:"books@mail.com", category:"Books", is_active:1}
+            ];
+        }
+    } catch(error) {
+        console.error('Error loading sellers:', error);
+        sellers = [
+            {id:1, store_name:"Tech Store", owner_name:"Ali", store_email:"tech@mail.com", category:"Electronics", is_active:1},
+            {id:2, store_name:"Fashion Hub", owner_name:"Sara", store_email:"fashion@mail.com", category:"Fashion", is_active:1},
+            {id:3, store_name:"Auto World", owner_name:"Hamza", store_email:"auto@mail.com", category:"Auto", is_active:0},
+            {id:4, store_name:"Book Center", owner_name:"Ayesha", store_email:"books@mail.com", category:"Books", is_active:1}
+        ];
+    }
+
+    initCategories();
+    applyURLCategory();
+    applyFilters();
+}
+
+/* INIT CATEGORY DROPDOWN + STATS */
+function initCategories(){
+    const unique = [...new Set(sellers.map(s=>s.category))];
+    const select = document.getElementById('categoryFilter');
+    const grid = document.getElementById('categoryGrid');
+    select.innerHTML='<option value="">All Categories</option>';
+    grid.innerHTML='';
+
+    unique.forEach(cat=>{
+        select.innerHTML+=`<option value="${cat}">${cat}</option>`;
+        grid.innerHTML+=`
+        <div class="category-card" onclick="selectCategory('${cat}')">
+            <strong>${cat}</strong>
+            <div>${sellers.filter(s=>s.category===cat).length}</div>
+        </div>`;
+    });
+}
+
+/* SELECT CATEGORY FROM CARD */
+function selectCategory(cat){
+    document.getElementById('categoryFilter').value=cat;
+    document.querySelectorAll('.category-card').forEach(c=>c.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    applyFilters();
+}
+
+/* FILTER LOGIC */
+function applyFilters(){
+    const search = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase() : '';
+    const status = document.getElementById('statusFilter').value;
+    const category = document.getElementById('categoryFilter').value;
+
+    filtered = sellers.filter(s=>{
+        return (
+            (s.store_name.toLowerCase().includes(search) ||
+             s.owner_name.toLowerCase().includes(search) ||
+             s.store_email.toLowerCase().includes(search))
+            &&
+            (status==='' || s.is_active==status)
+            &&
+            (category==='' || s.category===category)
+        );
+    });
+
+    currentPage=1;
+    renderTable();
+    updateStats();
+}
+
+/* RENDER TABLE */
+function renderTable(){
+    const start=(currentPage-1)*perPage;
+    const pageData=filtered.slice(start,start+perPage);
+
+    document.getElementById('sellerTable').innerHTML=
+        pageData.map(s=>`
+          <tr>
+            <td>${s.id}</td>
+            <td>${s.store_name}</td>
+            <td>${s.owner_name}</td>
+            <td>${s.store_email}</td>
+            <td>${s.category || '-'}</td>
+            <td class="${s.is_active==1?'status-active':'status-inactive'}">
+                ${s.is_active==1?'Active':'Inactive'}
+            </td>
+            <td>
+                <a href="/seller-store.html?id=${s.id}" target="_blank" style="color: #ff9900; text-decoration: none; font-weight: bold;">🔍 View Store</a>
+            </td>
+          </tr>
+        `).join('');
+
+    renderPagination();
+}
+
+/* PAGINATION */
+function renderPagination(){
+    const totalPages=Math.ceil(filtered.length/perPage);
+    let html='';
+    for(let i=1;i<=totalPages;i++){
+        html+=`<button onclick="goPage(${i})">${i}</button>`;
+    }
+    document.getElementById('pagination').innerHTML=html;
+}
+
+function goPage(p){
+    currentPage=p;
+    renderTable();
+}
+
+/* STATS */
+function updateStats(){
+    document.getElementById('totalSellers').innerText=filtered.length;
+    document.getElementById('activeSellers').innerText=
+        filtered.filter(s=>s.is_active==1).length;
+    document.getElementById('inactiveSellers').innerText=
+        filtered.filter(s=>s.is_active==0).length;
+}
+
+/* URL CATEGORY SUPPORT */
+function applyURLCategory(){
+    const params=new URLSearchParams(window.location.search);
+    const cat=params.get('category');
+    if(cat){
+        document.getElementById('categoryFilter').value=cat;
+    }
+}
+
+// ========== CATEGORY SEARCH CODE (Real API) ==========
+
+// Toast notification
+function showToast(type, message) {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+// Loading indicator
+function showLoading() {
+    const btn = document.querySelector('button[onclick="searchByCategory()"]');
+    btn.innerHTML = '<span class="loading"></span> Searching...';
+    btn.disabled = true;
+}
+
+function hideLoading() {
+    const btn = document.querySelector('button[onclick="searchByCategory()"]');
+    btn.innerHTML = '🔍 Search';
+    btn.disabled = false;
+}
+
+// Search by category (only category ID)
+async function searchByCategory() {
+    const categoryId = document.getElementById('categorySelect').value;
+    
+    if (!categoryId) {
+        showToast('warning', 'Please select a category');
+        return;
+    }
+    
+    showLoading();
+    
+    try {
+        let url = `/api/admin/products?categoryId=${categoryId}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (data.success) {
+            await displaySearchResults(data.products, categoryId, '');
+            showToast('success', `Found ${data.products.length} products`);
+        } else {
+            showToast('error', 'Failed to fetch products');
+        }
+    } catch (error) {
+        console.error('Error searching products:', error);
+        showToast('error', 'Error searching products');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Display search results (async to fetch category details)
+async function displaySearchResults(products, categoryId, searchTerm) {
+    const resultsDiv = document.getElementById('searchResults');
+    const resultsGrid = document.getElementById('resultsGrid');
+    const categoryInfo = document.getElementById('categoryInfo');
+    
+    // Get category name from select (fallback)
+    const select = document.getElementById('categorySelect');
+    const selectedOption = select.options[select.selectedIndex];
+    const categoryName = selectedOption.text ? selectedOption.text.replace('└─ ', '').trim() : '';
+    
+    // Show category info (if category selected)
+    if (categoryId) {
+        categoryInfo.style.display = 'block';
+        document.getElementById('categoryProductCount').textContent = products.length + ' products';
+        
+        // Fetch real category details from API
+        try {
+            const catResponse = await fetch(`/api/categories/${categoryId}`);
+            const catData = await catResponse.json();
+            if (catData.success) {
+                const category = catData.category;
+                document.getElementById('selectedCategoryIcon').textContent = getCategoryIcon(categoryId);
+                
+                if (category.parent_id) {
+                    const parentResponse = await fetch(`/api/categories/${category.parent_id}`);
+                    const parentData = await parentResponse.json();
+                    if (parentData.success) {
+                        document.getElementById('selectedCategoryName').textContent = parentData.category.name;
+                        document.getElementById('selectedSubcategoryName').textContent = '> ' + category.name;
+                    } else {
+                        document.getElementById('selectedCategoryName').textContent = category.name;
+                        document.getElementById('selectedSubcategoryName').textContent = '';
+                    }
+                } else {
+                    document.getElementById('selectedCategoryName').textContent = category.name;
+                    document.getElementById('selectedSubcategoryName').textContent = '';
+                }
+            } else {
+                // Fallback to hardcoded mapping
+                document.getElementById('selectedCategoryIcon').textContent = getCategoryIcon(categoryId);
+                document.getElementById('selectedCategoryName').textContent = getParentCategory(categoryId);
+                document.getElementById('selectedSubcategoryName').textContent = categoryName ? '> ' + categoryName : '';
+            }
+        } catch (err) {
+            console.error('Error fetching category details:', err);
+            // Fallback to hardcoded mapping
+            document.getElementById('selectedCategoryIcon').textContent = getCategoryIcon(categoryId);
+            document.getElementById('selectedCategoryName').textContent = getParentCategory(categoryId);
+            document.getElementById('selectedSubcategoryName').textContent = categoryName ? '> ' + categoryName : '';
+        }
+    } else {
+        categoryInfo.style.display = 'none';
+    }
+    
+    // Display products in grid
+    if (products.length === 0) {
+        resultsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; background: white; border-radius: 8px;">No products found</div>';
+    } else {
+        resultsGrid.innerHTML = products.map(product => `
+            <div>
+                <div class="product-icon">${getCategoryIcon(product.category_id)}</div>
+                <h4 style="margin-bottom: 5px;">${escapeHtml(product.name)}</h4>
+                <div style="color: #666; font-size: 13px; margin-bottom: 10px;">${escapeHtml(product.brand || 'No brand')}</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="product-price">$${parseFloat(product.price).toFixed(2)}</span>
+                    <span class="stock-badge ${product.stock > 0 ? 'in-stock' : 'out-of-stock'}">
+                        ${product.stock > 0 ? 'In Stock' : 'Out of Stock'}
+                    </span>
+                </div>
+                <div class="product-actions">
+                    <button class="btn-primary" onclick="viewProduct(${product.id})">View</button>
+                    <button class="btn-secondary" onclick="editProduct(${product.id})">Edit</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    resultsDiv.style.display = 'block';
+    resultsDiv.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Helper function to get category icon
+function getCategoryIcon(categoryId) {
+    const icons = {
+        21: '💻', 22: '🖥️', 23: '📱', 24: '🖥️', 25: '📱', 26: '📱', 27: '🔋', 28: '🎧', 29: '🔊', 30: '🎧',
+        61: '💻', 62: '📱', 63: '💻', 64: '🗄️', 65: '🧪', 66: '📊', 67: '🔒', 68: '☁️', 69: '⚙️',
+        71: '🔧', 72: '⚡', 73: '🏗️', 74: '🧪',
+        81: '🏠', 82: '🏢', 83: '🌲', 84: '🏢', 85: '🏠', 86: '🏢', 87: '🏢', 88: '💎', 89: '🏗️', 90: '💰',
+        31: '👔', 32: '👞', 33: '⌚', 34: '💍', 35: '👗', 36: '👠', 37: '👜', 38: '👕', 39: '👟',
+        19: '🍔', 13: '🛒', 14: '🍿', 15: '❄️', 16: '🥖', 17: '🥛', 18: '🥩', 20: '🌱',
+        40: '🛋️', 41: '🛏️', 42: '🪑', 43: '🪑', 44: '🔌', 45: '🍳', 46: '🍴', 47: '🌿', 48: '🔧', 49: '🌳',
+        50: '🏋️', 51: '🏏', 52: '⚽', 53: '🚲',
+        54: '💄', 55: '🧴', 56: '💇', 57: '👃',
+        10: '🔧', 11: '⚙️', 12: '🔧', 3: '🚗', 4: '🚙', 5: '⚡', 6: '💎', 7: '🚙', 8: '🏎️', 9: '🏍️'
+    };
+    return icons[categoryId] || '📦';
+}
+
+// Helper function to get parent category (fallback)
+function getParentCategory(categoryId) {
+    const parents = {
+        21: 'Electronics', 22: 'Electronics', 23: 'Electronics', 24: 'Electronics',
+        25: 'Electronics', 26: 'Electronics', 27: 'Electronics', 28: 'Electronics',
+        29: 'Electronics', 30: 'Electronics',
+        61: 'Online Courses', 62: 'Online Courses', 63: 'Online Courses', 64: 'Online Courses',
+        65: 'Online Courses', 66: 'Online Courses', 67: 'Online Courses', 68: 'Online Courses',
+        69: 'Online Courses', 71: 'Online Courses', 72: 'Online Courses', 73: 'Online Courses',
+        74: 'Online Courses',
+        81: 'Real Estate', 82: 'Real Estate', 83: 'Real Estate', 84: 'Real Estate',
+        85: 'Real Estate', 86: 'Real Estate', 87: 'Real Estate', 88: 'Real Estate',
+        89: 'Real Estate', 90: 'Real Estate',
+        31: 'Fashion', 32: 'Fashion', 33: 'Fashion', 34: 'Fashion', 35: 'Fashion',
+        36: 'Fashion', 37: 'Fashion', 38: 'Fashion', 39: 'Fashion',
+        19: 'Home & Garden', 13: 'Home & Garden', 14: 'Home & Garden', 15: 'Home & Garden',
+        16: 'Home & Garden', 17: 'Home & Garden', 18: 'Home & Garden', 20: 'Home & Garden',
+        40: 'Home & Garden', 41: 'Home & Garden', 42: 'Home & Garden', 43: 'Home & Garden',
+        44: 'Home & Garden', 45: 'Home & Garden', 46: 'Home & Garden', 47: 'Home & Garden',
+        48: 'Home & Garden', 49: 'Home & Garden',
+        50: 'Sports', 51: 'Sports', 52: 'Sports', 53: 'Sports',
+        54: 'Beauty', 55: 'Beauty', 56: 'Beauty', 57: 'Beauty',
+        10: 'Auto', 11: 'Auto', 12: 'Auto', 3: 'Auto', 4: 'Auto', 5: 'Auto',
+        6: 'Auto', 7: 'Auto', 8: 'Auto', 9: 'Auto'
+    };
+    return parents[categoryId] || 'All Categories';
+}
+
+// View product
+function viewProduct(id) {
+    window.location.href = `/product.html?id=${id}`;
+}
+
+// Edit product
+function editProduct(id) {
+    window.location.href = `/admin/products.html?edit=${id}`;
+}
+
+// Initialize
+loadSellers();
+</script>
+
+</body>
+</html>

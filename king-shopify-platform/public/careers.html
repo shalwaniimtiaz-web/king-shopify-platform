@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Careers - King Shopify</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        
+        /* Top Bar */
+        .top-bar {
+            background: #131921;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 60px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff9900;
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 20px;
+            display: flex;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            background: #ff9900;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .nav-links a:hover {
+            background: #ff9900;
+            color: #232f3e;
+        }
+
+        /* Category Nav */
+        .category-nav-container {
+            background: #232f3e;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            padding: 10px 20px;
+            overflow-x: auto;
+            white-space: nowrap;
+            height: 50px;
+        }
+
+        .category-nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        .category-nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .category-nav a:hover {
+            color: #ff9900;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            margin-top: 110px;
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: #ff9900;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        /* Jobs Grid */
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .job-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .job-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #ff9900;
+        }
+
+        .job-card.active::before {
+            content: '✓ ACTIVE';
+            position: absolute;
+            top: 10px;
+            right: -30px;
+            background: #28a745;
+            color: white;
+            padding: 5px 30px;
+            font-size: 12px;
+            font-weight: bold;
+            transform: rotate(45deg);
+        }
+
+        .job-title {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .job-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .job-meta span {
+            background: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .job-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .job-requirements {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .apply-btn {
+            background: #ff9900;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .apply-btn:hover {
+            background: #f7ca00;
+        }
+
+        .apply-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Application Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close:hover {
+            color: #ff9900;
+        }
+
+        .modal h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .modal h3 {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ff9900;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #ff9900;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255,153,0,0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .file-upload {
+            border: 2px dashed #ddd;
+            padding: 20px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: border 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: #ff9900;
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .submit-btn {
+            background: #ff9900;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #f7ca00;
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Success Message */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .success-message .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff9900;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        footer {
+            background: #232f3e;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 15px;
+            color: #ff9900;
+        }
+
+        .footer-col a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .footer-col a:hover {
+            color: #ff9900;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #3a4553;
+            color: #ddd;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/index.html'">👑King Shopify<span>.com</span></div>
+        
+        <div class="search-bar">
+            <input type="text" placeholder="Search jobs..." id="searchInput">
+            <button onclick="searchJobs()">🔍 Search</button>
+        </div>
+        
+        <div class="nav-links">
+            <a href="/account.html">👤 My Account</a>
+            <a href="/cart.html">🛒 Cart</a>
+        </div>
+    </div>
+
+    <!-- Category Navigation -->
+    <div class="category-nav-container">
+        <div class="category-nav">
+            <a href="/index.html">Home</a>
+            <a href="/about.html">About Us</a>
+            <a href="/careers.html">Careers</a>
+            <a href="/seller-register.html">Sell on King Shopify</a>
+        </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="/index.html">Home</a> › 
+        <span>Careers</span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h1>Join Our Team</h1>
+        <p class="subtitle" id="jobsCount">Loading available positions...</p>
+
+        <!-- Jobs Grid -->
+        <div id="jobsContainer">
+            <div style="text-align: center; padding: 60px;">
+                <div class="spinner"></div>
+                <p>Loading jobs...</p>
+            </div>
+        </div>
+
+        <!-- No Jobs Message -->
+        <div id="noJobs" style="display: none; text-align: center; padding: 60px; background: #f8f9fa; border-radius: 12px;">
+            <div style="font-size: 64px; margin-bottom: 20px;">🔍</div>
+            <h3 style="color: #333; margin-bottom: 10px;">No Open Positions</h3>
+            <p style="color: #666;">We don't have any open positions right now. Please check back later or send your resume to careers@kingshopify.com</p>
+        </div>
+    </div>
+
+    <!-- Application Modal -->
+    <div id="applicationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            
+            <div id="applicationForm">
+                <h2>Apply for Position</h2>
+                <h3 id="selectedJobTitle"></h3>
+                
+                <form id="jobApplicationForm" enctype="multipart/form-data">
+                    <input type="hidden" id="jobId" name="job_id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="fullName" name="full_name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone *</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="location" name="location" placeholder="City, Country">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Years of Experience</label>
+                        <select id="experience" name="experience">
+                            <option value="">Select experience</option>
+                            <option value="0-1">Less than 1 year</option>
+                            <option value="1-3">1-3 years</option>
+                            <option value="3-5">3-5 years</option>
+                            <option value="5-10">5-10 years</option>
+                            <option value="10+">10+ years</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Cover Letter *</label>
+                        <textarea id="coverLetter" name="cover_letter" rows="5" placeholder="Tell us why you're the perfect candidate..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Resume/CV *</label>
+                        <div class="file-upload" onclick="document.getElementById('resume').click()">
+                            <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" required>
+                            <span id="fileLabel">📎 Click to upload or drag and drop (PDF, DOC)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>LinkedIn Profile</label>
+                            <input type="url" id="linkedin" name="linkedin_url" placeholder="https://linkedin.com/in/...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Portfolio/Website</label>
+                            <input type="url" id="portfolio" name="portfolio_url" placeholder="https://...">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitApplication">Submit Application</button>
+                </form>
+            </div>
+            
+            <div id="successMessage" class="success-message">
+                <div class="icon">✅</div>
+                <h2>Application Submitted!</h2>
+                <p>Thank you for applying. We'll review your application and contact you soon.</p>
+                <button onclick="closeModal()" style="background: #ff9900; color: white; border: none; padding: 10px 20px; border-radius: 6px; margin-top: 20px; cursor: pointer;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="/about.html">About Us</a>
+                <a href="/careers.html">Careers</a>
+            </div>
+            <div class="footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="/seller-register.html">Sell on King Shopify</a>
+            </div>
+            <div class="footer-col">
+                <h4>Payment Methods</h4>
+                <a href="/bank-transfer.html">Bank Transfer</a>
+                <a href="/jazzcash.html">JazzCash</a>
+                <a href="/easypaisa.html">EasyPaisa</a>
+            </div>
+            <div class="footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="/account.html">Your Account</a>
+                <a href="/order-history.html">Your Orders</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = 'https://yourdomain.com';
+        let currentJobId = null;
+
+        // Load jobs on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadJobs();
+            updateCartCount();
+        });
+
+        // Load jobs from API
+        async function loadJobs() {
+            try {
+                const response = await fetch(`${API_BASE}/api/jobs/active`);
+                const data = await response.json();
+                
+                const jobsContainer = document.getElementById('jobsContainer');
+                const jobsCount = document.getElementById('jobsCount');
+                const noJobs = document.getElementById('noJobs');
+                
+                if (data.success && data.jobs && data.jobs.length > 0) {
+                    jobsCount.textContent = `We have ${data.jobs.length} open position${data.jobs.length > 1 ? 's' : ''} for you.`;
+                    
+                    jobsContainer.innerHTML = `
+                        <div class="jobs-grid">
+                            ${data.jobs.map(job => `
+                                <div class="job-card ${job.is_active ? 'active' : ''}">
+                                    <h2 class="job-title">${job.title}</h2>
+                                    <div class="job-meta">
+                                        <span>📍 ${job.location}</span>
+                                        <span>⏰ ${job.type}</span>
+                                        ${job.department ? `<span>🏢 ${job.department}</span>` : ''}
+                                        ${job.salary_range ? `<span>💰 ${job.salary_range}</span>` : ''}
+                                    </div>
+                                    <p class="job-description">${job.description}</p>
+                                    <div class="job-requirements">
+                                        <strong>Requirements:</strong><br>
+                                        ${job.requirements}
+                                    </div>
+                                    <button class="apply-btn" onclick="openApplication(${job.id}, '${job.title}')">
+                                        Apply Now
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    
+                    noJobs.style.display = 'none';
+                } else {
+                    jobsContainer.innerHTML = '';
+                    noJobs.style.display = 'block';
+                    jobsCount.textContent = 'No open positions at the moment.';
+                }
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+                document.getElementById('jobsContainer').innerHTML = `
+                    <div style="text-align: center; padding: 60px; color: #dc3545;">
+                        <div style="font-size: 48px;">❌</div>
+                        <p>Error loading jobs. Please try again later.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Search jobs
+        function searchJobs() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const jobCards = document.querySelectorAll('.job-card');
+            
+            jobCards.forEach(card => {
+                const title = card.querySelector('.job-title').textContent.toLowerCase();
+                const description = card.querySelector('.job-description').textContent.toLowerCase();
+                
+                if (title.includes(query) || description.includes(query) || query === '') {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Open application modal
+        function openApplication(jobId, jobTitle) {
+            currentJobId = jobId;
+            document.getElementById('jobId').value = jobId;
+            document.getElementById('selectedJobTitle').textContent = jobTitle;
+            document.getElementById('applicationModal').style.display = 'block';
+            document.getElementById('applicationForm').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('applicationModal').style.display = 'none';
+            document.getElementById('jobApplicationForm').reset();
+            document.getElementById('fileLabel').textContent = '📎 Click to upload or drag and drop (PDF, DOC)';
+        }
+
+        // Handle file upload
+        document.getElementById('resume').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                document.getElementById('fileLabel').textContent = `✅ Selected: ${fileName}`;
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('jobApplicationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitApplication');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            
+            const formData = new FormData();
+            formData.append('job_id', document.getElementById('jobId').value);
+            formData.append('full_name', document.getElementById('fullName').value);
+            formData.append('email', document.getElementById('email').value);
+            formData.append('phone', document.getElementById('phone').value);
+            formData.append('location', document.getElementById('location').value);
+            formData.append('experience', document.getElementById('experience').value);
+            formData.append('cover_letter', document.getElementById('coverLetter').value);
+            formData.append('linkedin_url', document.getElementById('linkedin').value);
+            formData.append('portfolio_url', document.getElementById('portfolio').value);
+            
+            const resumeFile = document.getElementById('resume').files[0];
+            if (resumeFile) {
+                formData.append('resume', resumeFile);
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/jobs/apply`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('applicationForm').style.display = 'none';
+                    document.getElementById('successMessage').style.display = 'block';
+                    document.getElementById('jobApplicationForm').reset();
+                    
+                    // Send email notification to admin
+                    await fetch(`${API_BASE}/api/admin/notify-job-application`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            jobId: currentJobId,
+                            applicantName: document.getElementById('fullName').value,
+                            applicantEmail: document.getElementById('email').value
+                        })
+                    });
+                } else {
+                    alert('Error submitting application: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error submitting application. Please try again.');
+                console.error(error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Application';
+            }
+        });
+
+        // Update cart count
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            const cartLink = document.querySelector('a[href="/cart.html"]');
+            if (cartLink) {
+                cartLink.innerHTML = `🛒 Cart (${count})`;
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('applicationModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>

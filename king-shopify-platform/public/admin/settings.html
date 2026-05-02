@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Settings - Admin - King Shopify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ================= SIDEBAR ================= */
+        .sidebar {
+            width: 260px;
+            background: #1a232f;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid #2a3440;
+        }
+
+        .sidebar-header .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff9900;
+        }
+
+        .sidebar-header .logo span {
+            color: white;
+            font-size: 14px;
+            margin-left: 5px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: #cfd9e6;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #2a3440;
+            color: white;
+        }
+
+        .menu-item.active {
+            background: #ff9900;
+            color: #1a232f;
+        }
+
+        .menu-icon {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+        }
+
+        /* ================= TOP BAR ================= */
+        .top-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .page-title h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .breadcrumb {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: #ff9900;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background: #ff9900;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* ================= SETTINGS TABS ================= */
+        .settings-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+        }
+
+        .tab-btn.active {
+            background: #ff9900;
+            color: white;
+        }
+
+        /* ================= SETTINGS SECTIONS ================= */
+        .settings-section {
+            display: none;
+        }
+
+        .settings-section.active {
+            display: block;
+        }
+
+        /* ================= SETTINGS CARDS ================= */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .settings-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .settings-card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff9900;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .save-btn {
+            padding: 12px 30px;
+            background: #ff9900;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .save-btn:hover {
+            background: #f7ca00;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 153, 0, 0.3);
+        }
+
+        /* ================= ADMIN BANK ACCOUNT CARD ================= */
+        .bank-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bank-card::before {
+            content: '💰';
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            font-size: 60px;
+            opacity: 0.2;
+        }
+
+        .bank-card h4 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bank-detail-row {
+            display: flex;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 8px;
+        }
+
+        .bank-detail-label {
+            width: 120px;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .bank-detail-value {
+            flex: 1;
+            font-weight: bold;
+        }
+
+        .edit-bank-btn {
+            margin-top: 15px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.5);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .edit-bank-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* ================= COUNTRIES TABLE ================= */
+        .countries-table-wrapper {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .countries-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .countries-table th {
+            position: sticky;
+            top: 0;
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            color: #333;
+            font-weight: bold;
+            font-size: 13px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .countries-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+
+        .countries-table tr:hover td {
+            background: #f5f5f5;
+        }
+
+        .country-flag {
+            font-size: 20px;
+        }
+
+        .tax-input {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: right;
+        }
+
+        .currency-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* ================= COMMISSION SETTINGS ================= */
+        .commission-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .commission-row:last-child {
+            border-bottom: none;
+        }
+
+        .commission-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #333;
+        }
+
+        .commission-input {
+            width: 100px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: right;
+        }
+
+        .commission-input:focus {
+            border-color: #ff9900;
+            outline: none;
+        }
+
+        /* ================= PAYMENT METHODS ================= */
+        .payment-method-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .payment-method-icon {
+            width: 40px;
+            height: 40px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .payment-method-info {
+            flex: 1;
+        }
+
+        .payment-method-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .payment-method-desc {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 24px;
+            background: #ddd;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-switch.active {
+            background: #28a745;
+        }
+
+        .toggle-slider {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.2s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 28px;
+        }
+
+        /* ================= API KEYS SECTION ================= */
+        .api-key-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .api-key-label {
+            min-width: 120px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .api-key-value {
+            flex: 1;
+            padding: 8px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .api-key-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .icon-btn {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .icon-btn:hover {
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar-header .logo span,
+            .menu-text {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .countries-table {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">👑King <span>Admin</span></div>
+            </div>
+            <div class="sidebar-menu">
+                <a href="/admin/dashboard.html" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                <a href="/admin/sellers.html" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span class="menu-text">Sellers</span>
+                </a>
+                <a href="/admin/products.html" class="menu-item">
+                    <span class="menu-icon">📦</span>
+                    <span class="menu-text">Products</span>
+                </a>
+                <a href="/admin/orders.html" class="menu-item">
+                    <span class="menu-icon">🛒</span>
+                    <span class="menu-text">Orders</span>
+                </a>
+                <a href="/admin/withdrawals.html" class="menu-item">
+                    <span class="menu-icon">💰</span>
+                    <span class="menu-text">Withdrawals</span>
+                </a>
+                <a href="/admin/categories.html" class="menu-item">
+                    <span class="menu-icon">🏷️</span>
+                    <span class="menu-text">Categories</span>
+                </a>
+                <a href="/admin/settings.html" class="menu-item active">
+                    <span class="menu-icon">⚙️</span>
+                    <span class="menu-text">Settings</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Platform Settings</h1>
+                    <div class="breadcrumb">
+                        <a href="/admin/dashboard.html">Dashboard</a> › Settings
+                    </div>
+                </div>
+                <div class="admin-profile">
+                    <div class="admin-avatar" onclick="logout()">A</div>
+                </div>
+            </div>
+
+            <!-- Settings Tabs -->
+            <div class="settings-tabs">
+                <button class="tab-btn active" onclick="showTab('general')">🏠 General</button>
+                <button class="tab-btn" onclick="showTab('bank')">🏦 Admin Bank</button>
+                <button class="tab-btn" onclick="showTab('countries')">🌍 Countries & Tax</button>
+                <button class="tab-btn" onclick="showTab('commissions')">💰 Commissions</button>
+                <button class="tab-btn" onclick="showTab('payment')">💳 Payment Methods</button>
+                <button class="tab-btn" onclick="showTab('api')">🔑 API Keys</button>
+            </div>
+
+            <!-- General Settings Section -->
+            <div id="general" class="settings-section active">
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>🏢 Platform Information</h3>
+                        <div class="form-group">
+                            <label>Platform Name</label>
+                            <input type="text" value="King Shopify" placeholder="Enter platform name">
+                        </div>
+                        <div class="form-group">
+                            <label>Support Email</label>
+                            <input type="email" value="support@kingshopify.com" placeholder="support@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Support Phone</label>
+                            <input type="text" value="+1 (555) 123-4567" placeholder="+1 (555) 123-4567">
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <textarea rows="3" placeholder="Company address">123 Marketplace St, New York, NY 10001</textarea>
+                        </div>
+                        <button class="save-btn">Save Platform Info</button>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>⚙️ General Settings</h3>
+                        <div class="form-group">
+                            <label>Default Display Currency</label>
+                            <select id="defaultCurrency">
+                                <option value="USD">USD ($) - US Dollar</option>
+                                <option value="EUR">EUR (€) - Euro</option>
+                                <option value="GBP">GBP (£) - British Pound</option>
+                                <option value="JPY">JPY (¥) - Japanese Yen</option>
+                                <option value="CNY">CNY (¥) - Chinese Yuan</option>
+                                <option value="PKR">PKR (₨) - Pakistani Rupee</option>
+                                <option value="INR">INR (₹) - Indian Rupee</option>
+                                <option value="AED">AED (د.إ) - UAE Dirham</option>
+                                <option value="SAR">SAR (﷼) - Saudi Riyal</option>
+                                <option value="AUD">AUD (A$) - Australian Dollar</option>
+                                <option value="CAD">CAD (C$) - Canadian Dollar</option>
+                                <option value="CHF">CHF (Fr) - Swiss Franc</option>
+                                <option value="SEK">SEK (kr) - Swedish Krona</option>
+                                <option value="NOK">NOK (kr) - Norwegian Krone</option>
+                                <option value="DKK">DKK (kr) - Danish Krone</option>
+                                <option value="ZAR">ZAR (R) - South African Rand</option>
+                                <option value="TRY">TRY (₺) - Turkish Lira</option>
+                                <option value="RUB">RUB (₽) - Russian Ruble</option>
+                                <option value="BRL">BRL (R$) - Brazilian Real</option>
+                                <option value="MXN">MXN ($) - Mexican Peso</option>
+                                <option value="SGD">SGD (S$) - Singapore Dollar</option>
+                                <option value="HKD">HKD (HK$) - Hong Kong Dollar</option>
+                                <option value="MYR">MYR (RM) - Malaysian Ringgit</option>
+                                <option value="THB">THB (฿) - Thai Baht</option>
+                                <option value="KRW">KRW (₩) - South Korean Won</option>
+                                <option value="EGP">EGP (£) - Egyptian Pound</option>
+                                <option value="KWD">KWD (د.ك) - Kuwaiti Dinar</option>
+                                <option value="QAR">QAR (﷼) - Qatari Riyal</option>
+                                <option value="ILS">ILS (₪) - Israeli Shekel</option>
+                                <option value="PLN">PLN (zł) - Polish Złoty</option>
+                                <option value="CZK">CZK (Kč) - Czech Koruna</option>
+                                <option value="HUF">HUF (Ft) - Hungarian Forint</option>
+                                <option value="RON">RON (lei) - Romanian Leu</option>
+                                <option value="BDT">BDT (৳) - Bangladeshi Taka</option>
+                                <option value="LKR">LKR (Rs) - Sri Lankan Rupee</option>
+                                <option value="NPR">NPR (₨) - Nepalese Rupee</option>
+                                <option value="VND">VND (₫) - Vietnamese Dong</option>
+                                <option value="PHP">PHP (₱) - Philippine Peso</option>
+                                <option value="IDR">IDR (Rp) - Indonesian Rupiah</option>
+                                <option value="MAD">MAD (د.م.) - Moroccan Dirham</option>
+                                <option value="NGN">NGN (₦) - Nigerian Naira</option>
+                                <option value="KES">KES (KSh) - Kenyan Shilling</option>
+                                <option value="ARS">ARS ($) - Argentine Peso</option>
+                                <option value="CLP">CLP ($) - Chilean Peso</option>
+                                <option value="COP">COP ($) - Colombian Peso</option>
+                                <option value="PEN">PEN (S/) - Peruvian Sol</option>
+                                <option value="UYU">UYU ($U) - Uruguayan Peso</option>
+                                <option value="CRC">CRC (₡) - Costa Rican Colón</option>
+                                <option value="PAB">PAB (B/.) - Panamanian Balboa</option>
+                                <option value="NZD">NZD (NZ$) - New Zealand Dollar</option>
+                            </select>
+                            <small style="color: #666;">All 56 currencies are supported in countries table below</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Date Format</label>
+                            <select>
+                                <option value="Y-m-d">2026-02-25</option>
+                                <option value="m/d/Y">02/25/2026</option>
+                                <option value="d/m/Y">25/02/2026</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Time Zone</label>
+                            <select id="timezone">
+                                <optgroup label="North America">
+                                    <option value="America/New_York">EST (Eastern Standard Time)</option>
+                                    <option value="America/Chicago">CST (Central Standard Time)</option>
+                                    <option value="America/Denver">MST (Mountain Standard Time)</option>
+                                    <option value="America/Los_Angeles">PST (Pacific Standard Time)</option>
+                                    <option value="America/Toronto">EST (Toronto)</option>
+                                    <option value="America/Vancouver">PST (Vancouver)</option>
+                                </optgroup>
+                                <optgroup label="Europe">
+                                    <option value="Europe/London">GMT (London)</option>
+                                    <option value="Europe/Paris">CET (Paris/Berlin)</option>
+                                    <option value="Europe/Rome">CET (Rome)</option>
+                                    <option value="Europe/Madrid">CET (Madrid)</option>
+                                    <option value="Europe/Amsterdam">CET (Amsterdam)</option>
+                                    <option value="Europe/Brussels">CET (Brussels)</option>
+                                    <option value="Europe/Vienna">CET (Vienna)</option>
+                                    <option value="Europe/Stockholm">CET (Stockholm)</option>
+                                    <option value="Europe/Oslo">CET (Oslo)</option>
+                                    <option value="Europe/Copenhagen">CET (Copenhagen)</option>
+                                    <option value="Europe/Helsinki">EET (Helsinki)</option>
+                                    <option value="Europe/Warsaw">CET (Warsaw)</option>
+                                    <option value="Europe/Prague">CET (Prague)</option>
+                                    <option value="Europe/Budapest">CET (Budapest)</option>
+                                    <option value="Europe/Athens">EET (Athens)</option>
+                                    <option value="Europe/Istanbul">TRT (Istanbul)</option>
+                                    <option value="Europe/Moscow">MSK (Moscow)</option>
+                                </optgroup>
+                                <optgroup label="Asia">
+                                    <option value="Asia/Dubai">GST (Dubai)</option>
+                                    <option value="Asia/Riyadh">AST (Riyadh)</option>
+                                    <option value="Asia/Karachi">PKT (Pakistan)</option>
+                                    <option value="Asia/Kolkata">IST (India)</option>
+                                    <option value="Asia/Dhaka">BST (Bangladesh)</option>
+                                    <option value="Asia/Bangkok">ICT (Thailand)</option>
+                                    <option value="Asia/Singapore">SGT (Singapore)</option>
+                                    <option value="Asia/Kuala_Lumpur">MYT (Malaysia)</option>
+                                    <option value="Asia/Manila">PHT (Philippines)</option>
+                                    <option value="Asia/Shanghai">CST (China)</option>
+                                    <option value="Asia/Tokyo">JST (Japan)</option>
+                                    <option value="Asia/Seoul">KST (Korea)</option>
+                                </optgroup>
+                                <optgroup label="Australia & Pacific">
+                                    <option value="Australia/Sydney">AEST (Sydney)</option>
+                                    <option value="Australia/Melbourne">AEST (Melbourne)</option>
+                                    <option value="Australia/Brisbane">AEST (Brisbane)</option>
+                                    <option value="Australia/Perth">AWST (Perth)</option>
+                                    <option value="Pacific/Auckland">NZST (New Zealand)</option>
+                                </optgroup>
+                                <optgroup label="Africa">
+                                    <option value="Africa/Cairo">EET (Egypt)</option>
+                                    <option value="Africa/Johannesburg">SAST (South Africa)</option>
+                                    <option value="Africa/Lagos">WAT (Nigeria)</option>
+                                    <option value="Africa/Nairobi">EAT (Kenya)</option>
+                                </optgroup>
+                                <optgroup label="South America">
+                                    <option value="America/Sao_Paulo">BRT (Brazil)</option>
+                                    <option value="America/Buenos_Aires">ART (Argentina)</option>
+                                    <option value="America/Bogota">COT (Colombia)</option>
+                                    <option value="America/Lima">PET (Peru)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Items Per Page</label>
+                            <input type="number" value="12" min="1" max="100">
+                        </div>
+                        <button class="save-btn">Save General Settings</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Bank Account Section -->
+            <div id="bank" class="settings-section">
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>🏦 Admin Bank Account (Platform Commission Collection)</h3>
+                        
+                        <!-- Current Bank Account Display -->
+                        <div class="bank-card">
+                            <h4>💰 Current Commission Collection Account</h4>
+                            <div class="bank-detail-row">
+                                <span class="bank-detail-label">Bank Name:</span>
+                                <span class="bank-detail-value" id="displayBankName">Chase Bank</span>
+                            </div>
+                            <div class="bank-detail-row">
+                                <span class="bank-detail-label">Account Holder:</span>
+                                <span class="bank-detail-value" id="displayAccountHolder">King Shopify Inc.</span>
+                            </div>
+                            <div class="bank-detail-row">
+                                <span class="bank-detail-label">Account Number:</span>
+                                <span class="bank-detail-value" id="displayAccountNumber">••••••••1234</span>
+                            </div>
+                            <div class="bank-detail-row">
+                                <span class="bank-detail-label">Routing/IBAN:</span>
+                                <span class="bank-detail-value" id="displayRouting">021000021</span>
+                            </div>
+                            <div class="bank-detail-row">
+                                <span class="bank-detail-label">Swift Code:</span>
+                                <span class="bank-detail-value" id="displaySwift">CHASUS33</span>
+                            </div>
+                            <div class="bank-detail-row">
+                                <span class="bank-detail-label">Currency:</span>
+                                <span class="bank-detail-value" id="displayCurrency">USD ($)</span>
+                            </div>
+                            <button class="edit-bank-btn" onclick="editBankAccount()">✏️ Edit Bank Account</button>
+                        </div>
+
+                        <!-- Edit Bank Account Form (Hidden by default) -->
+                        <div id="editBankForm" style="display: none;">
+                            <h4 style="margin-bottom: 15px;">Edit Bank Account Details</h4>
+                            <div class="form-group">
+                                <label>Bank Name</label>
+                                <input type="text" id="bankName" value="Chase Bank" placeholder="e.g., Chase Bank">
+                            </div>
+                            <div class="form-group">
+                                <label>Account Holder Name</label>
+                                <input type="text" id="accountHolder" value="King Shopify Inc." placeholder="Name on account">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Account Number</label>
+                                    <input type="text" id="accountNumber" value="123456789" placeholder="Account number">
+                                </div>
+                                <div class="form-group">
+                                    <label>Confirm Account Number</label>
+                                    <input type="text" id="confirmAccountNumber" value="123456789" placeholder="Re-enter account number">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Routing Number / IBAN</label>
+                                    <input type="text" id="routingNumber" value="021000021" placeholder="Routing number or IBAN">
+                                </div>
+                                <div class="form-group">
+                                    <label>Swift/BIC Code</label>
+                                    <input type="text" id="swiftCode" value="CHASUS33" placeholder="Swift code">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Currency</label>
+                                <select id="bankCurrency">
+                                    <option value="USD">USD ($) - US Dollar</option>
+                                <option value="EUR">EUR (€) - Euro</option>
+                                <option value="GBP">GBP (£) - British Pound</option>
+                                <option value="JPY">JPY (¥) - Japanese Yen</option>
+                                <option value="CNY">CNY (¥) - Chinese Yuan</option>
+                                <option value="PKR">PKR (₨) - Pakistani Rupee</option>
+                                <option value="INR">INR (₹) - Indian Rupee</option>
+                                <option value="AED">AED (د.إ) - UAE Dirham</option>
+                                <option value="SAR">SAR (﷼) - Saudi Riyal</option>
+                                <option value="AUD">AUD (A$) - Australian Dollar</option>
+                                <option value="CAD">CAD (C$) - Canadian Dollar</option>
+                                <option value="CHF">CHF (Fr) - Swiss Franc</option>
+                                <option value="SEK">SEK (kr) - Swedish Krona</option>
+                                <option value="NOK">NOK (kr) - Norwegian Krone</option>
+                                <option value="DKK">DKK (kr) - Danish Krone</option>
+                                <option value="ZAR">ZAR (R) - South African Rand</option>
+                                <option value="TRY">TRY (₺) - Turkish Lira</option>
+                                <option value="RUB">RUB (₽) - Russian Ruble</option>
+                                <option value="BRL">BRL (R$) - Brazilian Real</option>
+                                <option value="MXN">MXN ($) - Mexican Peso</option>
+                                <option value="SGD">SGD (S$) - Singapore Dollar</option>
+                                <option value="HKD">HKD (HK$) - Hong Kong Dollar</option>
+                                <option value="MYR">MYR (RM) - Malaysian Ringgit</option>
+                                <option value="THB">THB (฿) - Thai Baht</option>
+                                <option value="KRW">KRW (₩) - South Korean Won</option>
+                                <option value="EGP">EGP (£) - Egyptian Pound</option>
+                                <option value="KWD">KWD (د.ك) - Kuwaiti Dinar</option>
+                                <option value="QAR">QAR (﷼) - Qatari Riyal</option>
+                                <option value="ILS">ILS (₪) - Israeli Shekel</option>
+                                <option value="PLN">PLN (zł) - Polish Złoty</option>
+                                <option value="CZK">CZK (Kč) - Czech Koruna</option>
+                                <option value="HUF">HUF (Ft) - Hungarian Forint</option>
+                                <option value="RON">RON (lei) - Romanian Leu</option>
+                                <option value="BDT">BDT (৳) - Bangladeshi Taka</option>
+                                <option value="LKR">LKR (Rs) - Sri Lankan Rupee</option>
+                                <option value="NPR">NPR (₨) - Nepalese Rupee</option>
+                                <option value="VND">VND (₫) - Vietnamese Dong</option>
+                                <option value="PHP">PHP (₱) - Philippine Peso</option>
+                                <option value="IDR">IDR (Rp) - Indonesian Rupiah</option>
+                                <option value="MAD">MAD (د.م.) - Moroccan Dirham</option>
+                                <option value="NGN">NGN (₦) - Nigerian Naira</option>
+                                <option value="KES">KES (KSh) - Kenyan Shilling</option>
+                                <option value="ARS">ARS ($) - Argentine Peso</option>
+                                <option value="CLP">CLP ($) - Chilean Peso</option>
+                                <option value="COP">COP ($) - Colombian Peso</option>
+                                <option value="PEN">PEN (S/) - Peruvian Sol</option>
+                                <option value="UYU">UYU ($U) - Uruguayan Peso</option>
+                                <option value="CRC">CRC (₡) - Costa Rican Colón</option>
+                                <option value="PAB">PAB (B/.) - Panamanian Balboa</option>
+                                <option value="NZD">NZD (NZ$) - New Zealand Dollar</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <button class="save-btn" onclick="saveBankAccount()">Save Bank Account</button>
+                                <button class="save-btn" style="background: #666;" onclick="cancelEditBank()">Cancel</button>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; padding: 15px; background: #fff4e5; border-radius: 8px;">
+                            <h4 style="color: #ff9900; margin-bottom: 10px;">ℹ️ About Commission Collection</h4>
+                            <p style="color: #666; font-size: 14px; line-height: 1.6;">
+                                Platform commissions (currently 10% from each sale) will be automatically transferred to this bank account. 
+                                Withdrawals from sellers are processed separately through their own payment methods.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>📊 Commission Summary</h3>
+                        <div class="commission-row">
+                            <span>Total Commissions Collected</span>
+                            <span style="font-weight: bold; color: #28a745;">$124,592.00</span>
+                        </div>
+                        <div class="commission-row">
+                            <span>This Month</span>
+                            <span style="font-weight: bold;">$12,345.00</span>
+                        </div>
+                        <div class="commission-row">
+                            <span>Pending Transfer</span>
+                            <span style="font-weight: bold; color: #ff9900;">$3,456.00</span>
+                        </div>
+                        <div class="commission-row">
+                            <span>Last Payout Date</span>
+                            <span>February 24, 2026</span>
+                        </div>
+                        <button class="save-btn" style="width: 100%;">View Full Commission Report</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Countries & Tax Section -->
+            <div id="countries" class="settings-section">
+                <div class="settings-card">
+                    <h3>🌍 Countries & Tax Rates (56 Countries)</h3>
+                    <div class="form-row" style="margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label>Search Country</label>
+                            <input type="text" id="countrySearch" placeholder="Search by country name..." onkeyup="filterCountries()">
+                        </div>
+                        <div class="form-group">
+                            <label>Bulk Tax Update</label>
+                            <select id="bulkTaxRegion" style="margin-bottom: 5px;">
+                                <option value="">Select Region</option>
+                                <option value="europe">All Europe (20%)</option>
+                                <option value="asia">All Asia (15%)</option>
+                                <option value="americas">All Americas (13%)</option>
+                                <option value="middleeast">All Middle East (5%)</option>
+                            </select>
+                            <button class="save-btn" style="margin-top: 0;" onclick="applyBulkTax()">Apply to Region</button>
+                        </div>
+                    </div>
+
+                    <div class="countries-table-wrapper">
+                        <table class="countries-table" id="countriesTable">
+                            <thead>
+                                <tr>
+                                    <th>Flag</th>
+                                    <th>Country</th>
+                                    <th>Code</th>
+                                    <th>Currency</th>
+                                    <th>Symbol</th>
+                                    <th>Tax Rate (%)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="countriesBody">
+                                <!-- Countries will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                        <button class="save-btn" onclick="saveTaxRates()">Save All Tax Rates</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commission Settings Section -->
+            <div id="commissions" class="settings-section">
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>💰 Default Commission Rates</h3>
+                        <div class="commission-row">
+                            <span class="commission-label">📊 Default Commission</span>
+                            <input type="number" class="commission-input" value="10" min="0" max="100" step="0.1"> %
+                        </div>
+                        <div class="commission-row">
+                            <span class="commission-label">⭐ Featured Products</span>
+                            <input type="number" class="commission-input" value="12" min="0" max="100" step="0.1"> %
+                        </div>
+                        <div class="commission-row">
+                            <span class="commission-label">💎 Premium Sellers</span>
+                            <input type="number" class="commission-input" value="8" min="0" max="100" step="0.1"> %
+                        </div>
+                        <button class="save-btn" style="width: 100%;">Save Default Rates</button>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>🏷️ Category-Based Commissions</h3>
+                        <div class="commission-row">
+                            <span class="commission-label">📱 Electronics</span>
+                            <input type="number" class="commission-input" value="12" min="0" max="100" step="0.1"> %
+                        </div>
+                        <div class="commission-row">
+                            <span class="commission-label">👕 Fashion</span>
+                            <input type="number" class="commission-input" value="8" min="0" max="100" step="0.1"> %
+                        </div>
+                        <div class="commission-row">
+                            <span class="commission-label">🏠 Home & Garden</span>
+                            <input type="number" class="commission-input" value="10" min="0" max="100" step="0.1"> %
+                        </div>
+                        <div class="commission-row">
+                            <span class="commission-label">⚽ Sports</span>
+                            <input type="number" class="commission-input" value="9" min="0" max="100" step="0.1"> %
+                        </div>
+                        <div class="commission-row">
+                            <span class="commission-label">📚 Books</span>
+                            <input type="number" class="commission-input" value="7" min="0" max="100" step="0.1"> %
+                        </div>
+                        <div class="commission-row">
+                            <span class="commission-label">💄 Beauty</span>
+                            <input type="number" class="commission-input" value="11" min="0" max="100" step="0.1"> %
+                        </div>
+                        <div class="commission-row">
+                            <span class="commission-label">🚗 Automotive</span>
+                            <input type="number" class="commission-input" value="8" min="0" max="100" step="0.1"> %
+                        </div>
+                        <button class="save-btn" style="width: 100%; margin-top: 15px;">Save Category Commissions</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Methods Section -->
+            <div id="payment" class="settings-section">
+                <div class="settings-card">
+                    <h3>💳 Payment Methods</h3>
+                    
+                    <div class="payment-method-card">
+                        <div class="payment-method-icon">💳</div>
+                        <div class="payment-method-info">
+                            <div class="payment-method-name">Credit / Debit Card</div>
+                            <div class="payment-method-desc">Visa, MasterCard, American Express</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="togglePayment(this)">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="payment-method-card">
+                        <div class="payment-method-icon">🏦</div>
+                        <div class="payment-method-info">
+                            <div class="payment-method-name">Bank Transfer</div>
+                            <div class="payment-method-desc">Direct bank transfers</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="togglePayment(this)">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="payment-method-card">
+                        <div class="payment-method-icon">📱</div>
+                        <div class="payment-method-info">
+                            <div class="payment-method-name">JazzCash</div>
+                            <div class="payment-method-desc">Mobile wallet for Pakistan</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="togglePayment(this)">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="payment-method-card">
+                        <div class="payment-method-icon">💵</div>
+                        <div class="payment-method-info">
+                            <div class="payment-method-name">EasyPaisa</div>
+                            <div class="payment-method-desc">Mobile account for Pakistan</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="togglePayment(this)">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="payment-method-card">
+                        <div class="payment-method-icon">💰</div>
+                        <div class="payment-method-info">
+                            <div class="payment-method-name">Cash on Delivery</div>
+                            <div class="payment-method-desc">Pay when you receive</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="togglePayment(this)">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+
+                    <button class="save-btn" style="width: 100%; margin-top: 20px;">Save Payment Settings</button>
+                </div>
+            </div>
+
+            <!-- API Keys Section -->
+            <div id="api" class="settings-section">
+                <div class="settings-card">
+                    <h3>🔑 API Keys</h3>
+                    
+                    <div class="api-key-row">
+                        <span class="api-key-label">Stripe Public Key</span>
+                        <input type="text" class="api-key-value" value="pk_live_..." readonly>
+                        <div class="api-key-actions">
+                            <button class="icon-btn" onclick="copyToClipboard(this)">📋 Copy</button>
+                            <button class="icon-btn">🔄 Regenerate</button>
+                        </div>
+                    </div>
+
+                    <div class="api-key-row">
+                        <span class="api-key-label">Stripe Secret Key</span>
+                        <input type="password" class="api-key-value" value="sk_live_..." readonly>
+                        <div class="api-key-actions">
+                            <button class="icon-btn" onclick="copyToClipboard(this)">📋 Copy</button>
+                            <button class="icon-btn">🔄 Regenerate</button>
+                        </div>
+                    </div>
+
+                    <div class="api-key-row">
+                        <span class="api-key-label">JazzCash API Key</span>
+                        <input type="text" class="api-key-value" value="JC-..." readonly>
+                        <div class="api-key-actions">
+                            <button class="icon-btn" onclick="copyToClipboard(this)">📋 Copy</button>
+                            <button class="icon-btn">🔄 Regenerate</button>
+                        </div>
+                    </div>
+
+                    <div class="api-key-row">
+                        <span class="api-key-label">EasyPaisa API Key</span>
+                        <input type="text" class="api-key-value" value="EP-..." readonly>
+                        <div class="api-key-actions">
+                            <button class="icon-btn" onclick="copyToClipboard(this)">📋 Copy</button>
+                            <button class="icon-btn">🔄 Regenerate</button>
+                        </div>
+                    </div>
+
+                    <div class="api-key-row">
+                        <span class="api-key-label">JWT Secret</span>
+                        <input type="password" class="api-key-value" value="your-secret-key-change-this" readonly>
+                        <div class="api-key-actions">
+                            <button class="icon-btn" onclick="copyToClipboard(this)">📋 Copy</button>
+                            <button class="icon-btn">🔄 Regenerate</button>
+                        </div>
+                    </div>
+
+                    <button class="save-btn" style="width: 100%; margin-top: 20px;">Update API Keys</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= COUNTRIES DATA (from your database) =================
+        const countries = [
+            { id:1, code:'pk', name:'Pakistan', currency:'PKR', symbol:'₨', tax:17, active:true },
+            { id:2, code:'in', name:'India', currency:'INR', symbol:'₹', tax:18, active:true },
+            { id:3, code:'bd', name:'Bangladesh', currency:'BDT', symbol:'৳', tax:15, active:true },
+            { id:4, code:'cn', name:'China', currency:'CNY', symbol:'¥', tax:13, active:true },
+            { id:5, code:'it', name:'Italy', currency:'EUR', symbol:'€', tax:22, active:true },
+            { id:6, code:'ca', name:'Canada', currency:'CAD', symbol:'C$', tax:13, active:true },
+            { id:7, code:'us', name:'USA', currency:'USD', symbol:'$', tax:0, active:true },
+            { id:8, code:'za', name:'South Africa', currency:'ZAR', symbol:'R', tax:15, active:true },
+            { id:9, code:'gb', name:'United Kingdom', currency:'GBP', symbol:'£', tax:20, active:true },
+            { id:10, code:'de', name:'Germany', currency:'EUR', symbol:'€', tax:19, active:true },
+            { id:11, code:'fr', name:'France', currency:'EUR', symbol:'€', tax:20, active:true },
+            { id:12, code:'es', name:'Spain', currency:'EUR', symbol:'€', tax:21, active:true },
+            { id:13, code:'nl', name:'Netherlands', currency:'EUR', symbol:'€', tax:21, active:true },
+            { id:14, code:'se', name:'Sweden', currency:'SEK', symbol:'kr', tax:25, active:true },
+            { id:15, code:'no', name:'Norway', currency:'NOK', symbol:'kr', tax:25, active:true },
+            { id:16, code:'dk', name:'Denmark', currency:'DKK', symbol:'kr', tax:25, active:true },
+            { id:17, code:'fi', name:'Finland', currency:'EUR', symbol:'€', tax:24, active:true },
+            { id:18, code:'pl', name:'Poland', currency:'PLN', symbol:'zł', tax:23, active:true },
+            { id:19, code:'ch', name:'Switzerland', currency:'CHF', symbol:'Fr', tax:8.1, active:true },
+            { id:20, code:'at', name:'Austria', currency:'EUR', symbol:'€', tax:20, active:true },
+            { id:21, code:'be', name:'Belgium', currency:'EUR', symbol:'€', tax:21, active:true },
+            { id:22, code:'pt', name:'Portugal', currency:'EUR', symbol:'€', tax:23, active:true },
+            { id:23, code:'gr', name:'Greece', currency:'EUR', symbol:'€', tax:24, active:true },
+            { id:24, code:'ie', name:'Ireland', currency:'EUR', symbol:'€', tax:23, active:true },
+            { id:25, code:'cz', name:'Czech Republic', currency:'CZK', symbol:'Kč', tax:21, active:true },
+            { id:26, code:'hu', name:'Hungary', currency:'HUF', symbol:'Ft', tax:27, active:true },
+            { id:27, code:'ro', name:'Romania', currency:'RON', symbol:'lei', tax:19, active:true },
+            { id:28, code:'ae', name:'United Arab Emirates', currency:'AED', symbol:'د.إ', tax:5, active:true },
+            { id:29, code:'sa', name:'Saudi Arabia', currency:'SAR', symbol:'﷼', tax:15, active:true },
+            { id:30, code:'kw', name:'Kuwait', currency:'KWD', symbol:'د.ك', tax:0, active:true },
+            { id:31, code:'qa', name:'Qatar', currency:'QAR', symbol:'﷼', tax:0, active:true },
+            { id:32, code:'il', name:'Israel', currency:'ILS', symbol:'₪', tax:17, active:true },
+            { id:33, code:'tr', name:'Turkey', currency:'TRY', symbol:'₺', tax:18, active:true },
+            { id:34, code:'eg', name:'Egypt', currency:'EGP', symbol:'£', tax:14, active:true },
+            { id:35, code:'ma', name:'Morocco', currency:'MAD', symbol:'د.م.', tax:20, active:true },
+            { id:36, code:'ng', name:'Nigeria', currency:'NGN', symbol:'₦', tax:7.5, active:true },
+            { id:37, code:'ke', name:'Kenya', currency:'KES', symbol:'KSh', tax:16, active:true },
+            { id:38, code:'jp', name:'Japan', currency:'JPY', symbol:'¥', tax:10, active:true },
+            { id:39, code:'kr', name:'South Korea', currency:'KRW', symbol:'₩', tax:10, active:true },
+            { id:40, code:'sg', name:'Singapore', currency:'SGD', symbol:'S$', tax:8, active:true },
+            { id:41, code:'my', name:'Malaysia', currency:'MYR', symbol:'RM', tax:10, active:true },
+            { id:42, code:'th', name:'Thailand', currency:'THB', symbol:'฿', tax:7, active:true },
+            { id:43, code:'vn', name:'Vietnam', currency:'VND', symbol:'₫', tax:10, active:true },
+            { id:44, code:'ph', name:'Philippines', currency:'PHP', symbol:'₱', tax:12, active:true },
+            { id:45, code:'id', name:'Indonesia', currency:'IDR', symbol:'Rp', tax:11, active:true },
+            { id:46, code:'au', name:'Australia', currency:'AUD', symbol:'A$', tax:10, active:true },
+            { id:47, code:'nz', name:'New Zealand', currency:'NZD', symbol:'NZ$', tax:15, active:true },
+            { id:48, code:'mx', name:'Mexico', currency:'MXN', symbol:'$', tax:16, active:true },
+            { id:49, code:'br', name:'Brazil', currency:'BRL', symbol:'R$', tax:18, active:true },
+            { id:50, code:'ar', name:'Argentina', currency:'ARS', symbol:'$', tax:21, active:true },
+            { id:51, code:'cl', name:'Chile', currency:'CLP', symbol:'$', tax:19, active:true },
+            { id:52, code:'co', name:'Colombia', currency:'COP', symbol:'$', tax:19, active:true },
+            { id:53, code:'pe', name:'Peru', currency:'PEN', symbol:'S/', tax:18, active:true },
+            { id:54, code:'uy', name:'Uruguay', currency:'UYU', symbol:'$U', tax:22, active:true },
+            { id:55, code:'cr', name:'Costa Rica', currency:'CRC', symbol:'₡', tax:13, active:true },
+            { id:56, code:'pa', name:'Panama', currency:'PAB', symbol:'B/.', tax:7, active:true }
+        ];
+
+        // ================= LOAD COUNTRIES =================
+        function loadCountries() {
+            const tbody = document.getElementById('countriesBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = countries.map(country => `
+                <tr>
+                    <td class="country-flag">${getFlag(country.code)}</td>
+                    <td>${country.name}</td>
+                    <td>${country.code.toUpperCase()}</td>
+                    <td><span class="currency-badge">${country.currency}</span></td>
+                    <td>${country.symbol}</td>
+                    <td>
+                        <input type="number" class="tax-input" value="${country.tax}" 
+                               step="0.1" min="0" max="100" data-id="${country.id}"
+                               onchange="updateTax(${country.id}, this.value)">
+                    </td>
+                    <td>
+                        <span class="currency-badge" style="background: ${country.active ? '#d4edda' : '#f8d7da'}; color: ${country.active ? '#155724' : '#721c24'};">
+                            ${country.active ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Helper function to get flag emoji from country code
+        function getFlag(code) {
+            const flagMap = {
+                'pk': '🇵🇰', 'in': '🇮🇳', 'bd': '🇧🇩', 'cn': '🇨🇳', 'it': '🇮🇹',
+                'ca': '🇨🇦', 'us': '🇺🇸', 'za': '🇿🇦', 'gb': '🇬🇧', 'de': '🇩🇪',
+                'fr': '🇫🇷', 'es': '🇪🇸', 'nl': '🇳🇱', 'se': '🇸🇪', 'no': '🇳🇴',
+                'dk': '🇩🇰', 'fi': '🇫🇮', 'pl': '🇵🇱', 'ch': '🇨🇭', 'at': '🇦🇹',
+                'be': '🇧🇪', 'pt': '🇵🇹', 'gr': '🇬🇷', 'ie': '🇮🇪', 'cz': '🇨🇿',
+                'hu': '🇭🇺', 'ro': '🇷🇴', 'ae': '🇦🇪', 'sa': '🇸🇦', 'kw': '🇰🇼',
+                'qa': '🇶🇦', 'il': '🇮🇱', 'tr': '🇹🇷', 'eg': '🇪🇬', 'ma': '🇲🇦',
+                'ng': '🇳🇬', 'ke': '🇰🇪', 'jp': '🇯🇵', 'kr': '🇰🇷', 'sg': '🇸🇬',
+                'my': '🇲🇾', 'th': '🇹🇭', 'vn': '🇻🇳', 'ph': '🇵🇭', 'id': '🇮🇩',
+                'au': '🇦🇺', 'nz': '🇳🇿', 'mx': '🇲🇽', 'br': '🇧🇷', 'ar': '🇦🇷',
+                'cl': '🇨🇱', 'co': '🇨🇴', 'pe': '🇵🇪', 'uy': '🇺🇾', 'cr': '🇨🇷',
+                'pa': '🇵🇦'
+            };
+            return flagMap[code] || '🌍';
+        }
+
+        // ================= ADMIN BANK ACCOUNT FUNCTIONS =================
+        function editBankAccount() {
+            document.querySelector('.bank-card').style.display = 'none';
+            document.getElementById('editBankForm').style.display = 'block';
+        }
+
+        function cancelEditBank() {
+            document.querySelector('.bank-card').style.display = 'block';
+            document.getElementById('editBankForm').style.display = 'none';
+        }
+
+        function saveBankAccount() {
+            const bankName = document.getElementById('bankName').value;
+            const accountHolder = document.getElementById('accountHolder').value;
+            const accountNumber = document.getElementById('accountNumber').value;
+            const confirmAccount = document.getElementById('confirmAccountNumber').value;
+            const routing = document.getElementById('routingNumber').value;
+            const swift = document.getElementById('swiftCode').value;
+            const currency = document.getElementById('bankCurrency').value;
+
+            if (accountNumber !== confirmAccount) {
+                alert('Account numbers do not match!');
+                return;
+            }
+
+            // Update display
+            document.getElementById('displayBankName').textContent = bankName;
+            document.getElementById('displayAccountHolder').textContent = accountHolder;
+            document.getElementById('displayAccountNumber').textContent = '••••' + accountNumber.slice(-4);
+            document.getElementById('displayRouting').textContent = routing;
+            document.getElementById('displaySwift').textContent = swift;
+            document.getElementById('displayCurrency').textContent = document.getElementById('bankCurrency').options[document.getElementById('bankCurrency').selectedIndex].text;
+
+            alert('Bank account updated successfully!');
+            cancelEditBank();
+        }
+
+        // ================= FILTER COUNTRIES =================
+        function filterCountries() {
+            const search = document.getElementById('countrySearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#countriesBody tr');
+            
+            rows.forEach(row => {
+                const countryName = row.cells[1].textContent.toLowerCase();
+                if (countryName.includes(search)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // ================= UPDATE TAX =================
+        function updateTax(id, value) {
+            console.log(`Updating tax for country ${id} to ${value}%`);
+        }
+
+        // ================= SAVE TAX RATES =================
+        function saveTaxRates() {
+            alert('Tax rates saved successfully!');
+        }
+
+        // ================= APPLY BULK TAX =================
+        function applyBulkTax() {
+            const region = document.getElementById('bulkTaxRegion').value;
+            if (!region) {
+                alert('Please select a region');
+                return;
+            }
+            
+            const rates = {
+                'europe': 20,
+                'asia': 15,
+                'americas': 13,
+                'middleeast': 5
+            };
+            
+            alert(`Applied ${rates[region]}% tax to all ${region} countries`);
+        }
+
+        // ================= TOGGLE PAYMENT METHOD =================
+        function togglePayment(element) {
+            element.classList.toggle('active');
+        }
+
+        // ================= COPY TO CLIPBOARD =================
+        function copyToClipboard(button) {
+            const input = button.parentElement.previousElementSibling;
+            input.select();
+            document.execCommand('copy');
+            alert('Copied to clipboard!');
+        }
+
+        // ================= TAB SWITCHING =================
+        function showTab(tabName) {
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // ================= AUTH CHECK =================
+        function checkAuth() {
+            const session = sessionStorage.getItem('adminSession');
+            if (!session) {
+                window.location.href = '/admin/login.html';
+            }
+        }
+
+        // ================= LOGOUT =================
+        function logout() {
+            if (confirm('Logout?')) {
+                sessionStorage.removeItem('adminSession');
+                localStorage.removeItem('adminUser');
+                window.location.href = '/admin/login.html';
+            }
+        }
+
+        // ================= INITIALIZE =================
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadCountries();
+        });
+    </script>
+</body>
+</html>

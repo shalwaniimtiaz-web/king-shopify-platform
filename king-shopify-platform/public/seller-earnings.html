@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Earnings - King Shopify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* ================= FIXED HEADER LAYERING ================= */
+        .top-bar {
+            background: #131921;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .category-nav-container {
+            background: #232f3e;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            padding: 10px 20px;
+            overflow: visible;
+            white-space: nowrap;
+        }
+
+        .category-nav {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropbtn {
+            color: white;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .dropbtn:hover {
+            background: #ff9900;
+            color: #232f3e;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 280px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            border-radius: 8px;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            z-index: 2000;
+        }
+
+        .dropdown:hover > .dropdown-content {
+            display: block;
+        }
+
+        .category-section {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-section:last-child {
+            border-bottom: none;
+        }
+
+        .category-section h4 {
+            color: #ff9900;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .dropdown-content a {
+            display: block;
+            padding: 8px 16px;
+            text-decoration: none;
+            color: #333;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+            padding-left: 20px;
+        }
+
+        .sell-btn {
+            color: #ff9900 !important;
+            font-weight: bold;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff9900;
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 20px;
+            display: flex;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            background: #ff9900;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .breadcrumb {
+            margin-top: 120px;
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: #ff9900;
+        }
+
+        /* Dashboard layout */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+        }
+
+        .dashboard-sidebar {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .seller-info {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .seller-avatar {
+            width: 80px;
+            height: 80px;
+            background: #f5f5f5;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #999;
+        }
+
+        .seller-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .seller-email {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu a:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+        }
+
+        .sidebar-menu a.active {
+            background: #ff9900;
+            color: white;
+        }
+
+        .dashboard-main {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 30px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .page-header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .withdraw-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .withdraw-btn:hover {
+            background: #218838;
+        }
+
+        .earnings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .earning-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .earning-card.pending {
+            background: linear-gradient(135deg, #f6b868 0%, #ff9f43 100%);
+        }
+
+        .earning-card.withdrawn {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+
+        .earning-card h3 {
+            font-size: 16px;
+            font-weight: normal;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .earning-amount {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .earning-label {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .transactions-section, .withdrawal-history {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h3 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .transactions-table, .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transactions-table th, .history-table th {
+            text-align: left;
+            padding: 15px 12px;
+            background: #f8f9fa;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .transactions-table td, .history-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+
+        .transaction-status, .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-completed, .badge-success { background: #d4edda; color: #155724; }
+        .status-pending, .badge-warning { background: #fff3cd; color: #856404; }
+        .status-processing, .badge-info { background: #cce5ff; color: #004085; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            max-width: 500px;
+            width: 90%;
+            padding: 30px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close:hover {
+            color: #ff9900;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .cancel-btn {
+            padding: 12px 30px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            color: #666;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .confirm-btn {
+            padding: 12px 30px;
+            background: #28a745;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        footer {
+            background: #232f3e;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 40px;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 15px;
+            color: #ff9900;
+        }
+
+        .footer-col a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #3a4553;
+            color: #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .top-bar { flex-direction: column; gap: 10px; position: relative; }
+            .category-nav-container { position: relative; top: auto; overflow-x: auto; }
+            .breadcrumb { margin-top: 0; }
+            .dashboard-container { grid-template-columns: 1fr; }
+            .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .transactions-table, .history-table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify<span>.com</span></div>
+        <div class="search-bar">
+            <input type="text" placeholder="Search products..." id="searchInput">
+            <button onclick="searchProducts()">🔍 Search</button>
+        </div>
+        <div class="nav-links">
+            <div class="dropdown">
+                <button class="dropbtn">👤 Account ▼</button>
+                <div class="dropdown-content">
+                    <a href="/login.html">Login</a>
+                    <a href="/seller-register.html">Register</a>
+                    <a href="/seller-payment.html">Payment Settings</a>
+                    <a href="/seller-withdraw.html">Withdraw Funds</a>
+                    <a href="/seller-dashboard.html">📊 Dashboard</a>
+                    <a href="#" onclick="logout()" style="color:#dc3545;">🚪 Logout</a>
+                </div>
+            </div>
+            <a href="/cart.html" class="dropbtn">🛒 Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+
+    <!-- Category Navigation (simplified – you can replace with your full list) -->
+    <div class="category-nav-container">
+        <div class="category-nav">
+            <a href="/category.html?cat=1" class="dropbtn">Electronics</a>
+            <a href="/category.html?cat=2" class="dropbtn">Fashion</a>
+            <a href="/category.html?cat=13" class="dropbtn">Home & Garden</a>
+            <a href="/category.html?cat=50" class="dropbtn">Sports</a>
+            <a href="/category.html?cat=60" class="dropbtn">Courses</a>
+            <a href="/seller-register.html" class="dropbtn sell-btn">🔥 Sell on King Shopify</a>
+        </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="/">Home</a> › 
+        <a href="/seller-dashboard.html">Seller Dashboard</a> › 
+        <span>Earnings</span>
+    </div>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="dashboard-sidebar">
+            <div class="seller-info">
+                <div class="seller-avatar">👤</div>
+                <div class="seller-name" id="sellerName">Loading...</div>
+                <div class="seller-email" id="sellerEmail">Loading...</div>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="/seller-dashboard.html">📊 Dashboard</a></li>
+                <li><a href="/seller-products.html">📦 Products</a></li>
+                <li><a href="/seller-orders.html">🛒 Orders</a></li>
+                <li><a href="#" class="active">💰 Earnings</a></li>
+                <li><a href="/seller-payment.html">💳 Payment Settings</a></li>
+                <li><a href="/seller-withdraw.html">💸 Withdraw Funds</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="dashboard-main">
+            <div class="page-header">
+                <h1>Earnings Overview</h1>
+                <button class="withdraw-btn" onclick="openWithdrawModal()">
+                    <span>💸</span> Withdraw Funds
+                </button>
+            </div>
+
+            <!-- Earnings Cards -->
+            <div class="earnings-grid">
+                <div class="earning-card">
+                    <h3>Total Earnings</h3>
+                    <div class="earning-amount" id="totalEarnings">$0.00</div>
+                    <div class="earning-label">Lifetime sales</div>
+                </div>
+                <div class="earning-card pending">
+                    <h3>Pending Balance</h3>
+                    <div class="earning-amount" id="pendingBalance">$0.00</div>
+                    <div class="earning-label">Awaiting clearance</div>
+                </div>
+                <div class="earning-card withdrawn">
+                    <h3>Available for Withdrawal</h3>
+                    <div class="earning-amount" id="availableBalance">$0.00</div>
+                    <div class="earning-label">Ready to withdraw</div>
+                </div>
+                <div class="earning-card">
+                    <h3>Withdrawn Total</h3>
+                    <div class="earning-amount" id="withdrawnTotal">$0.00</div>
+                    <div class="earning-label">Already withdrawn</div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="transactions-section">
+                <div class="section-header">
+                    <h3>Recent Transactions</h3>
+                </div>
+                <table class="transactions-table">
+                    <thead>
+                        <tr><th>Order #</th><th>Date</th><th>Items</th><th>Amount</th><th>Commission</th><th>Your Earnings</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="transactionsList">
+                        <tr><td colspan="7" style="text-align:center;">Loading transactions...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Withdrawal History -->
+            <div class="withdrawal-history">
+                <div class="section-header">
+                    <h3>Withdrawal History</h3>
+                </div>
+                <table class="history-table">
+                    <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th><th>Transaction ID</th></tr></thead>
+                    <tbody id="withdrawalHistory">
+                        <tr><td colspan="5" style="text-align:center;">Loading history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdrawal Modal -->
+    <div id="withdrawModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Request Withdrawal</h2>
+                <span class="close" onclick="closeWithdrawModal()">&times;</span>
+            </div>
+            <form onsubmit="event.preventDefault(); requestWithdrawal()">
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="withdrawAmount" placeholder="Enter amount" min="10" step="0.01" required>
+                    <small style="color: #666;">Available balance: <span id="modalAvailableBalance">$0.00</span></small>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="paymentMethod" required>
+                        <option value="">Select payment method</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="jazzcash">JazzCash</option>
+                        <option value="easypaisa">EasyPaisa</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Account Details</label>
+                    <input type="text" id="accountDetails" placeholder="Account number / Mobile number" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" onclick="closeWithdrawModal()">Cancel</button>
+                    <button type="submit" class="confirm-btn">Request Withdrawal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col"><h4>Get to Know Us</h4><a href="/about.html">About Us</a><a href="/careers.html">Careers</a></div>
+            <div class="footer-col"><h4>Make Money with Us</h4><a href="/seller-register.html">Sell on King Shopify</a></div>
+            <div class="footer-col"><h4>Payment Methods</h4><a href="/bank-transfer.html">Bank Transfer</a><a href="/jazzcash.html">JazzCash</a><a href="/easypaisa.html">EasyPaisa</a></div>
+            <div class="footer-col"><h4>Let Us Help You</h4><a href="/account.html">Your Account</a><a href="/order-history.html">Your Orders</a></div>
+        </div>
+        <div class="copyright">© 2026 King Shopify. All rights reserved.</div>
+    </footer>
+
+    <script>
+        const API_BASE = 'https://yourdomain.com';
+        let sellerId = null;
+
+        // Authentication check
+        (function() {
+            const token = localStorage.getItem('userToken');
+            const userType = localStorage.getItem('userType');
+            if (!token || userType !== 'seller') {
+                alert('Please login as a seller to access this page.');
+                window.location.href = '/login.html';
+                return;
+            }
+            // Get store ID from localStorage (set during login)
+            sellerId = localStorage.getItem('seller_store_id');
+            if (!sellerId) {
+                // fallback: try to extract from userData
+                const userData = localStorage.getItem('userData');
+                if (userData) {
+                    try {
+                        const user = JSON.parse(userData);
+                        sellerId = user.id;
+                    } catch(e) {}
+                }
+            }
+            if (!sellerId) {
+                alert('Seller information not found. Please login again.');
+                window.location.href = '/login.html';
+            }
+        })();
+
+        async function loadSellerInfo() {
+            try {
+                const res = await fetch(`${API_BASE}/api/seller/settings/${sellerId}`);
+                const data = await res.json();
+                if (data.success && data.settings) {
+                    document.getElementById('sellerName').textContent = data.settings.store_name || 'My Store';
+                    document.getElementById('sellerEmail').textContent = data.settings.store_email || '';
+                }
+            } catch(e) { console.error('Error loading seller info:', e); }
+        }
+
+        async function loadSellerBalance() {
+            try {
+                const res = await fetch(`${API_BASE}/api/seller/balance/${sellerId}`);
+                const data = await res.json();
+                if (data.success && data.balance) {
+                    const bal = data.balance;
+                    document.getElementById('totalEarnings').textContent = `$${parseFloat(bal.total_earnings || 0).toFixed(2)}`;
+                    document.getElementById('pendingBalance').textContent = `$${parseFloat(bal.pending_balance || 0).toFixed(2)}`;
+                    document.getElementById('availableBalance').textContent = `$${parseFloat(bal.available_balance || 0).toFixed(2)}`;
+                    document.getElementById('withdrawnTotal').textContent = `$${parseFloat(bal.withdrawn_total || 0).toFixed(2)}`;
+                    document.getElementById('modalAvailableBalance').textContent = `$${parseFloat(bal.available_balance || 0).toFixed(2)}`;
+                }
+            } catch(e) { console.error('Error loading balance:', e); }
+        }
+
+        async function loadTransactions() {
+            try {
+                const res = await fetch(`${API_BASE}/api/seller/orders/${sellerId}`);
+                const data = await res.json();
+                const tbody = document.getElementById('transactionsList');
+                if (!data.success || !data.orders || data.orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No transactions found</td></tr>';
+                    return;
+                }
+                const orders = data.orders.slice(0, 10);
+                tbody.innerHTML = orders.map(order => {
+                    const date = new Date(order.created_at).toLocaleDateString();
+                    const amount = parseFloat(order.total_amount || 0);
+                    const commission = amount * 0.10; // 10% platform fee
+                    const earnings = amount - commission;
+                    let statusClass = 'status-processing';
+                    if (order.order_status === 'delivered') statusClass = 'status-completed';
+                    else if (order.order_status === 'pending') statusClass = 'status-pending';
+                    return `<tr>
+                        <td>#${order.order_number}</td>
+                        <td>${date}</td>
+                        <td>Order #${order.id}</td>
+                        <td>$${amount.toFixed(2)}</td>
+                        <td>$${commission.toFixed(2)}</td>
+                        <td>$${earnings.toFixed(2)}</td>
+                        <td><span class="transaction-status ${statusClass}">${order.order_status}</span></td>
+                    </tr>`;
+                }).join('');
+            } catch(e) { console.error('Error loading transactions:', e); }
+        }
+
+        async function loadWithdrawalHistory() {
+            try {
+                const res = await fetch(`${API_BASE}/api/seller/withdrawals/${sellerId}`);
+                const data = await res.json();
+                const tbody = document.getElementById('withdrawalHistory');
+                if (!data.success || !data.withdrawals || data.withdrawals.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No withdrawal history</td></tr>';
+                    return;
+                }
+                const withdrawals = data.withdrawals.slice(0, 10);
+                tbody.innerHTML = withdrawals.map(w => {
+                    const date = new Date(w.created_at).toLocaleDateString();
+                    let statusClass = 'badge-info';
+                    if (w.withdrawal_status === 'completed') statusClass = 'badge-success';
+                    else if (w.withdrawal_status === 'pending') statusClass = 'badge-warning';
+                    return `<tr>
+                        <td>${date}</td>
+                        <td>$${parseFloat(w.amount).toFixed(2)}</td>
+                        <td>${w.account_type || 'Bank Transfer'}</td>
+                        <td><span class="badge ${statusClass}">${w.withdrawal_status}</span></td>
+                        <td>${w.transaction_id || '-'}</td>
+                    </tr>`;
+                }).join('');
+            } catch(e) { console.error('Error loading withdrawals:', e); }
+        }
+
+        // Withdrawal modal
+        function openWithdrawModal() {
+            document.getElementById('withdrawModal').style.display = 'block';
+        }
+        function closeWithdrawModal() {
+            document.getElementById('withdrawModal').style.display = 'none';
+        }
+        async function requestWithdrawal() {
+            const amount = document.getElementById('withdrawAmount').value;
+            const method = document.getElementById('paymentMethod').value;
+            const accountDetails = document.getElementById('accountDetails').value;
+            if (!amount || !method || !accountDetails) {
+                alert('Please fill all fields');
+                return;
+            }
+            // For simplicity, we use a placeholder payment_account_id = 1.
+            // In a real scenario, you would let the seller select from their saved accounts.
+            const payload = {
+                seller_id: sellerId,
+                amount: parseFloat(amount),
+                payment_account_id: 1,
+                account_type: method,
+                account_details: { account_number: accountDetails }
+            };
+            try {
+                const res = await fetch(`${API_BASE}/api/seller/withdrawals`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Withdrawal request submitted successfully!');
+                    closeWithdrawModal();
+                    loadSellerBalance();
+                    loadWithdrawalHistory();
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            } catch(err) {
+                console.error(err);
+                alert('Network error. Please try again.');
+            }
+        }
+
+        function searchProducts() {
+            const q = document.getElementById('searchInput').value.trim();
+            if (q) window.location.href = `/search.html?q=${encodeURIComponent(q)}`;
+        }
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((s, i) => s + (i.quantity || 1), 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            loadSellerInfo();
+            loadSellerBalance();
+            loadTransactions();
+            loadWithdrawalHistory();
+        });
+        window.onclick = function(e) {
+            const modal = document.getElementById('withdrawModal');
+            if (e.target === modal) modal.style.display = 'none';
+        };
+    </script>
+</body>
+</html>

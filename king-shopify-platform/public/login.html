@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - King Shopify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff9900;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: #232f3e;
+            font-size: 14px;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .user-type {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: #f5f5f5;
+            padding: 5px;
+            border-radius: 50px;
+        }
+
+        .user-type-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 50px;
+            background: transparent;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .user-type-btn.active {
+            background: #ff9900;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #ff9900;
+            outline: none;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+        }
+
+        .forgot-link {
+            color: #ff9900;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ff9900;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .login-btn:hover {
+            background: #f7ca00;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,153,0,0.3);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .register-link {
+            text-align: center;
+            color: #666;
+        }
+
+        .register-link a {
+            color: #ff9900;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        .back-to-home {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-to-home a {
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify<span>.com</span></div>
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Login to your account</p>
+
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <div class="user-type">
+            <button class="user-type-btn active" onclick="switchUserType('customer')" id="customerBtn">Customer</button>
+            <button class="user-type-btn" onclick="switchUserType('seller')" id="sellerBtn">Seller</button>
+        </div>
+
+        <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email" value="ahad99tv@gmail.com" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter your password" value="admin123" required>
+            </div>
+
+            <div class="remember-forgot">
+                <label class="remember">
+                    <input type="checkbox" id="remember"> Remember me
+                </label>
+                <a href="#" class="forgot-link" onclick="alert('Please contact support to reset your password')">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">Login</button>
+
+            <p class="register-link">
+                Don't have an account? <a href="#" id="registerLink" onclick="redirectToRegister()">Register here</a>
+            </p>
+
+            <div class="back-to-home">
+                <a href="/">← Back to Home</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const API_BASE = 'https://yourdomain.com';
+        let userType = 'customer';
+
+        function switchUserType(type) {
+            userType = type;
+            document.getElementById('customerBtn').classList.remove('active');
+            document.getElementById('sellerBtn').classList.remove('active');
+            
+            if (type === 'customer') {
+                document.getElementById('customerBtn').classList.add('active');
+            } else {
+                document.getElementById('sellerBtn').classList.add('active');
+            }
+        }
+
+        function redirectToRegister() {
+            if (userType === 'customer') {
+                window.location.href = '/customer-register.html';
+            } else {
+                window.location.href = '/seller-register.html';
+            }
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            const btn = document.getElementById('loginBtn');
+            const originalText = btn.textContent;
+            btn.textContent = 'Logging in...';
+            btn.disabled = true;
+
+            try {
+                let endpoint = userType === 'customer' 
+                    ? `${API_BASE}/api/customers/login` 
+                    : `${API_BASE}/api/seller/login`;
+
+                console.log('Logging in with:', { email, userType });
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                console.log('Login response:', data);
+
+                if (data.success) {
+                    showSuccess('Login successful! Redirecting...');
+                    
+                    // Save cart and wishlist before clearing
+                    const cart = localStorage.getItem('cart');
+                    const wishlist = localStorage.getItem('wishlist');
+                    
+                    // Clear only authentication data, not entire localStorage
+                    localStorage.removeItem('userToken');
+                    localStorage.removeItem('userData');
+                    localStorage.removeItem('userType');
+                    localStorage.removeItem('customer_id');
+                    localStorage.removeItem('seller_store_id');
+                    
+                    // Restore cart and wishlist
+                    if (cart) localStorage.setItem('cart', cart);
+                    if (wishlist) localStorage.setItem('wishlist', wishlist);
+                    
+                    // Store token and user type
+                    localStorage.setItem('userToken', data.token);
+                    localStorage.setItem('userType', userType);
+                    if (userType === 'customer') {
+                        const userData = data.user || data.customer;
+                        localStorage.setItem('userData', JSON.stringify(userData));
+                        localStorage.setItem('customer_id', userData?.id);
+                        
+                        console.log('Customer data stored, redirecting to account page...');
+                        
+                        setTimeout(() => {
+                            window.location.href = '/account.html';
+                        }, 500);
+                    } else {
+                        const sellerData = data.seller || data.store;
+                        localStorage.setItem('userData', JSON.stringify(sellerData));
+                        localStorage.setItem('seller_store_id', sellerData?.id);
+                        
+                        console.log('Seller data stored, redirecting to dashboard...');
+                        
+                        setTimeout(() => {
+                            window.location.href = '/seller-dashboard.html';
+                        }, 500);
+                    }
+                    
+                } else {
+                    showError(data.error || data.message || 'Invalid email or password');
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                showError('Connection error. Please try again.');
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => errorDiv.style.display = 'none', 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+        }
+
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('userToken');
+            const savedUserType = localStorage.getItem('userType');
+            
+            if (token && savedUserType) {
+                console.log('Already logged in as:', savedUserType);
+                if (savedUserType === 'customer') {
+                    window.location.href = '/account.html';
+                } else if (savedUserType === 'seller') {
+                    window.location.href = '/seller-dashboard.html';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

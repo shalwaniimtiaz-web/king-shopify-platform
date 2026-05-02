@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>King Shopify - World's Best Marketplace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: #131921;
+            color: white;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 50px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff9900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: white;
+            font-size: 12px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 15px;
+            display: flex;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+            font-size: 14px;
+        }
+
+        .search-bar button {
+            padding: 8px 16px;
+            background: #ff9900;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .dropbtn {
+            color: white;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .dropbtn:hover {
+            background: #ff9900;
+            color: #232f3e;
+        }
+
+        /* Category Nav */
+        .category-nav-container {
+            background: #232f3e;
+            position: fixed;
+            top: 50px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            padding: 8px 20px;
+            overflow: visible;
+            white-space: nowrap;
+            height: 45px;
+        }
+
+        .category-nav {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            height: 100%;
+            flex-wrap: nowrap;
+        }
+
+        .category-nav .dropbtn {
+            font-size: 12px;
+            padding: 5px 8px;
+        }
+
+        /* Dropdown - CRITICAL FOR HIDE/SHOW */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 250px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            border-radius: 8px;
+            max-height: 450px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            z-index: 2000;
+        }
+
+        .dropdown:hover > .dropdown-content {
+            display: block;
+        }
+
+        .category-section {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-section:last-child {
+            border-bottom: none;
+        }
+
+        .category-section h4 {
+            color: #ff9900;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .dropdown-content a {
+            display: block;
+            padding: 6px 12px;
+            text-decoration: none;
+            color: #333;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+            padding-left: 16px;
+        }
+
+        .sell-btn {
+            color: #ff9900 !important;
+            font-weight: bold;
+        }
+
+        .sell-btn:hover {
+            background: #ff9900 !important;
+            color: #232f3e !important;
+        }
+
+        /* Hero Section - COMPACT VERSION */
+        .hero-section {
+            margin-top: 95px; /* 50px topbar + 45px category */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            min-height: 280px;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 0.8fr;
+            gap: 30px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .hero-text h1 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .hero-text h1 span {
+            color: #ff9900;
+        }
+
+        .hero-text p {
+            font-size: 15px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+            display: inline-block;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #ff9900;
+            color: #232f3e;
+        }
+
+        .btn-primary:hover {
+            background: #f7ca00;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .hero-image {
+            height: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Stats Section - COMPACT */
+        .stats-section {
+            padding: 30px 20px;
+            background: white;
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .stat-number {
+            font-size: 26px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* Footer - COMPACT */
+        footer {
+            background: #232f3e;
+            color: white;
+            padding: 30px 20px 10px;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .footer-col h4 {
+            color: #ff9900;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .footer-col a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .footer-col a:hover {
+            color: #ff9900;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 15px;
+            border-top: 1px solid #3a4553;
+            color: #ddd;
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media(max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+            }
+            .hero-image {
+                height: 180px;
+            }
+        }
+
+        @media(max-width: 768px) {
+            .top-bar {
+                height: auto;
+                flex-direction: column;
+                padding: 8px;
+                position: relative;
+            }
+            .category-nav-container {
+                position: relative;
+                top: auto;
+                overflow-x: auto;
+                height: auto;
+            }
+            .hero-section {
+                margin-top: 0;
+            }
+            .stats-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify<span>.com</span></div>
+        
+        <div class="search-bar">
+            <input type="text" placeholder="Search products..." id="searchInput">
+            <button onclick="searchProducts()">Search</button>
+        </div>
+        
+        <div class="nav-links">
+            <div class="dropdown">
+                <button class="dropbtn">Account ▼</button>
+                <div class="dropdown-content">
+                    <a href="/account.html">My Account</a>
+                    <a href="/order-history.html">My Orders</a>
+                    <a href="/wishlist.html">Wishlist</a>
+                    <a href="/login.html">Login</a>
+                    <a href="/customer-register.html">Register as Customer</a>
+                    <a href="/seller-dashboard.html">Seller Dashboard</a>
+                </div>
+            </div>
+            <a href="/cart.html" class="dropbtn">Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+
+    <!-- Category Navigation (Keep all your existing category links, they're fine) -->
+ <div class="category-nav-container">
+    <div id="dynamicCategoryNav" class="category-nav">
+        <div style="color: white; padding: 5px;">Loading categories...</div>
+    </div>
+</div>
+
+    <!-- Hero Section - FIXED AND COMPACT -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Shop Smarter, <span>Live Better</span></h1>
+                <p>Join millions of shoppers across 56 countries. Discover amazing deals on millions of products.</p>
+                <div class="hero-buttons">
+                    <a href="/category.html?cat=all" class="btn btn-primary">Start Shopping 🛒</a>
+                    <a href="/seller-register.html" class="btn btn-secondary">Start Selling 👑</a>
+                    <a href="/customer-register.html" class="btn btn-secondary">📝 Register as a Customer</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Shopping">
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number" id="totalCustomers">2M+</div>
+                <div class="stat-label">Happy Customers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-number" id="totalProducts">50K+</div>
+                <div class="stat-label">Products</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏪</div>
+                <div class="stat-number" id="totalSellers">10K+</div>
+                <div class="stat-label">Sellers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🚚</div>
+                <div class="stat-number" id="dailyOrders">100K+</div>
+                <div class="stat-label">Daily Orders</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <<footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>Get to Know Us</h4>
+            <a href="/about.html">About Us</a>
+            <a href="/careers.html">Careers</a>
+        </div>
+        <div class="footer-col">
+            <h4>Make Money with Us</h4>
+            <a href="/seller-register.html">Sell on King Shopify</a>
+            <a href="/partner.html">Become a Partner</a>
+        </div>
+        <div class="footer-col">
+            <h4>Payment Methods</h4>
+            <a href="/bank-transfer.html">Bank Transfer</a>
+            <a href="/jazzcash.html">JazzCash</a>
+            <a href="/easypaisa.html">EasyPaisa</a>
+        </div>
+        <div class="footer-col">
+            <h4>Seller Support</h4>
+            <a href="/seller-help.html">Help Center</a>
+            <a href="/contact.html">Contact Us</a>
+        </div>
+        <div class="footer-col">
+            <h4>Let Us Help You</h4>
+            <a href="/account.html">Your Account</a>
+            <a href="/order-history.html">Your Orders</a>
+            <a href="/address-book.html">Address Book</a>
+        </div>
+    </div>
+    <div class="copyright">
+        © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+    </div>
+</footer>
+
+    <script>
+        // Update cart count
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        // Fixed search function
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (query) {
+                window.location.href = '/search.html?q=' + encodeURIComponent(query);
+            } else {
+                alert('Please enter a search term');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+        });
+async function buildCategoryNav() {
+        const container = document.getElementById('dynamicCategoryNav');
+        try {
+            const res = await fetch('/api/categories');
+            const data = await res.json();
+            if (!data.success) throw new Error();
+            const categories = data.categories;
+
+            // Group categories by parent_id
+            const topLevel = categories.filter(c => !c.parent_id);
+            const children = {};
+            categories.forEach(c => {
+                if (c.parent_id) {
+                    if (!children[c.parent_id]) children[c.parent_id] = [];
+                    children[c.parent_id].push(c);
+                }
+            });
+
+            let html = '';
+            topLevel.forEach(parent => {
+                const childCats = children[parent.id] || [];
+                if (childCats.length === 0) {
+                    // No subcategories – simple link
+                    html += `<a href="/category.html?cat=${parent.id}" class="dropbtn">${escapeHtml(parent.name)}</a>`;
+                } else {
+                    // Has subcategories – create dropdown
+                    // Group children by their own parent? For simplicity, just list them.
+                    let dropdownHtml = `<div class="dropdown"><button class="dropbtn">${escapeHtml(parent.name)} ▼</button>`;
+                    dropdownHtml += `<div class="dropdown-content">`;
+                    // Optional: you could group sub‑subcategories, but for now just list them.
+                    childCats.forEach(child => {
+                        dropdownHtml += `<a href="/category.html?cat=${child.id}">${escapeHtml(child.name)}</a>`;
+                    });
+                    dropdownHtml += `</div></div>`;
+                    html += dropdownHtml;
+                }
+            });
+            container.innerHTML = html;
+        } catch (err) {
+            container.innerHTML = '<a href="#" style="color:white;">Failed to load categories</a>';
+            console.error(err);
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Run after page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        buildCategoryNav();
+        // Keep your existing cart count update, etc.
+    });
+    </script>
+</body>
+</html>

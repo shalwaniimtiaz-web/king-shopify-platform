@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - King Shopify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: #131921;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 60px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff9900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 20px;
+            display: flex;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            background: #ff9900;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .dropbtn {
+            color: white;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        .dropbtn:hover {
+            background: #ff9900;
+            color: #232f3e;
+        }
+
+        /* Category Nav */
+        .category-nav-container {
+            background: #232f3e;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            padding: 10px 20px;
+            overflow: visible;
+            white-space: nowrap;
+            height: 50px;
+        }
+
+        .category-nav {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            height: 100%;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 280px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            border-radius: 8px;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            z-index: 2000;
+        }
+
+        .dropdown:hover > .dropdown-content {
+            display: block;
+        }
+
+        .category-section {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-section:last-child {
+            border-bottom: none;
+        }
+
+        .category-section h4 {
+            color: #ff9900;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .dropdown-content a {
+            display: block;
+            padding: 8px 16px;
+            text-decoration: none;
+            color: #333;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background: #f5f5f5;
+            color: #ff9900;
+            padding-left: 20px;
+        }
+
+        .sell-btn {
+            color: #ff9900 !important;
+            font-weight: bold;
+        }
+
+        .sell-btn:hover {
+            background: #ff9900 !important;
+            color: #232f3e !important;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            margin-top: 110px;
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: #ff9900;
+        }
+
+        /* Orders Container */
+        .orders-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .orders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .orders-header h1 {
+            color: #333;
+            font-size: 32px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .filter-tab:hover {
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+
+        .filter-tab.active {
+            background: #ff9900;
+            color: white;
+            border-color: #ff9900;
+        }
+
+        /* Orders Table */
+        .orders-table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .orders-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            color: #333;
+            font-weight: bold;
+            border-bottom: 2px solid #ff9900;
+        }
+
+        .orders-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+
+        .orders-table tr:hover td {
+            background: #f5f5f5;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            min-width: 90px;
+            text-align: center;
+        }
+
+        .status-pending { 
+            background: #FFE5B4; 
+            color: #B45F06; 
+            border: 1px solid #FF9900;
+        }
+
+        .status-processing { 
+            background: #B8DAFF; 
+            color: #004085; 
+            border: 1px solid #004085;
+        }
+
+        .status-shipped { 
+            background: #C3E6CB; 
+            color: #155724; 
+            border: 1px solid #155724;
+        }
+
+        .status-delivered { 
+            background: #28A745; 
+            color: white; 
+            border: 1px solid #1E7E34;
+        }
+
+        .status-cancelled { 
+            background: #F5C6CB; 
+            color: #721C24; 
+            border: 1px solid #721C24;
+        }
+
+        .view-link {
+            color: #ff9900;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 5px 10px;
+            border: 1px solid #ff9900;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .view-link:hover {
+            background: #ff9900;
+            color: white;
+        }
+
+        .empty-orders {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .empty-orders h3 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .empty-orders p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .shop-now-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: #ff9900;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .shop-now-btn:hover {
+            background: #f7ca00;
+            transform: scale(1.05);
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff9900;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Test Order Button */
+        .test-order-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 20px;
+        }
+
+        .test-order-btn:hover {
+            background: #218838;
+        }
+
+        /* Footer */
+        footer {
+            background: #232f3e;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 40px;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 15px;
+            color: #ff9900;
+        }
+
+        .footer-col a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .footer-col a:hover {
+            color: #ff9900;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #3a4553;
+            color: #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                height: auto;
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px;
+            }
+            .category-nav-container {
+                top: auto;
+                position: relative;
+                height: auto;
+                overflow-x: auto;
+            }
+            .breadcrumb {
+                margin-top: 0;
+            }
+            .orders-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify<span>.com</span></div>
+        
+        <div class="search-bar">
+            <input type="text" placeholder="Search products..." id="searchInput">
+            <button onclick="searchProducts()">🔍 Search</button>
+        </div>
+        
+        <div class="nav-links" id="customerNavLinks">
+            <a href="/cart.html" class="dropbtn">🛒 Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+
+    <!-- Category Navigation -->
+    <div class="category-nav-container">
+        <div class="category-nav">
+            <!-- Add your category navigation here -->
+        </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="/">Home</a> › 
+        <a href="/account.html">My Account</a> › 
+        <span>My Orders</span>
+    </div>
+
+    <!-- Orders Container -->
+    <div class="orders-container">
+        <div class="orders-header">
+            <h1>My Orders</h1>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterOrders('all')">All Orders</button>
+                    <button class="filter-tab" onclick="filterOrders('pending')">Pending</button>
+                    <button class="filter-tab" onclick="filterOrders('processing')">Processing</button>
+                    <button class="filter-tab" onclick="filterOrders('shipped')">Shipped</button>
+                    <button class="filter-tab" onclick="filterOrders('delivered')">Delivered</button>
+                    <button class="filter-tab" onclick="filterOrders('cancelled')">Cancelled</button>
+                </div>
+                <button class="test-order-btn" onclick="createTestOrder()">+ Create Test Order</button>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="orders-table-wrapper">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersList">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px;">
+                            <div class="loading-spinner">
+                                <div class="spinner"></div>
+                                <p>Loading your orders...</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="/about.html">About Us</a>
+                <a href="/careers.html">Careers</a>
+            </div>
+            <div class="footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="/seller-register.html">Sell on King Shopify</a>
+            </div>
+            <div class="footer-col">
+                <h4>Payment Methods</h4>
+                <a href="/bank-transfer.html">Bank Transfer</a>
+                <a href="/jazzcash.html">JazzCash</a>
+                <a href="/easypaisa.html">EasyPaisa</a>
+            </div>
+            <div class="footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="/account.html">Your Account</a>
+                <a href="/order-history.html">Your Orders</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+        let allOrders = [];
+        let currentCustomerId = null;
+
+        // Get customer ID from localStorage
+        function getCustomerId() {
+            try {
+                // Try multiple sources
+                const userData = localStorage.getItem('userData');
+                if (userData) {
+                    const user = JSON.parse(userData);
+                    if (user && user.id) return user.id;
+                }
+                
+                const customerId = localStorage.getItem('customer_id');
+                if (customerId) return parseInt(customerId);
+                
+                // Check login response format
+                const token = localStorage.getItem('userToken');
+                if (token) {
+                    // Try to decode JWT to get ID (simplified)
+                    const base64Url = token.split('.')[1];
+                    if (base64Url) {
+                        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                        const payload = JSON.parse(window.atob(base64));
+                        if (payload && payload.id) return payload.id;
+                    }
+                }
+            } catch (e) {
+                console.error('Error getting customer ID:', e);
+            }
+            return null;
+        }
+
+        // Update cart count
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        // Search products
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (query) {
+                window.location.href = `/search.html?q=${encodeURIComponent(query)}`;
+            } else {
+                alert('Please enter a search term');
+            }
+        }
+
+        // Load orders from API
+        async function loadOrders() {
+            const customerId = getCustomerId();
+            console.log('Customer ID from storage:', customerId);
+            
+            if (!customerId) {
+                document.getElementById('ordersList').innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px;">
+                            <div class="empty-orders">
+                                <div class="empty-icon">🔐</div>
+                                <h3>Please Login</h3>
+                                <p>You need to be logged in to view your orders.</p>
+                                <a href="/login.html" class="shop-now-btn">Login</a>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            try {
+                console.log(`Loading orders for customer: ${customerId}`);
+                const response = await fetch(`${API_BASE}/api/customers/${customerId}/orders`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Orders data received:', data);
+                
+                if (data.success && data.orders && data.orders.length > 0) {
+                    allOrders = data.orders;
+                    displayOrders(allOrders);
+                } else {
+                    // Show empty state with option to create test order
+                    document.getElementById('ordersList').innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px;">
+                                <div class="empty-orders">
+                                    <div class="empty-icon">📦</div>
+                                    <h3>No orders yet</h3>
+                                    <p>You haven't placed any orders yet. Click "Create Test Order" to add a sample order.</p>
+                                    <button onclick="createTestOrder()" class="shop-now-btn" style="border: none; cursor: pointer; margin-top: 20px;">+ Create Test Order</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersList').innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px;">
+                            <div class="empty-orders">
+                                <div class="empty-icon">❌</div>
+                                <h3>Error loading orders</h3>
+                                <p>${error.message}</p>
+                                <button onclick="loadOrders()" class="shop-now-btn" style="border: none; cursor: pointer;">Retry</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Display orders in table
+function displayOrders(orders) {
+    const tbody = document.getElementById('ordersList');
+    // Filter out cancelled orders if you don't want to see them
+orders = orders.filter(order => (order.order_status || 'pending') !== 'cancelled');
+    if (!orders || orders.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 40px;">
+                    <div class="empty-orders">
+                        <div class="empty-icon">📦</div>
+                        <h3>No orders found</h3>
+                        <p>Try changing your filter or create a test order.</p>
+                        <button onclick="createTestOrder()" class="shop-now-btn" style="border: none; cursor: pointer;">Create Test Order</button>
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = orders.map(order => {
+        const date = order.created_at ? new Date(order.created_at).toLocaleDateString() : 'N/A';
+        const status = order.order_status || 'pending';
+        const paymentStatus = order.payment_status || 'pending';
+        const statusClass = `status-${status}`;
+        const paymentClass = `status-${paymentStatus}`;
+        const total = parseFloat(order.total_amount || 0).toFixed(2);
+        const orderNumber = order.order_number || `ORD-${order.id}`;
+        
+        // Determine action buttons: View always, plus Cancel if pending/processing
+let actionHtml;
+// Print Invoice link (always visible)
+const printLink = `<a href="/order-invoice.html?order=${orderNumber}" target="_blank" class="view-link" style="margin-left:5px;">🧾 Print Invoice</a>`;
+
+if (status === 'pending' || status === 'processing') {
+    actionHtml = `
+        <a href="/order-tracking.html?number=${orderNumber}" class="view-link">View</a>
+        <button class="view-link" onclick="cancelOrder('${orderNumber}')" style="margin-left:5px;">Cancel</button>
+        ${printLink}
+    `;
+} else {
+    actionHtml = `
+        <a href="/order-tracking.html?number=${orderNumber}" class="view-link">View</a>
+        ${printLink}
+    `;
+}
+        
+        return `
+            <tr>
+                <td><strong>${orderNumber}</strong></td>
+                <td>${date}</td>
+                <td><strong>$${total}</strong></td>
+                <td><span class="status-badge ${statusClass}">${status.toUpperCase()}</span></td>
+                <td><span class="status-badge ${paymentClass}">${paymentStatus.toUpperCase()}</span></td>
+                <td>${actionHtml}</td>
+            </tr>
+        `;
+    }).join('');
+}
+async function cancelOrder(orderNumber) {
+    if (!confirm('Are you sure you want to cancel this order?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/api/orders/${orderNumber}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_status: 'cancelled' })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Order cancelled successfully!');
+            // Reload orders to reflect the change
+            loadOrders();
+        } else {
+            alert('Failed to cancel order: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error cancelling order:', error);
+        alert('Error cancelling order. Please try again.');
+    }
+}
+        // Filter orders
+        function filterOrders(status) {
+            // Update active tab
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (status === 'all') {
+                displayOrders(allOrders);
+            } else {
+                const filtered = allOrders.filter(order => (order.order_status || 'pending') === status);
+                displayOrders(filtered);
+            }
+        }
+
+        // Create a test order (for demonstration)
+        async function createTestOrder() {
+            const customerId = getCustomerId();
+            if (!customerId) {
+                alert('Please login first');
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Get customer info from localStorage
+            let customerName = 'Test Customer';
+            let customerEmail = 'test@example.com';
+            
+            try {
+                const userData = localStorage.getItem('userData');
+                if (userData) {
+                    const user = JSON.parse(userData);
+                    customerName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Test Customer';
+                    customerEmail = user.email || 'test@example.com';
+                }
+            } catch (e) {
+                console.error('Error parsing user data:', e);
+            }
+
+            // Create a test order
+            const testOrder = {
+                customer_id: customerId,
+                customer_name: customerName,
+                customer_email: customerEmail,
+                customer_phone: '0300-1234567',
+                shipping_address: '123 Test Street, City',
+                store_id: 1, // Default store
+                product_id: 21, // Default product
+                quantity: 1,
+                total_amount: 99.99,
+                payment_method: 'bank_transfer'
+            };
+
+            try {
+                console.log('Creating test order:', testOrder);
+                const response = await fetch(`${API_BASE}/api/create-order`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testOrder)
+                });
+
+                const data = await response.json();
+                console.log('Order creation response:', data);
+
+                if (data.success) {
+                    alert(`✅ Test order created: ${data.order.order_number}`);
+                    loadOrders(); // Reload orders
+                } else {
+                    alert('❌ Failed to create test order: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error creating test order:', error);
+                
+                // For demo purposes, add a mock order to localStorage
+                const mockOrder = {
+                    id: Date.now(),
+                    order_number: 'ORD-' + Date.now(),
+                    created_at: new Date().toISOString(),
+                    total_amount: 99.99,
+                    order_status: 'pending',
+                    payment_status: 'pending',
+                    customer_name: customerName
+                };
+                
+                // Store in localStorage for demo
+                let savedOrders = JSON.parse(localStorage.getItem('mock_orders') || '[]');
+                savedOrders.unshift(mockOrder);
+                localStorage.setItem('mock_orders', JSON.stringify(savedOrders));
+                
+                alert('✅ Test order created (demo mode)!');
+                loadMockOrders();
+            }
+        }
+
+        // Load mock orders from localStorage
+        function loadMockOrders() {
+            const savedOrders = JSON.parse(localStorage.getItem('mock_orders') || '[]');
+            if (savedOrders.length > 0) {
+                allOrders = savedOrders;
+                displayOrders(savedOrders);
+            } else {
+                // Create a default mock order
+                const defaultOrder = {
+                    id: 1,
+                    order_number: 'ORD-2026001',
+                    created_at: new Date().toISOString(),
+                    total_amount: 149.99,
+                    order_status: 'delivered',
+                    payment_status: 'completed',
+                    customer_name: 'Test Customer'
+                };
+                allOrders = [defaultOrder];
+                displayOrders([defaultOrder]);
+            }
+        }
+
+        // Setup customer navigation
+        function setupCustomerNavigation() {
+            const navLinks = document.getElementById('customerNavLinks');
+            if (!navLinks) return;
+            
+            const userType = localStorage.getItem('userType');
+            const isLoggedIn = !!localStorage.getItem('userToken');
+            
+            let accountHtml = '';
+            
+            if (isLoggedIn && userType === 'customer') {
+                accountHtml = `
+                    <div class="dropdown">
+                        <button class="dropbtn" onclick="toggleCustomerMenu()">👤 My Account ▼</button>
+                        <div class="dropdown-content" id="customerMenu">
+                            <a href="/account.html">My Profile</a>
+                            <a href="/order-history.html">My Orders</a>
+                            <a href="/wishlist.html">Wishlist</a>
+                            <a href="#" onclick="customerLogout()">Logout</a>
+                        </div>
+                    </div>
+                `;
+            } else {
+                accountHtml = `
+                    <div class="dropdown">
+                        <button class="dropbtn" onclick="toggleCustomerMenu()">👤 Account ▼</button>
+                        <div class="dropdown-content" id="customerMenu">
+                            <a href="/login.html">Login</a>
+                            <a href="/customer-register.html">Register</a>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            navLinks.insertAdjacentHTML('afterbegin', accountHtml);
+        }
+
+        function toggleCustomerMenu() {
+            const menu = document.getElementById('customerMenu');
+            if (menu) menu.classList.toggle('show');
+        }
+
+        function customerLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('userToken');
+                localStorage.removeItem('userData');
+                localStorage.removeItem('userType');
+                localStorage.removeItem('customer_id');
+                window.location.href = '/login.html';
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.matches('.dropbtn')) {
+                document.querySelectorAll('.dropdown-content.show').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+            }
+        });
+
+        // Add CSS for dropdown
+        const style = document.createElement('style');
+        style.textContent = `
+            .dropdown-content.show {
+                display: block;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupCustomerNavigation();
+            updateCartCount();
+            
+            // Check if we should load mock orders
+            const customerId = getCustomerId();
+            if (!customerId) {
+                // If not logged in, check for saved mock orders
+                loadMockOrders();
+            } else {
+                loadOrders();
+            }
+        });
+       async function cancelOrder(orderNumber) {
+    if (!confirm('Are you sure you want to cancel this order?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/api/orders/${orderNumber}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_status: 'cancelled' })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Order cancelled successfully!');
+            // Reload orders to reflect the change
+            loadOrders();
+        } else {
+            alert('Failed to cancel order: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error cancelling order:', error);
+        alert('Error cancelling order. Please try again.');
+    }
+}
+    </script>
+</body>
+</html>

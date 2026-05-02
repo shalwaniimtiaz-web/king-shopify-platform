@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Help Center - King Shopify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .help-section {
+            margin-bottom: 30px;
+        }
+
+        .help-section h2 {
+            color: #ff9900;
+            font-size: 20px;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .faq-item {
+            margin-bottom: 20px;
+        }
+
+        .faq-question {
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .faq-question:hover {
+            background: #fff0e0;
+        }
+
+        .faq-answer {
+            display: none;
+            padding: 12px;
+            color: #666;
+            line-height: 1.6;
+            border-left: 3px solid #ff9900;
+            margin-top: 5px;
+            margin-left: 15px;
+        }
+
+        .faq-answer.show {
+            display: block;
+        }
+
+        .support-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+
+        .support-card p {
+            margin: 10px 0;
+        }
+
+        .support-card a {
+            color: #ff9900;
+            text-decoration: none;
+        }
+
+        .support-card a:hover {
+            text-decoration: underline;
+        }
+
+        .btn-primary {
+            background: #ff9900;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin: 20px 0;
+            color: #ff9900;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer styles */
+        footer {
+            background: #232f3e;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 40px;
+        }
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+        .footer-col h4 {
+            margin-bottom: 15px;
+            color: #ff9900;
+        }
+        .footer-col a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .footer-col a:hover {
+            color: #ff9900;
+        }
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #3a4553;
+            color: #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/seller-dashboard.html" class="back-btn">← Back to Seller Dashboard</a>
+        
+        <h1>🛠️ Seller Help Center</h1>
+        <p class="subtitle">Find answers to common questions and get support for your store.</p>
+
+        <div class="help-section">
+            <h2>Frequently Asked Questions</h2>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ How do I add a new product?</div>
+                <div class="faq-answer">Go to your Seller Dashboard → Products → Click "Add New Product". Fill in the product details, upload an image, and click "Add Product". The product will appear in your store within minutes.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ How do I process an order?</div>
+                <div class="faq-answer">Navigate to Orders in your dashboard. For each order, you can update its status (pending → processing → shipped → delivered). When you mark it as shipped, the customer receives a tracking email.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ When will I get paid?</div>
+                <div class="faq-answer">Payouts are processed weekly. The available balance in your Earnings section reflects funds ready for withdrawal. Withdrawals take 2‑3 business days to reach your bank account.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ How do I update my store settings?</div>
+                <div class="faq-answer">Click on "Store Settings" in the sidebar. You can change your store name, contact details, currency, and other preferences. Save your changes at the bottom of the page.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ Can I run promotions or discounts?</div>
+                <div class="faq-answer">Yes! You can create coupon codes from your dashboard. Customers can enter them at checkout. We also offer automatic site‑wide sales – contact support to set them up.</div>
+            </div>
+        </div>
+
+        <div class="support-card">
+            <h3>Still need help?</h3>
+            <p>📧 Email us: <a href="mailto:support@kingshopify.com">support@kingshopify.com</a></p>
+            <p>📞 Call: +1 234 567 8900 (Mon-Fri, 9am-6pm)</p>
+            <p>💬 Live chat is available on the <a href="/contact.html">Contact Us</a> page during business hours.</p>
+            <a href="/contact.html" class="btn-primary">Contact Support</a>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="/about.html">About Us</a>
+                <a href="/careers.html">Careers</a>
+            </div>
+            <div class="footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="/seller-register.html">Sell on King Shopify</a>
+                <a href="/partner.html">Become a Partner</a>
+            </div>
+            <div class="footer-col">
+                <h4>Payment Methods</h4>
+                <a href="/bank-transfer.html">Bank Transfer</a>
+                <a href="/jazzcash.html">JazzCash</a>
+                <a href="/easypaisa.html">EasyPaisa</a>
+            </div>
+            <div class="footer-col">
+                <h4>Seller Support</h4>
+                <a href="/seller-help.html">Help Center</a>
+                <a href="/contact.html">Contact Us</a>
+            </div>
+            <div class="footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="/account.html">Your Account</a>
+                <a href="/order-history.html">Your Orders</a>
+                <a href="/address-book.html">Address Book</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 King Shopify. All rights reserved. 56 Countries Worldwide.
+        </div>
+    </footer>
+
+    <script>
+        // Add click toggles for FAQ items
+        const questions = document.querySelectorAll('.faq-question');
+        questions.forEach(q => {
+            q.addEventListener('click', () => {
+                const answer = q.nextElementSibling;
+                answer.classList.toggle('show');
+            });
+        });
+    </script>
+</body>
+</html>

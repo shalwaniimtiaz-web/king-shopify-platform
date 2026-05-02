@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order - King Shopify</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .top-bar { background: #131921; color: white; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 60px; }
+        .logo { font-size: 24px; font-weight: bold; color: #ff9900; cursor: pointer; white-space: nowrap; }
+        .logo span { color: white; font-size: 14px; }
+        .search-bar { flex: 1; max-width: 600px; margin: 0 20px; display: flex; }
+        .search-bar input { width: 100%; padding: 10px; border: none; border-radius: 4px 0 0 4px; }
+        .search-bar button { padding: 10px 20px; background: #ff9900; border: none; border-radius: 0 4px 4px 0; cursor: pointer; font-weight: bold; }
+        .nav-links { display: flex; gap: 20px; align-items: center; }
+        .dropbtn { color: white; background: none; border: none; cursor: pointer; padding: 8px 12px; border-radius: 4px; text-decoration: none; }
+        .dropbtn:hover { background: #ff9900; color: #232f3e; }
+        .category-nav-container { background: #232f3e; position: fixed; top: 60px; left: 0; right: 0; z-index: 999; padding: 10px 20px; height: 50px; overflow: visible; white-space: nowrap; }
+        .category-nav { display: flex; gap: 20px; align-items: center; height: 100%; }
+        .dropdown { position: relative; }
+        .dropdown-content { display: none; position: absolute; top: 100%; left: 0; background: white; min-width: 280px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); border-radius: 8px; max-height: 500px; overflow-y: auto; border: 1px solid #eee; z-index: 2000; }
+        .dropdown:hover > .dropdown-content { display: block; }
+        .category-section { padding: 10px; border-bottom: 1px solid #eee; }
+        .category-section:last-child { border-bottom: none; }
+        .category-section h4 { color: #ff9900; margin-bottom: 8px; font-size: 14px; font-weight: bold; }
+        .dropdown-content a { display: block; padding: 8px 16px; text-decoration: none; color: #333; font-size: 13px; transition: all 0.2s; }
+        .dropdown-content a:hover { background: #f5f5f5; color: #ff9900; padding-left: 20px; }
+        .sell-btn { color: #ff9900 !important; font-weight: bold; }
+        .sell-btn:hover { background: #ff9900 !important; color: #232f3e !important; }
+        .breadcrumb { margin-top: 110px; padding: 15px 20px; background: white; border-bottom: 1px solid #eee; }
+        .breadcrumb a { color: #666; text-decoration: none; cursor: pointer; }
+        .breadcrumb a:hover { color: #ff9900; }
+        
+        .tracking-wrapper {
+            max-width: 1200px;
+            margin: 20px auto 30px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+        
+        .seller-info-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            padding: 20px;
+        }
+        .seller-info-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff9900;
+        }
+        .seller-detail-row {
+            display: flex;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .seller-detail-label {
+            width: 100px;
+            color: #666;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .seller-detail-value {
+            color: #333;
+            flex: 1;
+            word-break: break-word;
+        }
+        
+        .tracking-container {
+            width: 100%;
+        }
+        .order-header {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .order-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .order-number {
+            font-size: 24px;
+            color: #333;
+            margin: 0;
+        }
+        .order-status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .status-pending { background: #FFE5B4; color: #B45F06; border: 1px solid #FF9900; }
+        .status-processing { background: #B8DAFF; color: #004085; border: 1px solid #004085; }
+        .status-shipped { background: #C3E6CB; color: #155724; border: 1px solid #155724; }
+        .status-delivered { background: #28A745; color: white; border: 1px solid #1E7E34; }
+        .status-cancelled { background: #F5C6CB; color: #721C24; border: 1px solid #721C24; }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .confirm-btn, .refund-btn {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .confirm-btn { background: #28a745; color: white; }
+        .confirm-btn:hover { background: #218838; }
+        .refund-btn { background: #dc3545; color: white; }
+        .refund-btn:hover { background: #c82333; }
+        
+        .tracking-timeline {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            padding: 30px;
+        }
+        .timeline-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .timeline-item:last-child { border-bottom: none; }
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            background: #f8f9fa;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .timeline-content { flex: 1; }
+        .timeline-status { font-weight: bold; color: #333; margin-bottom: 5px; }
+        .timeline-desc { color: #666; margin-bottom: 5px; }
+        
+        .refund-message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .refund-pending { background: #fff3cd; color: #856404; }
+        .refund-approved { background: #d4edda; color: #155724; }
+        .refund-rejected { background: #f8d7da; color: #721c24; }
+        .refund-auto { background: #cce5ff; color: #004085; }
+        
+        .loading, .error {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+        }
+        .error { color: #dc3545; font-size: 18px; }
+        
+        footer {
+            background: #232f3e;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 40px;
+        }
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+        .footer-col h4 { margin-bottom: 15px; color: #ff9900; }
+        .footer-col a { color: #ddd; text-decoration: none; display: block; margin-bottom: 10px; font-size: 14px; }
+        .footer-col a:hover { color: #ff9900; }
+        .copyright { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #3a4553; color: #ddd; }
+        
+        @media (max-width: 768px) {
+            .top-bar { height: auto; flex-direction: column; gap: 10px; padding: 10px; }
+            .category-nav-container { top: auto; position: relative; height: auto; overflow-x: auto; }
+            .breadcrumb { margin-top: 0; }
+            .tracking-wrapper { grid-template-columns: 1fr; gap: 20px; }
+            .order-header { flex-direction: column; align-items: stretch; }
+            .order-info { justify-content: space-between; }
+            .action-buttons { justify-content: center; margin-top: 10px; }
+            .confirm-btn, .refund-btn { width: 100%; text-align: center; }
+            .seller-detail-row { flex-direction: column; }
+            .seller-detail-label { width: auto; margin-bottom: 4px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify<span>.com</span></div>
+        <div class="search-bar">
+            <input type="text" placeholder="Search products..." id="searchInput">
+            <button onclick="searchProducts()">🔍 Search</button>
+        </div>
+        <div class="nav-links">
+            <a href="/cart.html" class="dropbtn">🛒 Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+
+    <div class="category-nav-container">
+        <div class="category-nav"></div>
+    </div>
+
+    <div class="breadcrumb">
+        <a href="/">Home</a> ›
+        <a onclick="window.history.back()">My Orders</a> › 
+        <span>Track Order</span>
+    </div>
+
+    <div class="tracking-wrapper">
+        <div id="sellerInfoContainer"></div>
+        <div id="trackingContainer" class="tracking-container">
+            <div class="loading">Loading tracking information...</div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="/about.html">About Us</a>
+                <a href="/careers.html">Careers</a>
+            </div>
+            <div class="footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="/seller-register.html">Sell on King Shopify</a>
+            </div>
+            <div class="footer-col">
+                <h4>Payment Methods</h4>
+                <a href="/bank-transfer.html">Bank Transfer</a>
+                <a href="/jazzcash.html">JazzCash</a>
+                <a href="/easypaisa.html">EasyPaisa</a>
+            </div>
+            <div class="footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="/account.html">Your Account</a>
+                <a href="/order-history.html">Your Orders</a>
+            </div>
+        </div>
+        <div class="copyright">© 2026 King Shopify. All rights reserved.</div>
+    </footer>
+
+    <script>
+        const API_BASE = 'https://yourdomain.com'; 
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (query) window.location.href = `/search.html?q=${encodeURIComponent(query)}`;
+            else alert('Please enter a search term');
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        async function loadTracking() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderNumber = urlParams.get('number') || urlParams.get('order');
+            const container = document.getElementById('trackingContainer');
+
+            if (!orderNumber) {
+                container.innerHTML = '<div class="error">No order number provided</div>';
+                return;
+            }
+
+            const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/orders/${orderNumber}`, {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
+                const data = await response.json();
+
+                if (data.success && data.order) {
+                    const order = data.order;
+                    let store = null;
+                    if (order.store_id) {
+                        try {
+                            const storeRes = await fetch(`${API_BASE}/api/seller/settings/${order.store_id}`);
+                            const storeData = await storeRes.json();
+                            if (storeData.success && storeData.settings) store = storeData.settings;
+                        } catch (err) { console.warn(err); }
+                    }
+                    displayOrder(order, store);
+                } else {
+                    container.innerHTML = '<div class="error">Order not found</div>';
+                }
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<div class="error">Error loading order details</div>';
+            }
+        }
+
+        function displayOrder(order, store) {
+            // Seller info (left column)
+            const sellerContainer = document.getElementById('sellerInfoContainer');
+            if (store) {
+                sellerContainer.innerHTML = `
+                    <div class="seller-info-card">
+                        <h3>🏪 Seller / Store Information</h3>
+                        <div class="seller-detail-row"><div class="seller-detail-label">Store ID:</div><div class="seller-detail-value">${order.store_id}</div></div>
+                        <div class="seller-detail-row"><div class="seller-detail-label">Store Name:</div><div class="seller-detail-value">${escapeHtml(store.store_name)}</div></div>
+                        ${store.store_email ? `<div class="seller-detail-row"><div class="seller-detail-label">Email:</div><div class="seller-detail-value">${escapeHtml(store.store_email)}</div></div>` : ''}
+                        ${store.store_phone ? `<div class="seller-detail-row"><div class="seller-detail-label">Phone:</div><div class="seller-detail-value">${escapeHtml(store.store_phone)}</div></div>` : ''}
+                        ${store.store_address ? `<div class="seller-detail-row"><div class="seller-detail-label">Address:</div><div class="seller-detail-value">${escapeHtml(store.store_address)}</div></div>` : ''}
+                        <div class="seller-detail-row"><div class="seller-detail-label">Currency:</div><div class="seller-detail-value">${store.store_currency || 'USD'}</div></div>
+                    </div>
+                `;
+            } else {
+                sellerContainer.innerHTML = `<div class="seller-info-card"><h3>🏪 Seller Information</h3><div class="seller-detail-row"><div class="seller-detail-label">Store ID:</div><div class="seller-detail-value">${order.store_id || 'N/A'}</div></div><div class="seller-detail-row"><div class="seller-detail-label">Store Name:</div><div class="seller-detail-value">${order.store_name || 'Not available'}</div></div></div>`;
+            }
+
+            // Right column: order tracking
+            const container = document.getElementById('trackingContainer');
+            const status = order.order_status || 'pending';
+            const statusClass = `status-${status}`;
+            const date = order.created_at ? new Date(order.created_at).toLocaleDateString() : 'N/A';
+            const items = order.order_items && order.order_items.length 
+                ? order.order_items.map(i => i.product_name).join(', ') 
+                : (order.items ? order.items.map(i => i.product_name).join(', ') : 'No items');
+
+            container.innerHTML = `
+                <div class="order-header" id="orderHeader">
+                    <div class="order-info">
+                        <h1 class="order-number">Order #${order.order_number}</h1>
+                        <span class="order-status ${statusClass}">${status.toUpperCase()}</span>
+                    </div>
+                    <div id="actionButtons" class="action-buttons"></div>
+                </div>
+                <div class="tracking-timeline">
+                    <h2>Order Details</h2>
+                    <div class="timeline-item"><div class="timeline-icon">📦</div><div class="timeline-content"><div class="timeline-status">Products</div><div class="timeline-desc">${items}</div></div></div>
+                    <div class="timeline-item"><div class="timeline-icon">💰</div><div class="timeline-content"><div class="timeline-status">Total Amount</div><div class="timeline-desc">$${parseFloat(order.total_amount || 0).toFixed(2)}</div></div></div>
+                    <div class="timeline-item"><div class="timeline-icon">📅</div><div class="timeline-content"><div class="timeline-status">Order Date</div><div class="timeline-desc">${date}</div></div></div>
+                </div>
+                <div id="refundMessageContainer"></div>
+            `;
+
+            const isDelivered = order.order_status === 'delivered';
+            const isConfirmed = order.customer_confirmed === 1;
+            const refundStatus = order.refund_status || 'none';
+            const actionDiv = document.getElementById('actionButtons');
+            const msgDiv = document.getElementById('refundMessageContainer');
+
+            if (isConfirmed) {
+                msgDiv.innerHTML = '<div class="refund-message" style="background:#d4edda; color:#155724;">✅ Order confirmed. Payment released to seller.</div>';
+                actionDiv.innerHTML = '';
+                return;
+            }
+
+            if (refundStatus !== 'none') {
+                let msgClass = '', msgText = '';
+                switch(refundStatus) {
+                    case 'pending': msgClass = 'refund-pending'; msgText = '⏳ Your refund request is pending admin review.'; break;
+                    case 'approved': msgClass = 'refund-approved'; msgText = '✅ Refund approved. Amount will be returned to your payment method.'; break;
+                    case 'rejected': msgClass = 'refund-rejected'; msgText = '❌ Refund request rejected. Contact support.'; break;
+                    case 'auto_refunded': msgClass = 'refund-auto'; msgText = '🔄 Auto‑refunded after 14 days. Amount returned.'; break;
+                    default: msgClass = 'refund-pending'; msgText = `Refund status: ${refundStatus}`;
+                }
+                msgDiv.innerHTML = `<div class="refund-message ${msgClass}">${msgText}</div>`;
+                actionDiv.innerHTML = '';
+                return;
+            }
+
+            if (!isDelivered) {
+                actionDiv.innerHTML = '';
+                return;
+            }
+
+            // Delivered, not confirmed, no refund – show both buttons inline in the header
+            actionDiv.innerHTML = `
+                <button id="confirmBtn" class="confirm-btn">✅ Confirm Receipt & Release Payment</button>
+                <button id="refundBtn" class="refund-btn">💰 Request Refund</button>
+            `;
+
+            document.getElementById('confirmBtn').onclick = async () => {
+                if (!confirm('Have you received the order and are you satisfied? This will release payment to the seller and cannot be undone.')) return;
+                const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+                if (!token) { alert('Please login first.'); return; }
+                try {
+                    const res = await fetch(`${API_BASE}/api/orders/${order.order_number}/confirm`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await res.json();
+                    if (data.success) { alert('✅ Payment released to seller.'); location.reload(); }
+                    else alert(data.error || 'Confirmation failed.');
+                } catch (err) { alert('Network error.'); }
+            };
+
+            document.getElementById('refundBtn').onclick = async () => {
+                const reason = prompt('Please explain why you want a refund:');
+                if (!reason) return;
+                const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+                if (!token) { alert('Please login first.'); return; }
+                try {
+                    const res = await fetch(`${API_BASE}/api/orders/${order.order_number}/request-refund`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                        body: JSON.stringify({ reason })
+                    });
+                    const data = await res.json();
+                    if (data.success) { alert('Refund request submitted.'); location.reload(); }
+                    else alert(data.error || 'Request failed.');
+                } catch (err) { alert('Network error.'); }
+            };
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            loadTracking();
+        });
+    </script>
+</body>
+</html>

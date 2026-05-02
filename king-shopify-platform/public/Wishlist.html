@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist - King Shopify</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        .top-bar { background: #131921; color: white; padding: 10px 20px; display: flex; justify-content: space-between; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; }
+        .logo { font-size: 24px; font-weight: bold; color: #ff9900; cursor: pointer; }
+        .search-bar { flex: 1; max-width: 600px; margin: 0 20px; display: flex; }
+        .search-bar input { width: 100%; padding: 10px; border: none; border-radius: 4px 0 0 4px; }
+        .search-bar button { padding: 10px 20px; background: #ff9900; border: none; border-radius: 0 4px 4px 0; cursor: pointer; }
+        .nav-links { display: flex; gap: 20px; }
+        .dropbtn { color: white; background: none; border: none; cursor: pointer; padding: 8px 12px; text-decoration: none; }
+        .category-nav-container { background: #232f3e; position: fixed; top: 60px; left: 0; right: 0; z-index: 999; padding: 10px 20px; }
+        .category-nav { display: flex; gap: 20px; }
+        .dropdown { position: relative; }
+        .dropdown-content { display: none; position: absolute; background: white; min-width: 200px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 2000; }
+        .dropdown:hover .dropdown-content { display: block; }
+        .breadcrumb { margin-top: 120px; padding: 15px 20px; background: white; }
+        .wishlist-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .wishlist-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .wishlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .wishlist-item { border: 1px solid #ddd; padding: 15px; border-radius: 8px; background: white; position: relative; }
+        .remove-item { position: absolute; top: 10px; right: 10px; background: #eee; width: 30px; height: 30px; border-radius: 50%; text-align: center; line-height: 30px; cursor: pointer; }
+        .item-image { width: 100%; height: 180px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+        .item-image img { width: 100%; height: 100%; object-fit: cover; }
+        .item-title { font-weight: bold; margin: 10px 0; cursor: pointer; }
+        .item-price { color: #B12704; font-size: 20px; font-weight: bold; }
+        .item-meta { display: flex; justify-content: space-between; font-size: 12px; color: #666; margin: 10px 0; }
+        .add-to-cart-btn { background: #ffd814; border: none; padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        .full-details-btn { background: #6c757d; color: white; border: none; padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        .full-details-btn:hover { background: #5a6268; }
+        .video-btn { background: #2196F3; color: white; border: none; padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        .video-btn:hover { background: #0b7dda; }
+        .action-buttons { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .action-buttons button { flex: 1; min-width: 80px; }
+        .stock-status { font-size: 12px; padding: 2px 8px; border-radius: 12px; display: inline-block; }
+        .in-stock { background: #d4edda; color: #155724; }
+        .empty-wishlist { text-align: center; padding: 60px; }
+        footer { background: #232f3e; color: white; text-align: center; padding: 20px; margin-top: 40px; }
+        /* Video Modal Styles */
+        #videoModal {
+            display: none;
+            position: fixed;
+            z-index: 10001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+        }
+        .video-modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 90%;
+            max-height: 90%;
+            width: 800px;
+        }
+        .video-modal-content span.close-video {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+        }
+        .video-modal-content video {
+            width: 100%;
+            max-height: 70vh;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo" onclick="window.location.href='/'">👑King Shopify</div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search...">
+            <button onclick="searchProducts()">🔍</button>
+        </div>
+        <div class="nav-links" id="navLinks">
+            <a href="/cart.html" class="dropbtn">🛒 Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </div>
+    <div class="category-nav-container">
+        <div class="category-nav">
+            <div class="dropdown"><button class="dropbtn">Electronics</button><div class="dropdown-content">...</div></div>
+        </div>
+    </div>
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="/account.html">My Account</a> › Wishlist</div>
+    <div class="wishlist-container">
+        <div class="wishlist-header">
+            <h1>❤️ My Wishlist</h1>
+            <button onclick="shareWishlist()">Share</button>
+        </div>
+        <div id="wishlistItems" class="wishlist-grid">Loading...</div>
+    </div>
+    <footer>© 2026 King Shopify</footer>
+
+    <!-- Video Modal for uploaded files -->
+    <div id="videoModal">
+        <div class="video-modal-content">
+            <span class="close-video" onclick="closeVideoModal()">&times;</span>
+            <h3 style="margin-bottom: 15px;">📹 Product Video</h3>
+            <video id="wishlistVideoPlayer" controls>
+                <source id="wishlistVideoSource" src="" type="video/mp4">
+                Your browser does not support video.
+            </video>
+        </div>
+    </div>
+
+    <script>
+    const API_BASE = 'https://yourdomain.com';
+    let wishlistData = [];
+
+    async function loadWishlist() {
+        const customerId = localStorage.getItem('customer_id');
+        if (!customerId) {
+            window.location.href = '/login.html';
+            return;
+        }
+        try {
+            const res = await fetch(`${API_BASE}/api/wishlist/${customerId}`);
+            const data = await res.json();
+            if (!data.success || data.wishlist.length === 0) {
+                document.getElementById('wishlistItems').innerHTML = '<div class="empty-wishlist">Your wishlist is empty</div>';
+                return;
+            }
+            const entries = data.wishlist;
+            // Fetch each product individually to get all fields (including coupon & shipping)
+            const fullProducts = await Promise.all(
+                entries.map(async entry => {
+                    const productRes = await fetch(`${API_BASE}/api/products/${entry.product_id}`);
+                    const productData = await productRes.json();
+                    return productData.success ? productData.product : null;
+                })
+            );
+            
+            wishlistData = entries.map((entry, index) => {
+                const product = fullProducts[index];
+                if (!product) return null;
+                return {
+                    wishlist_id: entry.id,
+                    id: entry.product_id,
+                    store_id: entry.store_id,
+                    name: product.name,
+                    price: parseFloat(product.price),
+                    image: product.image,
+                    seller: product.store_name || 'Store',
+                    stock: product.stock,
+                    video_file: product.video_file,   // <-- ADDED: uploaded video file name
+                    // coupon & shipping fields
+                    allow_coupon: product.allow_coupon,
+                    coupon_type: product.coupon_type,
+                    coupon_value: product.coupon_value,
+                    shipping_standard: product.shipping_standard,
+                    shipping_express: product.shipping_express,
+                    shipping_overnight: product.shipping_overnight,
+                    shipping_currency: product.shipping_currency,
+                    tax_rate: product.tax_rate
+                };
+            }).filter(item => item !== null);
+            renderWishlist();
+        } catch (err) {
+            console.error(err);
+            document.getElementById('wishlistItems').innerHTML = '<div class="empty-wishlist">Error loading wishlist</div>';
+        }
+    }
+
+    function renderWishlist() {
+        const container = document.getElementById('wishlistItems');
+        if (wishlistData.length === 0) {
+            container.innerHTML = '<div class="empty-wishlist">Your wishlist is empty</div>';
+            return;
+        }
+        container.innerHTML = wishlistData.map(item => {
+            // Coupon badge
+            let couponHtml = '';
+            if (item.allow_coupon == 1 && item.coupon_value && item.coupon_value > 0) {
+                let discountText = '';
+                if (item.coupon_type === 'percentage') {
+                    discountText = `${item.coupon_value}% OFF`;
+                } else {
+                    discountText = `$${item.coupon_value} OFF`;
+                }
+                couponHtml = `<div class="coupon-badge" style="background:#d4edda; color:#155724; padding:5px 8px; border-radius:6px; margin:10px 0; font-size:12px;">🏷️ ${discountText}</div>`;
+            }
+            // Shipping options
+            let shippingHtml = '';
+            const hasStandard = item.shipping_standard && item.shipping_standard > 0;
+            const hasExpress = item.shipping_express && item.shipping_express > 0;
+            const hasOvernight = item.shipping_overnight && item.shipping_overnight > 0;
+            const currency = item.shipping_currency || 'USD';
+            const symbol = getCurrencySymbol(currency);
+            if (hasStandard || hasExpress || hasOvernight) {
+                let html = `<div class="shipping-options" style="background:#f8f9fa; padding:8px; border-radius:6px; margin:10px 0; font-size:12px;"><strong>🚚 Shipping (${currency})</strong><br>`;
+                if (hasStandard) html += `📦 Standard: ${symbol}${item.shipping_standard}<br>`;
+                if (hasExpress) html += `⚡ Express: ${symbol}${item.shipping_express}<br>`;
+                if (hasOvernight) html += `🚀 Overnight: ${symbol}${item.shipping_overnight}<br>`;
+                html += `</div>`;
+                shippingHtml = html;
+            }
+            
+            return `
+                <div class="wishlist-item">
+                    <div class="remove-item" onclick="removeItem(${item.wishlist_id})">✕</div>
+                    <div class="item-image" onclick="location.href='/product.html?id=${item.id}'">
+                        ${item.image && item.image !== 'default-product.jpg' ? `<img src="/uploads/products/${item.image}">` : '📦'}
+                    </div>
+                    <div class="item-title" onclick="location.href='/product.html?id=${item.id}'">${escapeHtml(item.name)}</div>
+                    <div class="item-price">${getCurrencySymbol('USD')}${item.price.toFixed(2)}</div>
+                    ${couponHtml}
+                    ${shippingHtml}
+                    ${item.tax_rate && item.tax_rate > 0 ? `<div style="margin-top:5px; font-size:12px; color:#666;">💰 Tax: ${item.tax_rate}%</div>` : ''}
+                    <div class="item-meta">
+                        <span>⭐⭐⭐⭐⭐</span>
+                        <a href="/seller-store.html?id=${item.store_id}" target="_blank" style="color:#ff9900; text-decoration:none;">🏪 ${escapeHtml(item.seller)}</a>
+                    </div>
+                    <div class="stock-status in-stock">${item.stock > 0 ? 'In Stock' : 'Out of Stock'}</div>
+                    <div class="action-buttons">
+                        <button class="add-to-cart-btn" onclick="addToCart(${item.id}, '${escapeHtml(item.name)}', ${item.price}, '${item.image || ''}', '${escapeHtml(item.seller)}', ${item.store_id})">Add to Cart</button>
+                        <button class="full-details-btn" onclick="window.open('/description.html?id=${item.id}', '_blank')">📄 Full Details</button>
+                        ${item.video_file ? `<button class="video-btn" onclick="playWishlistVideo('/uploads/products/${item.video_file}')">📹 Watch Video</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Play uploaded video in modal
+    function playWishlistVideo(videoPath) {
+        const modal = document.getElementById('videoModal');
+        const video = document.getElementById('wishlistVideoPlayer');
+        const source = document.getElementById('wishlistVideoSource');
+        source.src = videoPath;
+        video.load();
+        modal.style.display = 'flex';
+    }
+
+    function closeVideoModal() {
+        const modal = document.getElementById('videoModal');
+        const video = document.getElementById('wishlistVideoPlayer');
+        video.pause();
+        modal.style.display = 'none';
+    }
+
+    function getCurrencySymbol(code) {
+        const symbols = { 'USD':'$','EUR':'€','GBP':'£','JPY':'¥','CNY':'¥','INR':'₹','PKR':'₨','AED':'د.إ','SAR':'﷼','KWD':'د.ك','QAR':'﷼','TRY':'₺','EGP':'£','MAD':'د.م.','AUD':'A$','NZD':'NZ$','CAD':'C$','ZAR':'R','NGN':'₦','KES':'KSh','SEK':'kr','NOK':'kr','DKK':'kr','PLN':'zł','CHF':'Fr','CZK':'Kč','HUF':'Ft','RON':'lei','BRL':'R$','ARS':'$','CLP':'$','COP':'$','PEN':'S/','UYU':'$U','CRC':'₡','PAB':'B/.','MXN':'$','THB':'฿','VND':'₫','PHP':'₱','IDR':'Rp','MYR':'RM','SGD':'S$','KRW':'₩','ILS':'₪' };
+        return symbols[code] || '$';
+    }
+
+    async function removeItem(wishlistId) {
+        if (!confirm('Remove from wishlist?')) return;
+        await fetch(`${API_BASE}/api/wishlist/${wishlistId}`, { method: 'DELETE' });
+        loadWishlist();
+    }
+
+    function addToCart(id, name, price, image, seller, storeId) {
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const existing = cart.find(i => i.id == id);
+        if (existing) existing.quantity += 1;
+        else cart.push({ id, name, price, quantity: 1, image, seller, store_id: storeId });
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+        alert('Added to cart');
+    }
+
+    function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const count = cart.reduce((s, i) => s + (i.quantity || 1), 0);
+        document.getElementById('cart-count').innerText = count;
+    }
+
+    function searchProducts() {
+        const q = document.getElementById('searchInput').value.trim();
+        if (q) location.href = `/search.html?q=${encodeURIComponent(q)}`;
+    }
+
+    function shareWishlist() {
+        navigator.clipboard.writeText(window.location.href).then(() => alert('Link copied'));
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m){
+            if(m==='&') return '&amp;';
+            if(m==='<') return '&lt;';
+            if(m==='>') return '&gt;';
+            return m;
+        });
+    }
+
+    function setupAccountMenu() {
+        const nav = document.getElementById('navLinks');
+        const token = localStorage.getItem('userToken');
+        if (token) {
+            const html = `<div class="dropdown"><button class="dropbtn">Account ▼</button><div class="dropdown-content"><a href="/account.html">Profile</a><a href="/order-history.html">Orders</a><a href="/wishlist.html">Wishlist</a><a href="#" onclick="logout()">Logout</a></div></div>`;
+            nav.insertAdjacentHTML('afterbegin', html);
+        } else {
+            nav.insertAdjacentHTML('afterbegin', '<a href="/login.html" class="dropbtn">Login</a>');
+        }
+    }
+    function logout() { localStorage.clear(); window.location.href = '/login.html'; }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setupAccountMenu();
+        updateCartCount();
+        loadWishlist();
+    });
+    </script>
+</body>
+</html>
